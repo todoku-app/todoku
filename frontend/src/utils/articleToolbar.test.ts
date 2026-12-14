@@ -9,7 +9,9 @@ describe('article toolbar preferences', () => {
       { id: 'read', visible: true },
     ]);
     expect(layout).toHaveLength(toolbarActions.length);
-    expect(layout).toContainEqual({ id: 'readingMode', visible: true });
+    // todoku: 足りないボタンは初期値で足す。readingMode は todoku では最初から隠す
+    expect(layout).toContainEqual({ id: 'readingMode', visible: false });
+    expect(layout).toContainEqual({ id: 'translation', visible: true });
   });
   it('ignores unknown IDs, duplicates, and malformed settings', () => {
     const layout = parseToolbarLayout(

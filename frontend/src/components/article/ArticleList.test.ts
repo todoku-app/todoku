@@ -163,10 +163,12 @@ describe('article list bulk read and navigation', () => {
     const buttons = f.wrapper
       .findAll('button')
       .filter((button) => button.text().includes(en.article.action.markAllRead));
-    expect(buttons).toHaveLength(1);
-    await buttons[0].trigger('click');
-    expect(mark).toHaveBeenLastCalledWith(7, undefined);
-    await f.wrapper.get(`button[title^="${en.article.action.markAllRead}"]`).trigger('click');
+    // todoku: 一覧の上（ツールバー）にも文字つきのボタンを常設したので、下の欄と合わせて2つ
+    expect(buttons).toHaveLength(2);
+    for (const button of buttons) {
+      await button.trigger('click');
+      expect(mark).toHaveBeenLastCalledWith(7, undefined);
+    }
     expect(mark).toHaveBeenCalledTimes(2);
     f.wrapper.unmount();
   });

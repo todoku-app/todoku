@@ -102,6 +102,9 @@ func TestOfficialMetadataAndDigest(t *testing.T) {
 }
 
 func TestInstallRejectsUnregisteredAndTamperedDownloads(t *testing.T) {
+	if todokuUpdatesDisabled {
+		t.Skip("todoku: 自動アップデートを止めているため、更新の取り込みは403で断る（TestTodokuUpdatesDisabled）")
+	}
 	path, err := createUpdateDownloadPath("test.zip")
 	if err != nil {
 		t.Fatal(err)

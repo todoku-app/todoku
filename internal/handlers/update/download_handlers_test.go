@@ -32,6 +32,9 @@ func TestHandleDownloadUpdate_MethodNotAllowed(t *testing.T) {
 }
 
 func TestHandleDownloadUpdate_InvalidURLPrefix(t *testing.T) {
+	if todokuUpdatesDisabled {
+		t.Skip("todoku: 自動アップデートを止めているため、更新の取り込みは403で断る（TestTodokuUpdatesDisabled）")
+	}
 	body := bytes.NewReader([]byte(`{"download_url":"https://malicious.com/file","asset_name":"app.zip"}`))
 	req := httptest.NewRequest(http.MethodPost, "/update/download", body)
 	rr := httptest.NewRecorder()
@@ -45,6 +48,9 @@ func TestHandleDownloadUpdate_InvalidURLPrefix(t *testing.T) {
 }
 
 func TestHandleDownloadUpdate_InvalidAssetName(t *testing.T) {
+	if todokuUpdatesDisabled {
+		t.Skip("todoku: 自動アップデートを止めているため、更新の取り込みは403で断る（TestTodokuUpdatesDisabled）")
+	}
 	body := bytes.NewReader([]byte(`{"download_url":"https://github.com/DevXDojo/MrRSS/releases/download/v1/app.zip","asset_name":"../secret"}`))
 	req := httptest.NewRequest(http.MethodPost, "/update/download", body)
 	rr := httptest.NewRecorder()

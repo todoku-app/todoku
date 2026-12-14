@@ -1,20 +1,20 @@
-; MrRSS NSIS Installer Script
-; This script creates a Windows installer for MrRSS
-;
-; IMPORTANT: This script creates a Windows installer for MrRSS
+Unicode true
+; todoku NSIS Installer Script
+; todoku is a modified version of MrRSS (GPL-3.0, (C) MrRSS / DevXDojo).
+; This script creates a Windows installer for todoku.
 ;
 ; To build:
 ;   makensis build/windows/installer.nsi
 ;
 ; All paths in this script are relative to the script directory.
 
-!define APP_NAME "MrRSS"
-!define APP_VERSION "1.4.2"
+!define APP_NAME "todoku"
+!define APP_VERSION "1.4.2-jp.1"
 !define APP_VERSION_NUMERIC "1.4.2.0"  ; NSIS requires X.X.X.X format
-!define APP_PUBLISHER "Ch3nyang"
-!define APP_URL "https://github.com/DevXDojo/MrRSS"
-!define APP_DESCRIPTION "A Modern, Cross-Platform Desktop RSS Reader"
-!define APP_EXE "MrRSS.exe"
+!define APP_PUBLISHER "calcismo"
+!define APP_URL "https://www.calcismo.com/" ; TODO: todokuの公開先（GitHub）が決まったら差し替え
+!define APP_DESCRIPTION "todoku - overseas football news in Japanese (based on MrRSS)"
+!define APP_EXE "todoku.exe"
 
 ; Include Modern UI
 !include "MUI2.nsh"
@@ -22,7 +22,7 @@
 ; General Settings
 Name "${APP_NAME} ${APP_VERSION}"
 ; Output path relative to script directory
-OutFile "..\bin\MrRSS-${APP_VERSION}-windows-amd64-installer.exe"
+OutFile "..\bin\todoku-${APP_VERSION}-windows-amd64-installer.exe"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 InstallDirRegKey HKLM "Software\${APP_NAME}" "Install_Dir"
 RequestExecutionLevel admin
@@ -47,7 +47,7 @@ RequestExecutionLevel admin
 
 ; Finish page
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "${APP_NAME} を起動する"
 !insertmacro MUI_PAGE_FINISH
 
 ; Uninstaller pages
@@ -55,7 +55,7 @@ RequestExecutionLevel admin
 !insertmacro MUI_UNPAGE_INSTFILES
 
 ; Language
-!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Japanese"
 
 ; Version Information
 VIProductVersion "${APP_VERSION_NUMERIC}"
@@ -64,7 +64,7 @@ VIAddVersionKey "FileDescription" "${APP_DESCRIPTION}"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
-VIAddVersionKey "LegalCopyright" "Copyright (C) ${APP_PUBLISHER}"
+VIAddVersionKey "LegalCopyright" "Copyright (C) MrRSS / DevXDojo; modifications (C) ${APP_PUBLISHER}. GPL-3.0"
 
 ; Installer Sections
 Section "MainSection" SEC01
@@ -114,5 +114,5 @@ Section "Uninstall"
     DeleteRegKey HKLM "Software\${APP_NAME}"
 
     ; Note: User data directory is NOT removed to preserve user data
-    ; Data location: %APPDATA%\MrRSS
+    ; Data location: %APPDATA%\todoku
 SectionEnd
