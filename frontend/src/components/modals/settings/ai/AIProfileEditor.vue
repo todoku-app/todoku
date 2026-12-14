@@ -53,6 +53,19 @@ onBeforeUnmount(() => {
   mounted = false;
 });
 
+// todoku: よく使うAIの初期値（モデル名は2026年12月時点）
+const todokuPresets = [
+  { label: 'Gemini（無料枠あり）', name: 'Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-flash-lite-latest' },
+  { label: 'Claude', name: 'Claude', endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-4-5' },
+  { label: 'ChatGPT', name: 'ChatGPT', endpoint: 'https://api.openai.com/v1/chat/completions', model: '' },
+];
+
+function applyTodokuPreset(preset: { name: string; endpoint: string; model: string }) {
+  if (!formData.value.name?.trim()) formData.value.name = preset.name;
+  formData.value.endpoint = preset.endpoint;
+  formData.value.model = preset.model;
+}
+
 // Test state
 const isTesting = ref(false);
 const testResult = ref<AIProfileTestResult | null>(null);
@@ -198,6 +211,24 @@ function openDocumentation() {
         role="tabpanel"
         class="profile-fields"
       >
+        <!-- todoku: よく使うAIを1回押すだけで入れられるようにする -->
+        <div class="profile-field profile-field-wide">
+          <span>よく使うAI（押すと接続先とモデルが入ります）</span>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="preset in todokuPresets"
+              :key="preset.label"
+              type="button"
+              class="btn-secondary"
+              @click="applyTodokuPreset(preset)"
+            >
+              {{ preset.label }}
+            </button>
+          </div>
+          <small class="text-xs text-text-secondary">
+            ChatGPTやClaudeの月額プランと、ここで使うAPIは別料金です。APIキーは各社のサイトで作ります。
+          </small>
+        </div>
         <div class="profile-field">
           <label :for="paneId + '-name'">{{ t('setting.ai.profileName') }}</label>
           <input

@@ -177,14 +177,9 @@ async function clearTranslationCache() {
         <BaseSelect
           :model-value="settings.translation_provider"
           :options="[
+            /* todoku: 翻訳はGoogle（標準・無料）とAI（Gemini・Claude・ChatGPT）だけ */
             { value: 'google', label: t('setting.content.googleTranslate') },
-            { value: 'deepl', label: t('setting.content.deeplApi') },
-            { value: 'baidu', label: t('setting.content.baiduTranslate') },
-            { value: 'microsoft', label: t('setting.content.microsoftTranslate') },
-            { value: 'microsoft_edge', label: t('setting.content.microsoftEdgeTranslate') },
-            { value: 'tencent', label: t('setting.content.tencentTranslate') },
-            { value: 'ai', label: t('setting.content.aiTranslation') },
-            { value: 'custom', label: t('setting.translation.custom.title') },
+            { value: 'ai', label: t('setting.content.aiTranslation') + '（Gemini・Claude・ChatGPT）' },
           ]"
           :searchable="true"
           width="w-32 sm:w-48"
