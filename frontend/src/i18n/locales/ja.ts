@@ -245,6 +245,8 @@ const ja: TranslationMessages = {
       translatingSummary: '要約を翻訳しています...',
     },
     toolbar: {
+      shareX: 'Xに投稿',
+      shareLine: 'LINEで送る',
       talk: 'この記事について話す',
       customize: 'ツールバーをカスタマイズ',
       preview: 'ツールバーのプレビュー',

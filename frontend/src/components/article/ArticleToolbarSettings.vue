@@ -19,6 +19,8 @@ import {
   PhLinkSimple,
   PhArrowClockwise,
   PhChatsCircle,
+  PhXLogo,
+  PhChatCircleText,
 } from '@phosphor-icons/vue';
 import BaseModal from '@/components/common/BaseModal.vue';
 import { setSettingsFromRawData, useSettings } from '@/composables/core/useSettings';
@@ -57,6 +59,8 @@ const actionIcons: Record<ToolbarActionID, Component | string> = {
   obsidian: '/assets/plugin_icons/obsidian.svg',
   notion: '/assets/plugin_icons/notion.svg',
   talk: PhChatsCircle,
+  shareX: PhXLogo,
+  shareLine: PhChatCircleText,
 };
 let controller: AbortController | null = null;
 onBeforeUnmount(() => controller?.abort());

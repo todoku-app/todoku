@@ -12,10 +12,12 @@ export const toolbarActions = [
   { id: 'obsidian', label: 'setting.plugins.obsidian.exportTo' },
   { id: 'notion', label: 'setting.plugins.notion.exportTo' },
   { id: 'talk', label: 'article.toolbar.talk' },
+  { id: 'shareX', label: 'article.toolbar.shareX' },
+  { id: 'shareLine', label: 'article.toolbar.shareLine' },
 ] as const;
 
 // todoku: 最初に出すボタン。ほかは隠しておき、ツールバーの設定でいつでも戻せる
-const defaultHidden = new Set<string>(['readingMode', 'read', 'copyTitle', 'reload', 'obsidian', 'notion']);
+const defaultHidden = new Set<string>(['readingMode', 'read', 'copyTitle', 'reload', 'obsidian', 'notion', 'copyLink']);
 
 export type ToolbarActionID = (typeof toolbarActions)[number]['id'];
 export interface ToolbarItem {

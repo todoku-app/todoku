@@ -245,6 +245,8 @@ const en: TranslationMessages = {
       translatingSummary: 'Translating summary...',
     },
     toolbar: {
+      shareX: 'Post to X',
+      shareLine: 'Send with LINE',
       talk: 'Talk about this article',
       customize: 'Customize Toolbar',
       preview: 'Toolbar preview',

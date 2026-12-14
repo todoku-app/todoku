@@ -5,7 +5,7 @@ import { useSettings } from '@/composables/core/useSettings';
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import ArticleToolbarSettings from './ArticleToolbarSettings.vue';
 import { parseToolbarLayout, toolbarActions } from '@/utils/articleToolbar';
-import { talkAboutArticle } from '@/utils/todoku';
+import { talkAboutArticle, shareArticle } from '@/utils/todoku';
 import {
   PhArrowLeft,
   PhX,
@@ -25,6 +25,8 @@ import {
   PhBookOpenText,
   PhSpinnerGap,
   PhChatsCircle,
+  PhXLogo,
+  PhChatCircleText,
 } from '@phosphor-icons/vue';
 import type { Article } from '@/types/models';
 import { copyArticleLink, copyArticleTitle } from '@/utils/clipboard';
@@ -348,6 +350,24 @@ async function copyTitle(article: Article) {
           @click="onTalk"
         >
           <PhChatsCircle :size="18" class="sm:w-5 sm:h-5" />
+        </button>
+        <button
+          v-if="action.id === 'shareX'"
+          class="action-btn"
+          :title="t('article.toolbar.shareX')"
+          :aria-label="t('article.toolbar.shareX')"
+          @click="shareArticle('x', article)"
+        >
+          <PhXLogo :size="18" class="sm:w-5 sm:h-5" />
+        </button>
+        <button
+          v-if="action.id === 'shareLine'"
+          class="action-btn"
+          :title="t('article.toolbar.shareLine')"
+          :aria-label="t('article.toolbar.shareLine')"
+          @click="shareArticle('line', article)"
+        >
+          <PhChatCircleText :size="18" class="sm:w-5 sm:h-5" />
         </button>
       </template>
       <button
