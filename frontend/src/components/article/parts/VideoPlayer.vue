@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { PhYoutubeLogo, PhArrowUpRight, PhPlay, PhPlayCircle } from '@phosphor-icons/vue';
 import { useI18n } from 'vue-i18n';
-import { isYouTubeUrl } from '@/utils/youtube';
+import { isYouTubeUrl, extractYouTubeVideoId } from '@/utils/youtube';
 import { getBilibiliEmbedUrl, isBilibiliUrl } from '@/utils/bilibili';
 import { safeVideoUrl } from '@/utils/video';
 
@@ -19,9 +19,14 @@ const isYouTube = computed(() => isYouTubeUrl(props.videoUrl));
 const isBilibili = computed(() => isBilibiliUrl(props.videoUrl));
 const isLoading = ref(true);
 const videoRequested = ref(false);
-const videoSource = computed(() =>
-  safeVideoUrl(isBilibili.value ? getBilibiliEmbedUrl(props.videoUrl) : props.videoUrl)
-);
+// todoku: YouTubeは http://127.0.0.1:1236 の再生用ページ経由で埋め込む（エラー153の対策）
+const videoSource = computed(() => {
+  if (isYouTube.value) {
+    const id = extractYouTubeVideoId(props.videoUrl);
+    if (id) return `http://127.0.0.1:1236/youtube?id=${encodeURIComponent(id)}`;
+  }
+  return safeVideoUrl(isBilibili.value ? getBilibiliEmbedUrl(props.videoUrl) : props.videoUrl);
+});
 watch(videoSource, () => {
   isLoading.value = true;
   videoRequested.value = false;
@@ -91,6 +96,7 @@ function openInNewTab() {
         :key="videoSource"
         :src="videoSource"
         :title="articleTitle"
+        referrerpolicy="strict-origin-when-cross-origin"
         class="absolute top-0 left-0 w-full h-full border-none"
         :allow="
           isBilibili

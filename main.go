@@ -315,6 +315,8 @@ func main() {
 
 	// Expose the API to local integrations such as the mrrss-assistant skill.
 	// The listener is loopback-only and deliberately does not serve frontend assets.
+	todoku.StartYouTubePlayer()
+
 	desktopAPIServer, apiErr := desktopapi.Start(
 		desktopapi.DefaultAddress,
 		routes.WrapWithMiddleware(apiMux, routes.DefaultConfig()),
