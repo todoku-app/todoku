@@ -39,6 +39,7 @@ jobs:
 
       - uses: arduino/setup-task@v3
         with:
+          version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install Wails CLI
@@ -67,11 +68,19 @@ jobs:
         shell: pwsh
         env:
           ARCH: amd64
+          CGO_ENABLED: '0'   # todoku: SQLiteは純Go版なのでCGOなしで作れる（手元のMacでも確認済み）
         run: |
           task windows:build
           if (-not (Test-Path "build/bin/todoku.exe")) { Write-Error "todoku.exe not created"; exit 1 }
           choco install nsis -y
-          & "C:\Program Files (x86)\NSIS\makensis.exe" build/windows/installer.nsi
+          # 版の番号をタグ（例 v0.1.0）から入れる。手動実行のときは 0.0.0
+          $ver = if ("$env:GITHUB_REF_NAME" -match '^v(\d+\.\d+\.\d+)') { $Matches[1] } else { "0.0.0" }
+          $nsi = "build/windows/installer.nsi"
+          $c = Get-Content $nsi -Raw -Encoding UTF8
+          $c = $c -replace '!define APP_VERSION ".*?"', "!define APP_VERSION `"$ver`""
+          $c = $c -replace '!define APP_VERSION_NUMERIC ".*?"', "!define APP_VERSION_NUMERIC `"$ver.0`""
+          [System.IO.File]::WriteAllText((Resolve-Path $nsi), $c, (New-Object System.Text.UTF8Encoding $true))
+          & "C:\Program Files (x86)\NSIS\makensis.exe" $nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory -Force -Path dist, build/portable | Out-Null
           Get-ChildItem build/bin/todoku-*-installer.exe | Select-Object -First 1 | Copy-Item -Destination dist/todoku-windows-setup.exe
