@@ -5,13 +5,13 @@ version: '3'
 
 # This information is used to generate the build assets.
 info:
-  companyName: "Ch3nyang" # The name of the company
-  productName: "MrRSS" # The name of the application
-  productIdentifier: "com.mrrss.app" # The unique product identifier
-  description: "A modern, standalone RSS reader" # The application description
+  companyName: "calcismo" # The name of the company
+  productName: "todoku" # The name of the application
+  productIdentifier: "com.calcismo.todoku" # The unique product identifier
+  description: "海外サッカーのニュースを日本語で読むRSSリーダー（MrRSSの改変版）" # The application description
   copyright: "Copyright © 2026" # Copyright text
   comments: "Built with Wails" # Comments
-  version: "1.4.2" # The application version
+  version: "1.4.2-jp.1" # The application version
 
 # iOS build configuration (uncomment to customise iOS project generation)
 # Note: Keys under `ios` OVERRIDE values under `info` when set.

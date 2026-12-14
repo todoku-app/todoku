@@ -10,7 +10,7 @@ includes:
   # android: ./build/android/Taskfile.yml
 
 vars:
-  APP_NAME: "MrRSS"
+  APP_NAME: "todoku"
   BIN_DIR: "build/bin"
   VITE_PORT: '{{.WAILS_VITE_PORT | default 5173}}'
   # Keep this version synchronized with github.com/wailsapp/wails/v3 in go.mod.

@@ -10,7 +10,7 @@
 
 set -e
 
-APP_NAME="MrRSS"
+APP_NAME="todoku"
 # Get version from frontend/package.json if available, otherwise use default
 VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' frontend/package.json 2>/dev/null | head -1 | sed 's/.*"\([^"]*\)".*/\1/' || echo "1.4.2")
 APP_PUBLISHER="Ch3nyang"

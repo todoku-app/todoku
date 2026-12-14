@@ -27,7 +27,6 @@ import (
 	"MrRSS/internal/desktopapi"
 	"MrRSS/internal/feed"
 	handlers "MrRSS/internal/handlers/core"
-	"MrRSS/internal/monitor"
 	"MrRSS/internal/network"
 	"MrRSS/internal/routes"
 	"MrRSS/internal/singleinstance"
@@ -276,7 +275,7 @@ func main() {
 	app := application.New(application.Options{
 		Windows:     desktopapi.WindowOptions(desktopCapabilities),
 		Services:    []application.Service{application.NewService(desktopCapabilities)},
-		Name:        "MrRSS",
+		Name:        "todoku",
 		Description: "A modern, privacy-focused RSS reader",
 		LogLevel:    slog.LevelError,
 		Assets: application.AssetOptions{
@@ -292,7 +291,7 @@ func main() {
 				return nil
 			}
 			return &application.SingleInstanceOptions{
-				UniqueID:      "com.mrrss.app",
+				UniqueID:      "com.calcismo.todoku",
 				EncryptionKey: encryptionKey,
 				OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
 					log.Printf("Second instance detected, bringing window to front")
@@ -386,8 +385,8 @@ func main() {
 
 	// Create main window options
 	windowOptions := application.WebviewWindowOptions{
-		Name:             "MrRSS-main-window",
-		Title:            "MrRSS",
+		Name:             "todoku-main-window",
+		Title:            "todoku",
 		Width:            windowWidth,
 		Height:           windowHeight,
 		URL:              "/",
@@ -448,12 +447,12 @@ func main() {
 		var showLabel, refreshLabel, tickerLabel, quitLabel string
 		switch {
 		case strings.HasPrefix(strings.ToLower(strings.TrimSpace(lang)), "zh"):
-			showLabel = "显示 MrRSS"
+			showLabel = "显示 todoku"
 			refreshLabel = "立即刷新"
 			tickerLabel = "显示或隐藏新闻滚动条"
 			quitLabel = "退出"
 		default:
-			showLabel = "Show MrRSS"
+			showLabel = "todoku を表示"
 			refreshLabel = "Refresh now"
 			tickerLabel = "Show or hide news ticker"
 			quitLabel = "Quit"
@@ -622,11 +621,7 @@ func main() {
 	}()
 
 	// Report app startup to analytics (non-blocking)
-	go func() {
-		time.Sleep(2 * time.Second) // Small delay to ensure app starts smoothly
-		monitorClient := monitor.NewMonitorClient("https://cf-monitor-api.ch3nyang.workers.dev", "mrrss")
-		_ = monitorClient.ReportAppStart(context.Background())
-	}()
+	// todoku: 本家の起動通知（cf-monitor-api）は送らない
 
 	log.Println("Window initialized, running app...")
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(_ *application.ApplicationEvent) {

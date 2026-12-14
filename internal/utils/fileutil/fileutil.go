@@ -106,7 +106,7 @@ func DefaultDataDir() (string, error) {
 			}
 		}
 
-		dataDir = filepath.Join(baseDir, "MrRSS")
+		dataDir = filepath.Join(baseDir, "todoku")
 	}
 
 	err = os.MkdirAll(dataDir, 0755)

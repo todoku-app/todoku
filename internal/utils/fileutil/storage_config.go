@@ -31,13 +31,13 @@ func storageConfigPath() (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return filepath.Join(filepath.Dir(exe), "mrrss-storage.json"), nil
+		return filepath.Join(filepath.Dir(exe), "todoku-storage.json"), nil
 	}
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "MrRSS-bootstrap", "storage.json"), nil
+	return filepath.Join(dir, "todoku-bootstrap", "storage.json"), nil
 }
 
 func readStorageConfig(path string) (StorageConfig, error) {

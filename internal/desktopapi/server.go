@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const DefaultAddress = "127.0.0.1:1234"
+const DefaultAddress = "127.0.0.1:1235"
 
 // Server owns the desktop API listener and its lifecycle.
 type Server struct {
