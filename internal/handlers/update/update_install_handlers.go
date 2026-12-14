@@ -39,6 +39,10 @@ func HandleInstallUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request
 		response.Error(w, nil, http.StatusMethodNotAllowed)
 		return
 	}
+	if todokuUpdatesDisabled {
+		response.Error(w, nil, http.StatusForbidden)
+		return
+	}
 	if !authorizeUpdate(h, w, r) {
 		return
 	}

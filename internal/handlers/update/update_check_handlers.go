@@ -21,6 +21,9 @@ import (
 
 // isNetworkError checks if the error is related to network connectivity issues
 // (e.g., timeout, connection refused, DNS failure) which often indicates firewall/blocking
+// todokuUpdatesDisabled は、本家の自動アップデートを止めるための印
+const todokuUpdatesDisabled = true
+
 func isNetworkError(err error) bool {
 	if err == nil {
 		return false
@@ -113,6 +116,15 @@ func HandleCheckUpdates(h *core.Handler, w http.ResponseWriter, r *http.Request)
 	}
 
 	currentVersion := version.Version
+	// todoku: 本家の更新で改変が上書きされないよう、更新の確認はしない
+	if todokuUpdatesDisabled {
+		response.JSON(w, map[string]interface{}{
+			"current_version": currentVersion,
+			"latest_version":  currentVersion,
+			"has_update":      false,
+		})
+		return
+	}
 	// Use /releases endpoint to get all releases, then filter for stable versions
 	const githubAPI = "https://api.github.com/repos/DevXDojo/MrRSS/releases"
 

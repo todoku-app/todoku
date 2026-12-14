@@ -33,6 +33,10 @@ func HandleDownloadUpdate(h *core.Handler, w http.ResponseWriter, r *http.Reques
 		response.Error(w, nil, http.StatusMethodNotAllowed)
 		return
 	}
+	if todokuUpdatesDisabled {
+		response.Error(w, nil, http.StatusForbidden)
+		return
+	}
 	if !authorizeUpdate(h, w, r) {
 		return
 	}
