@@ -1,3 +1,5 @@
+<img src="imgs/todoku-icon.png" alt="todoku" width="96" />
+
 # todoku
 
 海外サッカーのニュースを、日本語で。
