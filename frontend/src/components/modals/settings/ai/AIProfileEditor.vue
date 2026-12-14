@@ -53,13 +53,14 @@ onBeforeUnmount(() => {
   mounted = false;
 });
 
-// todoku: よく使うAIの初期値（モデル名は2026年12月時点）
+// todoku: よく使うAIの初期値（モデルは2026年12月の翻訳の比べ試験で決めた。翻訳比較_結果_20261215）
+// 基本はGeminiの無料枠。失敗したときは自動でGoogle翻訳に切り替わる。ChatGPT・Claude・OpenRouterはオプション
 const todokuPresets = [
-  { label: 'Gemini（無料枠あり）', name: 'Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-flash-lite-latest' },
-  { label: 'Claude', name: 'Claude', endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-4-5' },
-  { label: 'ChatGPT', name: 'ChatGPT', endpoint: 'https://api.openai.com/v1/chat/completions', model: '' },
-  // todoku: 1つのキーでいろいろなAIを選べる窓口。モデルは翻訳の比べ試験の結果で決める（それまでは空）
-  { label: 'OpenRouter（いろいろなAI）', name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: '' },
+  { label: 'Gemini（無料枠あり・おすすめ）', name: 'Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-3.5-flash-lite' },
+  { label: 'ChatGPT', name: 'ChatGPT', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-6-luna' },
+  { label: 'Claude', name: 'Claude', endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-5-5' },
+  // 1つのキーでいろいろなAIを選べる窓口。初期値は試験で一番だったGPT-6 Luna
+  { label: 'OpenRouter（いろいろなAI）', name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'openai/gpt-6-luna' },
 ];
 
 function applyTodokuPreset(preset: { name: string; endpoint: string; model: string }) {

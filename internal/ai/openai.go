@@ -45,14 +45,19 @@ func (h *OpenAIHandler) BuildRequest(config RequestConfig) (map[string]interface
 		request["messages"] = messages
 	}
 
+	// todoku: GPT-5以降・oシリーズは温度を受け付けず、max_tokens ではなく max_completion_tokens を使う
+	reasoningStyle := openAIReasoningStyle(config.Model)
+
 	// Add optional parameters
-	if config.Temperature > 0 {
+	if config.Temperature > 0 && !reasoningStyle {
 		request["temperature"] = config.Temperature
 	}
 
 	// Use max_completion_tokens if provided (new parameter)
 	if config.MaxCompletionTokens > 0 {
 		request["max_completion_tokens"] = config.MaxCompletionTokens
+	} else if config.MaxTokens > 0 && reasoningStyle {
+		request["max_completion_tokens"] = config.MaxTokens
 	} else if config.MaxTokens > 0 {
 		// Fallback to max_tokens for backward compatibility
 		request["max_tokens"] = config.MaxTokens

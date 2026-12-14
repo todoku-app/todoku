@@ -77,19 +77,22 @@ func (h *AnthropicHandler) BuildRequest(config RequestConfig) (map[string]interf
 		request["system"] = strings.Join(systemParts, "\n\n")
 	}
 
-	// Temperature
-	if config.Temperature > 0 {
-		request["temperature"] = config.Temperature
-	}
+	// todoku: 新しいClaude（Haiku 5.5など）は温度などを受け付けないので送らない
+	if !rejectsSamplingParams(config.Model) {
+		// Temperature
+		if config.Temperature > 0 {
+			request["temperature"] = config.Temperature
+		}
 
-	// Top P
-	if config.TopP > 0 {
-		request["top_p"] = config.TopP
-	}
+		// Top P
+		if config.TopP > 0 {
+			request["top_p"] = config.TopP
+		}
 
-	// Top K (Anthropic supports this)
-	if config.TopK > 0 {
-		request["top_k"] = config.TopK
+		// Top K (Anthropic supports this)
+		if config.TopK > 0 {
+			request["top_k"] = config.TopK
+		}
 	}
 
 	// Thinking (for Claude 3.5+ with extended thinking)

@@ -42,14 +42,12 @@ func handleTranslateBatch(h *core.Handler, w http.ResponseWriter, r *http.Reques
 		return
 	case r.Context().Err() != nil:
 		return
-	case translation.IsRateLimited(err):
-		translationError(w, err)
-		return
 	case cacheOnly && !complete:
 		w.WriteHeader(http.StatusAccepted)
 		response.JSON(w, map[string]bool{"cache_miss": true})
 		return
 	case err != nil:
+		// todoku: AIの上限（429）のときも、ここでGoogle翻訳に切り替える（本家はエラーを返していた）
 		// Match the single-paragraph path's fallback once per missing segment,
 		// without repeating the failed AI request for each one.
 		log.Printf("Batch AI translation fallback code=%s", ai.ClassifyUserFacingError(err).Code)

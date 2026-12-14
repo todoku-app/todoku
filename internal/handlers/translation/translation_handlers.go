@@ -149,7 +149,8 @@ func HandleTranslateArticle(h *core.Handler, w http.ResponseWriter, r *http.Requ
 			translatedTitle, translateErr = translation.TranslateMarkdownPreservingStructureContext(ai.WithUsageTracking(r.Context(), h.AITracker), req.Title, h.Translator, req.TargetLang)
 
 			// If AI fails, fallback to Google Translate
-			if translateErr != nil && r.Context().Err() == nil && !translation.IsRateLimited(translateErr) {
+			// todoku: Geminiの無料枠の上限（429）や、空の答えのときも、Google翻訳に切り替える
+			if r.Context().Err() == nil && aiTranslationFailed(translateErr, req.Title, translatedTitle) {
 				googleTranslator := translation.NewGoogleFreeTranslatorWithDB(h.DB)
 				translatedTitle, translateErr = translation.TranslateMarkdownPreservingStructureContext(r.Context(), req.Title, googleTranslator, req.TargetLang)
 			}
@@ -338,7 +339,8 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 			translatedText, err = translation.TranslateMarkdownPreservingStructureContext(ai.WithUsageTracking(r.Context(), h.AITracker), req.Text, h.Translator, req.TargetLang)
 
 			// If AI fails, fallback to Google Translate
-			if err != nil && r.Context().Err() == nil && !translation.IsRateLimited(err) {
+			// todoku: Geminiの無料枠の上限（429）や、空の答えのときも、Google翻訳に切り替える
+			if r.Context().Err() == nil && aiTranslationFailed(err, req.Text, translatedText) {
 				publicErr := ai.ClassifyUserFacingError(err)
 				log.Printf("AI translation failed code=%s status=%d; using Google Translate fallback", publicErr.Code, publicErr.HTTPStatus)
 				googleTranslator := translation.NewGoogleFreeTranslatorWithDB(h.DB)

@@ -24,7 +24,8 @@ func (t *limitedListTranslator) Translate(text, target string) (string, error) {
 }
 
 func TestLimitedListsDoNotReturnPartialSuccess(t *testing.T) {
-	for _, provider := range []string{"google", "ai"} {
+	// todoku: AI選択時の上限（429）はGoogle翻訳に切り替えるので、ここではGoogle選択時だけを確かめる
+	for _, provider := range []string{"google"} {
 		for _, title := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/title=%v", provider, title), func(t *testing.T) {
 				db := setupDB(t)
