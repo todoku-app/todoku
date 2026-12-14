@@ -53,7 +53,27 @@ func SeedDefaultFeeds(db *database.DB, dataDir string) {
 			}
 		}
 	}
+	seedDefaultRules(db)
 	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
 		log.Printf("todoku: could not write seed marker: %v", err)
+	}
+}
+
+// セリエA公式YouTubeは、試合ハイライトをイタリア語版と英語版の2本ずつ出している。
+// イタリア語版は日本では再生できない（放映権の地域制限）ので、初回の設定で隠す。
+// 見分け方（2026-12-14 時点）：イタリア語版の題名は「| HIGHLIGHTS | SERIE A ENILIVE 2026/27」と
+// SERIE A が大文字、英語版は「| HIGHLIGHTS | Serie A 2026/27」。題名の付け方が変わると効かなくなる。
+const defaultRules = `[{"id":1,"name":"セリエA公式：日本で見られないイタリア語版ハイライトを隠す","enabled":true,` +
+	`"conditions":[{"id":1,"logic":"","negate":false,"field":"feed_name","operator":"contains","value":"","values":["セリエA公式"]},` +
+	`{"id":2,"logic":"and","negate":false,"field":"article_title","operator":"regex","value":"\\| HIGHLIGHTS \\| SERIE A\\b","values":[]}],` +
+	`"actions":["hide"],"position":0}]`
+
+func seedDefaultRules(db *database.DB) {
+	current, _ := db.GetSetting("rules")
+	if current != "" && current != "[]" {
+		return
+	}
+	if err := db.SetSetting("rules", defaultRules); err != nil {
+		log.Printf("todoku: could not add default rules: %v", err)
 	}
 }

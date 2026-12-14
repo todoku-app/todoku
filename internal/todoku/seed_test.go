@@ -1,0 +1,38 @@
+package todoku
+
+import (
+	"encoding/json"
+	"regexp"
+	"testing"
+)
+
+func TestDefaultRuleMatchesItalianHighlightsOnly(t *testing.T) {
+	var rules []struct {
+		Conditions []struct {
+			Field, Operator, Value string
+		}
+	}
+	if err := json.Unmarshal([]byte(defaultRules), &rules); err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(rules[0].Conditions[1].Value)
+	hide := []string{
+		"McTominay Risponde a Pulisic! | NAPOLI-MILAN | HIGHLIGHTS | SERIE A ENILIVE 2026/27",
+		"Zaccagni Eroe dal Dischetto | LAZIO-ROMA | HIGHLIGHTS | SERIE A ENILIVE 2026/27",
+	}
+	keep := []string{
+		"Pulisic and McTominay Share the Glory | NAPOLI-MILAN | HIGHLIGHTS | Serie A 2026/27",
+		"REMUNTADA COMO | From 0-1 to 2-1 UNCUT | Serie A ENILIVE 2026/27",
+		"14 GOALS IN 14 GAMES FOR MALEN 😱",
+	}
+	for _, s := range hide {
+		if !re.MatchString(s) {
+			t.Errorf("should hide: %s", s)
+		}
+	}
+	for _, s := range keep {
+		if re.MatchString(s) {
+			t.Errorf("should keep: %s", s)
+		}
+	}
+}
