@@ -50,6 +50,8 @@ interface TranslationResult {
   html: string;
   failed: boolean;
   alreadyTarget?: boolean;
+  // todoku: 何で訳したか（"google"、"ai:<モデル名>"。"" は不明）
+  engines?: string[];
 }
 
 interface ArticleTranslationBatch {
@@ -434,6 +436,7 @@ async function translateText(
         alreadyTarget:
           (data.skipped === 'true' || data.skipped === true) &&
           data.reason === 'already_target_language',
+        engines: Array.isArray(data.engines) ? data.engines : undefined,
       };
     } else {
       if (interactive && requestIsCurrent())
@@ -477,7 +480,12 @@ async function translateBatch(
     if (!response.ok) return new Map();
     const data: {
       use_single?: boolean;
-      segments?: { translated_text: string; failed?: boolean; already_target_language?: boolean }[];
+      segments?: {
+        translated_text: string;
+        failed?: boolean;
+        already_target_language?: boolean;
+        engine?: string;
+      }[];
     } = await response.json();
     if (data.use_single) return null;
     return new Map(
@@ -492,6 +500,7 @@ async function translateBatch(
                   html: '',
                   failed: result.failed === true,
                   alreadyTarget: result.already_target_language,
+                  engines: result.engine ? [result.engine] : undefined,
                 },
               ] as const,
             ]
@@ -699,6 +708,51 @@ watch(
   }
 );
 
+// todoku: 全文翻訳の下に「翻訳：todoku／モデル名」を小さく出す。
+// 保存してあった古い訳で、何で訳したか分からない段落があれば、出さない。
+const translationCredit = ref<{ articleId: number | null; engines: string[]; unknown: boolean }>({
+  articleId: null,
+  engines: [],
+  unknown: false,
+});
+
+function resetTranslationCredit(articleId: number | null) {
+  translationCredit.value = { articleId, engines: [], unknown: false };
+}
+
+function noteTranslationCredit(articleId: number | null, engines: string[] | undefined) {
+  const credit = translationCredit.value;
+  if (credit.articleId !== articleId) resetTranslationCredit(articleId);
+  if (!engines?.length || engines.some((engine) => !engine)) {
+    translationCredit.value.unknown = true;
+    return;
+  }
+  const merged = new Set([...translationCredit.value.engines, ...engines]);
+  translationCredit.value.engines = [...merged].sort();
+}
+
+const translationCreditText = computed(() => {
+  const credit = translationCredit.value;
+  if (
+    !translationEnabled.value ||
+    !props.showTranslations ||
+    credit.unknown ||
+    !credit.engines.length ||
+    credit.articleId !== props.article?.id
+  )
+    return '';
+  const usedGoogle = credit.engines.includes('google');
+  const main = credit.engines
+    .filter((engine) => engine !== 'google')
+    .map((engine) => (engine.startsWith('ai:') ? engine.slice(3) : engine));
+  const engine = !main.length
+    ? t('article.translation.creditGoogle')
+    : usedGoogle
+      ? t('article.translation.creditPartialGoogle', { engine: main.join('・') })
+      : main.join('・');
+  return t('article.translation.credit', { engine });
+});
+
 // Simple hash function for content (for detecting content changes)
 function simpleHash(str: string): string {
   let hash = 0;
@@ -743,6 +797,7 @@ async function translateContentParagraphs(
   isTranslatingContent.value = true;
   translationSkipped.value = false;
   const articleID = props.article?.id || null;
+  if (!paragraph) resetTranslationCredit(articleID);
   const requestID = ++contentTranslationRequestId;
   const requestIsCurrent = () =>
     requestID === contentTranslationRequestId &&
@@ -970,6 +1025,7 @@ async function translateContentParagraphs(
     if (!translatedText || translatedText === textWithPlaceholders) {
       continue;
     }
+    noteTranslationCredit(articleID, translation.engines);
 
     // Restore preserved elements and hyperlinks in the translated text
     const translatedHTML = withLazyImages(
@@ -1547,6 +1603,14 @@ onBeforeUnmount(() => {
               :is-loading-content="isLoadingContent"
               @retry-load="handleRetryLoad"
             />
+
+            <!-- todoku: 何で訳したか -->
+            <p
+              v-if="translationCreditText && !isTranslatingContent"
+              class="translation-credit mt-6 text-end text-[11px] text-text-secondary opacity-70"
+            >
+              {{ translationCreditText }}
+            </p>
 
             <footer
               v-if="showFullTextButton || !isLoadingContent"

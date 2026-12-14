@@ -59,7 +59,7 @@ func TestHandleTranslateText_Success(t *testing.T) {
 		t.Fatalf("expected 200 got %d", rr.Code)
 	}
 
-	var resp map[string]string
+	var resp map[string]interface{} // todoku: "engines" は一覧
 	if err := json.NewDecoder(rr.Body).Decode(&resp); err != nil {
 		t.Fatalf("decode failed: %v", err)
 	}

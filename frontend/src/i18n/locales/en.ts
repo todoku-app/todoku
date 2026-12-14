@@ -265,6 +265,9 @@ const en: TranslationMessages = {
     translation: {
       translateTitle: 'Translate title',
       translateEntireArticle: 'Translate entire article',
+      credit: 'Translated by todoku / {engine}',
+      creditGoogle: 'Google Translate',
+      creditPartialGoogle: '{engine} (partly Google Translate)',
       manualMode: 'Translate on demand',
       manualHint:
         'Use Translate entire article in the toolbar, or Ctrl-click (Command-click on macOS) a paragraph to translate it.',

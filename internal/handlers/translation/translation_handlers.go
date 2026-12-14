@@ -266,6 +266,8 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 	if req.Refresh {
 		r = r.WithContext(translation.WithFreshTranslation(r.Context()))
 	}
+	// todoku: 何で訳したかを記録して、答えに付ける
+	r = r.WithContext(translation.WithEngineRecorder(r.Context()))
 	if req.Segments != nil {
 		handleTranslateBatch(h, w, r, req.Article, req.Segments, req.TargetLang, req.Force, req.CacheOnly)
 		return
@@ -309,6 +311,7 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 		}
 		response.JSON(w, map[string]interface{}{
 			"translated_text": cached, "html": textutil.ConvertMarkdownToHTML(cached), "cached": true,
+			"engines": translation.RecordedEngines(r.Context()),
 		})
 		return
 	}
@@ -328,6 +331,7 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 			// Fallback to Google Translate
 			googleTranslator := translation.NewGoogleFreeTranslatorWithDB(h.DB)
 			translatedText, err = translation.TranslateMarkdownPreservingStructureContext(r.Context(), req.Text, googleTranslator, req.TargetLang)
+			translation.RecordEngine(r.Context(), translation.EngineGoogle)
 		} else {
 			// Apply rate limiting for AI requests
 			if err := h.AITracker.WaitForRateLimitContext(r.Context()); err != nil {
@@ -344,7 +348,10 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 				publicErr := ai.ClassifyUserFacingError(err)
 				log.Printf("AI translation failed code=%s status=%d; using Google Translate fallback", publicErr.Code, publicErr.HTTPStatus)
 				googleTranslator := translation.NewGoogleFreeTranslatorWithDB(h.DB)
+				// 途中までAIで訳せていても、答えは全部Google翻訳になる
+				translation.ResetEngines(r.Context())
 				translatedText, err = translation.TranslateMarkdownPreservingStructureContext(r.Context(), req.Text, googleTranslator, req.TargetLang)
+				translation.RecordEngine(r.Context(), translation.EngineGoogle)
 			}
 		}
 	} else {
@@ -373,10 +380,11 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 	// Convert translated markdown to HTML
 	htmlText := textutil.ConvertMarkdownToHTML(translatedText)
 
-	response.JSON(w, map[string]string{
+	response.JSON(w, map[string]interface{}{
 		"translated_text": translatedText,
 		"html":            htmlText,
 		"skipped":         "false", // Translation was performed
+		"engines":         translation.RecordedEngines(r.Context()),
 	})
 }
 

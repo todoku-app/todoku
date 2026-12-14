@@ -256,6 +256,9 @@ const zh: TranslationMessages = {
     translation: {
       translateTitle: '翻译标题',
       translateEntireArticle: '翻译整篇文章',
+      credit: '翻译：todoku／{engine}',
+      creditGoogle: 'Google 翻译',
+      creditPartialGoogle: '{engine}（部分为 Google 翻译）',
       manualMode: '按需翻译',
       manualHint: '可在工具栏翻译整篇文章，也可以按住 Ctrl（macOS 为 Command）点击某一段来翻译。',
       translatingTitle: '正在翻译标题…',

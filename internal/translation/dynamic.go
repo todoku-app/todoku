@@ -68,10 +68,10 @@ func (t *DynamicTranslator) LookupCachedTranslation(ctx context.Context, text, t
 	if t.cache == nil {
 		return "", false, nil
 	}
-	cached, found, err := t.cache.GetCachedTranslation(hashText(text), targetLang, provider.Name())
-	if found && HasEnglishLeak(text, cached, targetLang) {
-		// todoku: 英語が混ざった古い訳は、無かったことにして訳し直す
-		return "", false, err
+	// todoku: 英語が混ざった古い訳は、無かったことにして訳し直す。どの担当の訳かも記録する
+	cached, engine, found, err := t.lookupCache(provider, text, targetLang)
+	if found {
+		RecordEngine(ctx, engine)
 	}
 	return cached, found, err
 }
@@ -91,6 +91,7 @@ func (t *DynamicTranslator) TranslateContext(ctx context.Context, text, targetLa
 	// Prefer deterministic local conversion to old Google cache entries.
 	if provider.Name() == ProviderGoogle.String() {
 		if converted, handled, err := convertChineseScript(text, targetLang); handled {
+			RecordEngine(ctx, EngineGoogle)
 			return converted, err
 		}
 	}
@@ -104,6 +105,7 @@ func (t *DynamicTranslator) TranslateContext(ctx context.Context, text, targetLa
 	if err != nil {
 		return "", err
 	}
+	RecordEngine(ctx, engineOf(provider))
 
 	return result.Translated, nil
 }
@@ -114,7 +116,8 @@ func (t *DynamicTranslator) translateWithCache(ctx context.Context, provider Pro
 	sourceHash := hashText(text)
 	// todoku: 「翻訳し直す」のときと、英語が混ざった古い訳は、保存してある訳を使わない
 	if !freshTranslationRequested(ctx) {
-		if cached, found, _ := t.cache.GetCachedTranslation(sourceHash, targetLang, provider.Name()); found && !HasEnglishLeak(text, cached, targetLang) {
+		if cached, engine, found, _ := t.lookupCache(provider, text, targetLang); found {
+			RecordEngine(ctx, engine)
 			return cached, nil
 		}
 	}
@@ -125,9 +128,11 @@ func (t *DynamicTranslator) translateWithCache(ctx context.Context, provider Pro
 		return "", err
 	}
 
+	RecordEngine(ctx, engineOf(provider))
+
 	// 保存到缓存
 	if !HasEnglishLeak(text, result.Translated, targetLang) {
-		t.cache.SetCachedTranslation(sourceHash, text, targetLang, result.Translated, provider.Name())
+		t.cache.SetCachedTranslation(sourceHash, text, targetLang, result.Translated, cacheNameOf(provider))
 	}
 
 	return result.Translated, nil

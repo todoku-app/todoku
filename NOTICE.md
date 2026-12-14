@@ -35,3 +35,4 @@ todoku は、オープンソースのRSSリーダー「MrRSS」（https://github
 - Macの識別名（com.calcismo.todoku）・ログイン時の自動起動の登録名を本家と分けた（本家MrRSSの自動起動の設定を上書きしないため）
 - AI翻訳が失敗したとき（無料枠などの上限・通信の失敗・空の答え）は、その文だけGoogle翻訳に切り替える
 - AI設定のボタンの初期値を、翻訳の比べ試験（2026年12月）の結果に合わせた（Gemini 3.5 Flash-Lite・GPT-6 Luna・Claude Haiku 5.5・OpenRouter）。新しいClaude・OpenAIのモデルに、受け付けない設定（温度など）を送らない
+- 全文翻訳の下に、使ったソフトとAIのモデル名を小さく出す（「翻訳：todoku／モデル名」。AIが失敗して一部がGoogle翻訳なら「（一部Google翻訳）」）。AIの訳はモデルごとに分けて保存し、何で訳したか分からない古い保存分では出さない

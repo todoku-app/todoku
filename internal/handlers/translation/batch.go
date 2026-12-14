@@ -75,7 +75,7 @@ func handleTranslateBatch(h *core.Handler, w http.ResponseWriter, r *http.Reques
 				results[i] = translation.BatchResult{Failed: true}
 				continue
 			}
-			results[i] = translation.BatchResult{Text: value}
+			results[i] = translation.BatchResult{Text: value, Engine: translation.EngineGoogle}
 		}
 	}
 	response.JSON(w, map[string][]translation.BatchResult{"segments": results})

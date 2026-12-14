@@ -31,6 +31,8 @@ type BatchResult struct {
 	Text    string `json:"translated_text"`
 	Skipped bool   `json:"already_target_language,omitempty"`
 	Failed  bool   `json:"failed,omitempty"`
+	// todoku: この段落を訳した担当（"google"、"ai:<モデル名>"）
+	Engine string `json:"engine,omitempty"`
 }
 
 type numberedTranslation struct {
@@ -71,6 +73,7 @@ func (t *DynamicTranslator) TranslateArticleBatch(ctx context.Context, article B
 			cached, found, _ := t.cache.GetCachedTranslation(key, target, cacheProvider)
 			if found && ValidTranslatedSegment(text, cached) {
 				results[i].Text = cached
+				results[i].Engine = AIEngine(trans.Model) // 保存の鍵にモデル名が入っている
 				continue
 			}
 		}
@@ -102,6 +105,7 @@ func (t *DynamicTranslator) TranslateArticleBatch(ctx context.Context, article B
 				continue
 			}
 			results[segment.ID].Text = text
+			results[segment.ID].Engine = AIEngine(trans.Model)
 			if t.cache != nil {
 				_ = t.cache.SetCachedTranslation(cacheKeys[segment.ID], segment.Text, target, text, cacheProvider)
 			}

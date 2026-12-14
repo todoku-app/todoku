@@ -265,6 +265,10 @@ const ja: TranslationMessages = {
     translation: {
       translateTitle: 'タイトルを翻訳',
       translateEntireArticle: '記事全体を翻訳',
+      // todoku: 全文翻訳の下に出す「何で訳したか」
+      credit: '翻訳：todoku／{engine}',
+      creditGoogle: 'Google翻訳',
+      creditPartialGoogle: '{engine}（一部Google翻訳）',
       manualMode: '必要なときに翻訳',
       manualHint:
         'ツールバーの「記事全体を翻訳」を使うか、段落をCtrl+クリック（macOSではCommand+クリック）すると翻訳できます。',
