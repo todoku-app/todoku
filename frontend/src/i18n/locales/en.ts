@@ -245,6 +245,7 @@ const en: TranslationMessages = {
       translatingSummary: 'Translating summary...',
     },
     toolbar: {
+      talk: 'Talk about this article',
       customize: 'Customize Toolbar',
       preview: 'Toolbar preview',
       actionList: 'Article actions',

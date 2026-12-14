@@ -8,8 +8,6 @@ import { PhPuzzlePiece } from '@phosphor-icons/vue';
 import { SettingGroup } from '@/components/settings';
 import ObsidianSettings from './ObsidianSettings.vue';
 import NotionSettings from './NotionSettings.vue';
-import SiYuanSettings from './SiYuanSettings.vue';
-import ZoteroSettings from './ZoteroSettings.vue';
 import ReaderIntegrationSettings from './ReaderIntegrationSettings.vue';
 import RSSHubSettings from './RSSHubSettings.vue';
 
@@ -62,9 +60,7 @@ onBeforeUnmount(() => window.removeEventListener('settings-updated', handleSaved
 
     <NotionSettings :settings="settings" @update:settings="handleUpdateSettings" />
 
-    <SiYuanSettings :settings="settings" @update:settings="handleUpdateSettings" />
 
-    <ZoteroSettings :settings="settings" @update:settings="handleUpdateSettings" />
 
     <ReaderIntegrationSettings
       provider="freshrss"

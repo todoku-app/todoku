@@ -5,8 +5,7 @@ import { useSettings } from '@/composables/core/useSettings';
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import ArticleToolbarSettings from './ArticleToolbarSettings.vue';
 import { parseToolbarLayout, toolbarActions } from '@/utils/articleToolbar';
-import SiYuanIcon from '@/components/common/SiYuanIcon.vue';
-import { useSiYuanExport } from '@/composables/article/useSiYuanExport';
+import { talkAboutArticle } from '@/utils/todoku';
 import {
   PhArrowLeft,
   PhX,
@@ -25,6 +24,7 @@ import {
   PhSlidersHorizontal,
   PhBookOpenText,
   PhSpinnerGap,
+  PhChatsCircle,
 } from '@phosphor-icons/vue';
 import type { Article } from '@/types/models';
 import { copyArticleLink, copyArticleTitle } from '@/utils/clipboard';
@@ -39,7 +39,14 @@ async function closeToolbarSettings() {
   await nextTick();
   toolbarSettingsButton.value?.focus({ preventScroll: true });
 }
-const { isExporting: isExportingToSiYuan, exportToSiYuan } = useSiYuanExport();
+// todoku: 記事のURLをコピーしてから、メンバーシップの掲示板を開く
+async function onTalk() {
+  const copied = await talkAboutArticle(props.article.url);
+  if (copied && window.showToast) {
+    window.showToast('記事のURLをコピーしました。掲示板に貼り付けてください', 'success');
+  }
+}
+
 
 onMounted(async () => {
   try {
@@ -76,8 +83,6 @@ const availableActionIds = computed(() => {
     translation: props.showContent && settings.value.translation_enabled,
     obsidian: settings.value.obsidian_enabled,
     notion: settings.value.notion_enabled,
-    zotero: settings.value.zotero_enabled,
-    siyuan: settings.value.siyuan_enabled,
   };
   return toolbarActions
     .filter(({ id }) => !(id in features) || features[id as keyof typeof features])
@@ -336,26 +341,13 @@ async function copyTitle(article: Article) {
           />
         </button>
         <button
-          v-if="action.id === 'zotero'"
+          v-if="action.id === 'talk'"
           class="action-btn"
-          :title="t('setting.plugins.zotero.exportTo')"
-          @click="$emit('exportToZotero')"
+          :title="t('article.toolbar.talk')"
+          :aria-label="t('article.toolbar.talk')"
+          @click="onTalk"
         >
-          <img
-            src="/assets/plugin_icons/zotero.png"
-            class="w-[18px] h-[18px] sm:w-5 sm:h-5"
-            alt="Zotero"
-          />
-        </button>
-        <button
-          v-if="action.id === 'siyuan'"
-          class="action-btn disabled:opacity-50 disabled:cursor-wait"
-          :title="t('setting.plugins.siyuan.exportTo')"
-          :disabled="isExportingToSiYuan"
-          :aria-busy="isExportingToSiYuan"
-          @click="exportToSiYuan(article.id)"
-        >
-          <SiYuanIcon class="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+          <PhChatsCircle :size="18" class="sm:w-5 sm:h-5" />
         </button>
       </template>
       <button

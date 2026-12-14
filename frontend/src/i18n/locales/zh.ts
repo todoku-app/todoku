@@ -237,6 +237,7 @@ const zh: TranslationMessages = {
       translatingSummary: '正在翻译摘要...',
     },
     toolbar: {
+      talk: '讨论这篇文章',
       customize: '自定义工具栏',
       preview: '工具栏预览',
       actionList: '文章操作',

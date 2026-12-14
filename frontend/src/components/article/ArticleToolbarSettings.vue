@@ -18,9 +18,9 @@ import {
   PhTextT,
   PhLinkSimple,
   PhArrowClockwise,
+  PhChatsCircle,
 } from '@phosphor-icons/vue';
 import BaseModal from '@/components/common/BaseModal.vue';
-import SiYuanIcon from '@/components/common/SiYuanIcon.vue';
 import { setSettingsFromRawData, useSettings } from '@/composables/core/useSettings';
 import { parseToolbarLayout, toolbarActions, type ToolbarActionID } from '@/utils/articleToolbar';
 import { useSettingsEditorGuard } from '@/composables/ui/useSettingsEditorGuard';
@@ -56,8 +56,7 @@ const actionIcons: Record<ToolbarActionID, Component | string> = {
   reload: PhArrowClockwise,
   obsidian: '/assets/plugin_icons/obsidian.svg',
   notion: '/assets/plugin_icons/notion.svg',
-  zotero: '/assets/plugin_icons/zotero.png',
-  siyuan: SiYuanIcon,
+  talk: PhChatsCircle,
 };
 let controller: AbortController | null = null;
 onBeforeUnmount(() => controller?.abort());

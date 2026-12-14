@@ -11,9 +11,11 @@ export const toolbarActions = [
   { id: 'reload', label: 'article.action.reloadContent' },
   { id: 'obsidian', label: 'setting.plugins.obsidian.exportTo' },
   { id: 'notion', label: 'setting.plugins.notion.exportTo' },
-  { id: 'zotero', label: 'setting.plugins.zotero.exportTo' },
-  { id: 'siyuan', label: 'setting.plugins.siyuan.exportTo' },
+  { id: 'talk', label: 'article.toolbar.talk' },
 ] as const;
+
+// todoku: 最初に出すボタン。ほかは隠しておき、ツールバーの設定でいつでも戻せる
+const defaultHidden = new Set<string>(['readingMode', 'read', 'copyTitle', 'reload', 'obsidian', 'notion']);
 
 export type ToolbarActionID = (typeof toolbarActions)[number]['id'];
 export interface ToolbarItem {
@@ -51,7 +53,7 @@ export function parseToolbarLayout(raw: string): ToolbarItem[] {
     /* Missing or malformed settings use the default layout. */
   }
   for (const action of toolbarActions) {
-    if (!seen.has(action.id)) result.push({ id: action.id, visible: true });
+    if (!seen.has(action.id)) result.push({ id: action.id, visible: !defaultHidden.has(action.id) });
   }
   return result;
 }
