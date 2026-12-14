@@ -474,6 +474,7 @@ const zh: TranslationMessages = {
     text: {
       andNMore: '再增加 {count} 个',
       forceTranslate: '强制翻译',
+      retranslate: '重新翻译',
       image: '图片',
       or: '或',
       orTry: '或者试试',

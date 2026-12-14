@@ -492,6 +492,7 @@ const ja: TranslationMessages = {
     text: {
       andNMore: '他{count}件',
       forceTranslate: '強制的に翻訳',
+      retranslate: '翻訳し直す',
       image: '画像',
       or: 'または',
       orTry: 'こちらも試す',

@@ -39,7 +39,7 @@ func (ct *CachedTranslator) Translate(text, targetLang string) (string, error) {
 
 	// Try to get from cache first
 	if ct.cache != nil {
-		if cached, found, err := ct.cache.GetCachedTranslation(textHash, targetLang, ct.provider); err == nil && found {
+		if cached, found, err := ct.cache.GetCachedTranslation(textHash, targetLang, ct.provider); err == nil && found && !HasEnglishLeak(text, cached, targetLang) {
 			return cached, nil
 		}
 	}
@@ -51,7 +51,7 @@ func (ct *CachedTranslator) Translate(text, targetLang string) (string, error) {
 	}
 
 	// Cache the result (including when source == translation, meaning no translation needed)
-	if ct.cache != nil {
+	if ct.cache != nil && !HasEnglishLeak(text, translated, targetLang) {
 		if cacheErr := ct.cache.SetCachedTranslation(textHash, text, targetLang, translated, ct.provider); cacheErr != nil {
 			// Log but don't fail - caching is optional
 			log.Printf("Warning: failed to cache translation: %v", cacheErr)

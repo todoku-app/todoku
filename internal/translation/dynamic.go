@@ -68,7 +68,12 @@ func (t *DynamicTranslator) LookupCachedTranslation(ctx context.Context, text, t
 	if t.cache == nil {
 		return "", false, nil
 	}
-	return t.cache.GetCachedTranslation(hashText(text), targetLang, provider.Name())
+	cached, found, err := t.cache.GetCachedTranslation(hashText(text), targetLang, provider.Name())
+	if found && HasEnglishLeak(text, cached, targetLang) {
+		// todoku: 英語が混ざった古い訳は、無かったことにして訳し直す
+		return "", false, err
+	}
+	return cached, found, err
 }
 
 func (t *DynamicTranslator) TranslateContext(ctx context.Context, text, targetLang string) (string, error) {
@@ -107,8 +112,11 @@ func (t *DynamicTranslator) TranslateContext(ctx context.Context, text, targetLa
 func (t *DynamicTranslator) translateWithCache(ctx context.Context, provider Provider, text, targetLang string) (string, error) {
 	// 尝试从缓存获取
 	sourceHash := hashText(text)
-	if cached, found, _ := t.cache.GetCachedTranslation(sourceHash, targetLang, provider.Name()); found {
-		return cached, nil
+	// todoku: 「翻訳し直す」のときと、英語が混ざった古い訳は、保存してある訳を使わない
+	if !freshTranslationRequested(ctx) {
+		if cached, found, _ := t.cache.GetCachedTranslation(sourceHash, targetLang, provider.Name()); found && !HasEnglishLeak(text, cached, targetLang) {
+			return cached, nil
+		}
 	}
 
 	// 执行翻译
@@ -118,7 +126,9 @@ func (t *DynamicTranslator) translateWithCache(ctx context.Context, provider Pro
 	}
 
 	// 保存到缓存
-	t.cache.SetCachedTranslation(sourceHash, text, targetLang, result.Translated, provider.Name())
+	if !HasEnglishLeak(text, result.Translated, targetLang) {
+		t.cache.SetCachedTranslation(sourceHash, text, targetLang, result.Translated, provider.Name())
+	}
 
 	return result.Translated, nil
 }

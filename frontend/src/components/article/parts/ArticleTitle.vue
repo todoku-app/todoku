@@ -58,6 +58,10 @@ const translationStatusText = computed(() => {
     : t('common.toast.autoTranslateEnabled');
 });
 
+const retranslateLabel = computed(() =>
+  props.translationSkipped ? t('common.text.forceTranslate') : t('common.text.retranslate')
+);
+
 function selectArticleFeed() {
   store.selectFeedInArticleList(props.article.feed_id, props.article.id);
 }
@@ -115,17 +119,18 @@ function selectArticleFeed() {
         :class="{ 'text-amber-600 dark:text-amber-400': translationSkipped }"
       >
         {{ translationStatusText }}
+        <!-- todoku: いつでも出す。訳がおかしいとき、保存してある訳を捨てて訳し直す -->
         <button
-          v-if="translationSkipped"
           type="button"
-          class="grid size-5 shrink-0 place-items-center rounded transition-colors hover:bg-bg-tertiary disabled:opacity-50"
+          class="inline-flex min-h-5 shrink-0 items-center gap-1 rounded px-1 transition-colors hover:bg-bg-tertiary disabled:opacity-50"
           :disabled="isTranslatingContent"
-          :title="t('common.text.forceTranslate')"
-          :aria-label="t('common.text.forceTranslate')"
+          :title="retranslateLabel"
+          :aria-label="retranslateLabel"
           @click="emit('force-translate')"
         >
           <PhSpinnerGap v-if="isTranslatingContent" :size="12" class="animate-spin" />
           <PhArrowsClockwise v-else :size="12" />
+          <span>{{ retranslateLabel }}</span>
         </button>
       </span>
       <button

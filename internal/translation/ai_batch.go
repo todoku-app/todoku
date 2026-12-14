@@ -67,7 +67,7 @@ func (t *DynamicTranslator) TranslateArticleBatch(ctx context.Context, article B
 		}
 		key := hashText(string(contextJSON) + "\x00" + text)
 		cacheKeys[i] = key
-		if t.cache != nil {
+		if t.cache != nil && !freshTranslationRequested(ctx) {
 			cached, found, _ := t.cache.GetCachedTranslation(key, target, cacheProvider)
 			if found && ValidTranslatedSegment(text, cached) {
 				results[i].Text = cached

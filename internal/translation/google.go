@@ -46,6 +46,31 @@ func (t *GoogleFreeTranslator) Translate(text, targetLang string) (string, error
 }
 
 func (t *GoogleFreeTranslator) TranslateContext(ctx context.Context, text, targetLang string) (string, error) {
+	translated, err := t.translateOnce(ctx, text, targetLang)
+	if err != nil {
+		return translated, err
+	}
+	return t.retranslateEnglishLeaks(ctx, text, translated, targetLang), nil
+}
+
+// retranslateEnglishLeaks は、日本語への訳に英語のまま残った文だけを、もう一度日本語に訳す。
+// 訳し直しに失敗したら、そのまま返す（保存はされない。english_leak.go 参照）。
+func (t *GoogleFreeTranslator) retranslateEnglishLeaks(ctx context.Context, source, translated, targetLang string) string {
+	leaks := englishLeaks(source, translated, targetLang)
+	if len(leaks) > 8 {
+		leaks = leaks[:8]
+	}
+	for _, leak := range leaks {
+		fixed, err := t.translateOnce(ctx, leak, targetLang)
+		if err != nil || fixed == "" || HasEnglishLeak(source, fixed, targetLang) {
+			continue
+		}
+		translated = strings.Replace(translated, leak, fixed, 1)
+	}
+	return translated
+}
+
+func (t *GoogleFreeTranslator) translateOnce(ctx context.Context, text, targetLang string) (string, error) {
 	if text == "" {
 		return "", nil
 	}

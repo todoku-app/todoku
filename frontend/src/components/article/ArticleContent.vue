@@ -61,6 +61,8 @@ interface ArticleTranslationBatch {
 
 interface ContentTranslationOptions {
   force?: boolean;
+  // todoku: 保存してある訳を使わずに訳し直す（「翻訳し直す」ボタン）
+  refresh?: boolean;
   interactive?: boolean;
   paragraph?: HTMLElement;
 }
@@ -399,7 +401,8 @@ async function translateText(
   text: string,
   force: boolean = false,
   requestIsCurrent: () => boolean = () => true,
-  interactive = force
+  interactive = force,
+  refresh = false
 ): Promise<TranslationResult> {
   if (!text || !translationEnabled.value) {
     return { text: '', html: '', failed: false };
@@ -409,6 +412,7 @@ async function translateText(
     text: text,
     target_language: targetLanguage.value,
     force: force,
+    refresh,
   };
 
   try {
@@ -449,7 +453,8 @@ async function translateBatch(
   batch: ArticleTranslationBatch,
   previousTranslation: string,
   force: boolean,
-  requestIsCurrent: () => boolean
+  requestIsCurrent: () => boolean,
+  refresh = false
 ): Promise<Map<HTMLElement, TranslationResult> | null> {
   try {
     const response = await requestTranslation(
@@ -458,6 +463,7 @@ async function translateBatch(
         segments: batch.entries.map(({ text }) => text),
         target_language: targetLanguage.value,
         force,
+        refresh,
         article_context: {
           title: clipTranslationContext(props.article.title, 220),
           heading: batch.heading,
@@ -542,7 +548,11 @@ async function forceTranslateContent() {
 
   lastTranslatedArticleId.value = null;
   lastTranslatedContentHash.value = '';
-  await translateContentParagraphs(displayContent.value, { force: true });
+  // todoku: 保存してある訳を捨てて、見出しと本文を訳し直す
+  await Promise.all([
+    translateTitle(props.article, { force: true, refresh: true }),
+    translateContentParagraphs(displayContent.value, { force: true, refresh: true }),
+  ]);
 }
 
 const isTranslatingArticle = computed(() => isTranslatingTitle.value || isTranslatingContent.value);
@@ -652,7 +662,14 @@ const shouldWaitForFullContentBeforeSummary = computed(() => {
 });
 
 // Translate title
-async function translateTitle(article: Article, { force = false, interactive = force } = {}) {
+async function translateTitle(
+  article: Article,
+  {
+    force = false,
+    interactive = force,
+    refresh = false,
+  }: { force?: boolean; interactive?: boolean; refresh?: boolean } = {}
+) {
   const requestId = ++titleTranslationRequestId;
   isTranslatingTitle.value = false;
   if (!titleTranslationEnabled.value || !article?.title || (manualTranslation.value && !interactive))
@@ -662,7 +679,13 @@ async function translateTitle(article: Article, { force = false, interactive = f
     props.article?.id === article.id &&
     titleTranslationEnabled.value;
   isTranslatingTitle.value = true;
-  const translation = await translateText(article.title, force, requestIsCurrent, interactive);
+  const translation = await translateText(
+    article.title,
+    force,
+    requestIsCurrent,
+    interactive,
+    refresh
+  );
   if (!requestIsCurrent()) return;
   translatedTitle.value = translation.text;
   isTranslatingTitle.value = false;
@@ -690,7 +713,7 @@ function simpleHash(str: string): string {
 // Translate content paragraphs while preserving inline elements (formulas, code, images)
 async function translateContentParagraphs(
   content: string,
-  { force = false, interactive = force, paragraph }: ContentTranslationOptions = {}
+  { force = false, interactive = force, paragraph, refresh = false }: ContentTranslationOptions = {}
 ): Promise<boolean> {
   if (!translationEnabled.value || !content) {
     return true;
@@ -919,11 +942,17 @@ async function translateContentParagraphs(
     // Translate the text (with placeholders and link markers)
     const batch = batchFor.get(htmlEl);
     if (batch && batch.results === undefined) {
-      batch.results = await translateBatch(batch, previousTranslation, force, requestIsCurrent);
+      batch.results = await translateBatch(
+        batch,
+        previousTranslation,
+        force,
+        requestIsCurrent,
+        refresh
+      );
     }
     const translation = batch?.results
       ? (batch.results.get(htmlEl) ?? { text: '', html: '', failed: true })
-      : await translateText(textWithPlaceholders, force, requestIsCurrent, interactive);
+      : await translateText(textWithPlaceholders, force, requestIsCurrent, interactive, refresh);
     if (!requestIsCurrent()) return false;
     checkedParagraphs++;
     if (translation.alreadyTarget) alreadyTargetParagraphs++;

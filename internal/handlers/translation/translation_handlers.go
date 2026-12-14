@@ -50,6 +50,7 @@ func HandleTranslateArticle(h *core.Handler, w http.ResponseWriter, r *http.Requ
 		Title      string `json:"title"`
 		TargetLang string `json:"target_language"`
 		CacheOnly  bool   `json:"cache_only"`
+		Refresh    bool   `json:"refresh"` // todoku: 保存してある訳を使わず訳し直す
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -95,6 +96,10 @@ func HandleTranslateArticle(h *core.Handler, w http.ResponseWriter, r *http.Requ
 			"reason":           "already_target_language",
 		})
 		return
+	}
+
+	if req.Refresh {
+		r = r.WithContext(translation.WithFreshTranslation(r.Context()))
 	}
 
 	if req.CacheOnly {
@@ -246,6 +251,7 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 		TargetLang string                   `json:"target_language"`
 		Force      bool                     `json:"force"`
 		CacheOnly  bool                     `json:"cache_only"`
+		Refresh    bool                     `json:"refresh"` // todoku: 保存してある訳を使わず訳し直す
 		Segments   []string                 `json:"segments,omitempty"`
 		Article    translation.BatchContext `json:"article_context,omitempty"`
 	}
@@ -256,6 +262,9 @@ func HandleTranslateText(h *core.Handler, w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	if req.Refresh {
+		r = r.WithContext(translation.WithFreshTranslation(r.Context()))
+	}
 	if req.Segments != nil {
 		handleTranslateBatch(h, w, r, req.Article, req.Segments, req.TargetLang, req.Force, req.CacheOnly)
 		return

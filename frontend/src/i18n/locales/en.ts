@@ -492,6 +492,7 @@ const en: TranslationMessages = {
     text: {
       andNMore: '+{count} more',
       forceTranslate: 'Force Translate',
+      retranslate: 'Retranslate',
       image: 'Image',
       or: 'or',
       orTry: 'Or try',
