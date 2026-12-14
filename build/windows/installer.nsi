@@ -12,7 +12,7 @@ Unicode true
 !define APP_VERSION "1.4.2-jp.1"
 !define APP_VERSION_NUMERIC "1.4.2.0"  ; NSIS requires X.X.X.X format
 !define APP_PUBLISHER "calcismo"
-!define APP_URL "https://github.com/keisukedayo/todoku"
+!define APP_URL "https://github.com/todoku-app/todoku"
 !define APP_DESCRIPTION "todoku - overseas football news in Japanese (based on MrRSS)"
 !define APP_EXE "todoku.exe"
 

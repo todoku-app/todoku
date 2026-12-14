@@ -18,7 +18,7 @@ todoku は、イタリアなど海外のサッカーニュースを日本語で�
 
 ## 入れ方
 
-[Releases](https://github.com/keisukedayo/todoku/releases/latest) から、使っているパソコン用のファイルを取ってください。
+[Releases](https://github.com/todoku-app/todoku/releases/latest) から、使っているパソコン用のファイルを取ってください。
 
 | パソコン | ファイル |
 |---|---|

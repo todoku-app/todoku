@@ -5,7 +5,7 @@
 # Name: MrRSS
 # Description: A Modern, Cross-Platform Desktop RSS Reader
 # Publisher: Ch3nyang
-# URL: https://github.com/keisukedayo/todoku (MrRSS をもとにした改変版)
+# URL: https://github.com/todoku-app/todoku (MrRSS をもとにした改変版)
 # Copyright: Copyright © Ch3nyang
 
 set -e
@@ -14,7 +14,7 @@ APP_NAME="todoku"
 # Get version from frontend/package.json if available, otherwise use default
 VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' frontend/package.json 2>/dev/null | head -1 | sed 's/.*"\([^"]*\)".*/\1/' || echo "1.4.2")
 APP_PUBLISHER="calcismo"
-APP_URL="https://github.com/keisukedayo/todoku"
+APP_URL="https://github.com/todoku-app/todoku"
 APP_DESCRIPTION="A Modern, Cross-Platform Desktop RSS Reader"
 BUILD_DIR="build/bin"
 DMG_DIR="build/dmg"

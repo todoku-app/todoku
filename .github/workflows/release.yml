@@ -1,9 +1,9 @@
 # todoku: 版の番号（例 v0.1.0）を付けて押し上げたときだけ、Mac版・Windows版を作り、
 # Releases に「下書き」として置く。公開は、伊藤さんが Releases の画面で「Publish」を押したとき。
 # ファイル名は版によらず同じにしてある。プロンプトからは次の形で、いつも最新版を取れる：
-#   https://github.com/keisukedayo/todoku/releases/latest/download/todoku-mac.zip
-#   https://github.com/keisukedayo/todoku/releases/latest/download/todoku-windows-setup.exe
-#   https://github.com/keisukedayo/todoku/releases/latest/download/todoku-windows-portable.zip
+#   https://github.com/todoku-app/todoku/releases/latest/download/todoku-mac.zip
+#   https://github.com/todoku-app/todoku/releases/latest/download/todoku-windows-setup.exe
+#   https://github.com/todoku-app/todoku/releases/latest/download/todoku-windows-portable.zip
 name: todoku release
 
 on:
