@@ -225,7 +225,7 @@ onUnmounted(() => {
         )
       "
     >
-      <PhRss :size="15" weight="bold" /><span class="ticker-brand">MrRSS</span>
+      <PhRss :size="15" weight="bold" /><span class="ticker-brand">todoku</span>
       <span
         class="ticker-status-dot"
         :class="{ paused: stopped }"

@@ -14,7 +14,8 @@ import {
 import { openInBrowser } from '@/utils/browser';
 
 const { t } = useI18n();
-const issuesUrl = 'https://github.com/DevXDojo/MrRSS/issues';
+// todoku: 問題の報告先は元のMrRSSではないので、元のリポジトリ（GPLの出どころ）を示す
+const issuesUrl = 'https://github.com/DevXDojo/MrRSS';
 const sponsorUrl = 'https://ko-fi.com/ch3nyang';
 
 interface UpdateInfo {

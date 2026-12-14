@@ -303,7 +303,7 @@ const ja: TranslationMessages = {
       'AIの設定が不完全か正しくありません。エンドポイントとモデルを確認してください。',
     saved_key_endpoint_changed: '別のオリジンのエンドポイントをテストするには、APIキーを入力してください。',
     usage_limit_reached:
-      'MrRSSで設定したAIの利用上限に達しました。設定を調整してからもう一度お試しください。',
+      'todokuで設定したAIの利用上限に達しました。設定を調整してからもう一度お試しください。',
     rate_limited: 'AIサービスへのリクエストが多すぎます。しばらくしてからもう一度お試しください。',
     authentication_failed: 'AIの認証に失敗しました。APIキーとアクセス権限を確認してください。',
     payment_required:
@@ -874,7 +874,7 @@ const ja: TranslationMessages = {
       open: 'ティッカーを開く',
       enabled: 'ティッカーを使う',
       disabled: 'ティッカーはオフです',
-      enabledHint: 'オンにすると、MrRSSの起動時にティッカーも開きます。オフにしてもメインウィンドウは開いたままです。',
+      enabledHint: 'オンにすると、todokuの起動時にティッカーも開きます。オフにしてもメインウィンドウは開いたままです。',
       disable: 'ティッカーをオフにする',
       toggleVisibility: 'ニュースティッカーを表示または非表示',
       newOnResume: '新しい見出し{count}件 | 新しい見出し{count}件',
@@ -947,9 +947,9 @@ const ja: TranslationMessages = {
       alwaysOnTop: '常に手前に表示',
       alwaysOnTopHint: 'ティッカーを他のウィンドウより手前に表示し続けます。',
       openArticle: '見出しをクリックしたとき',
-      inReader: 'MrRSSで読む',
+      inReader: 'todokuで読む',
       inBrowser: 'ブラウザで開く',
-      readerHint: 'クリックするとMrRSSで読みます。中クリックでブラウザが開きます。',
+      readerHint: 'クリックするとtodokuで読みます。中クリックでブラウザが開きます。',
       browserHint: 'クリックするとブラウザで開きます。',
       saved: '自動で保存しました',
       saving: '保存中…',
@@ -1006,11 +1006,11 @@ const ja: TranslationMessages = {
       targetControlHint: '「{setting}」を使うには、まず「{control}」を選んでください。',
     },
     about: {
-      copyright: '© 2026 MrRSS. All rights reserved.',
-      description: 'AIでもっとスマートに読もう。',
-      license: 'GPL-3.0ライセンスのオープンソースです。',
-      reportIssue: '問題を報告',
-      sponsorProject: 'このプロジェクトを支援',
+      copyright: 'todokuは、オープンソースのRSSリーダー「MrRSS」（© 2026 MrRSS / DevXDojo）をもとに、カルチョイズムが日本語向けに作り直したものです。',
+      description: '海外サッカーのニュースを、日本語で。',
+      license: 'MrRSSと同じく、GPL-3.0ライセンスのオープンソースです。',
+      reportIssue: '元のMrRSS（GitHub）',
+      sponsorProject: '元のMrRSSの作者を支援',
       version: 'バージョン',
       versionUnknown: '不明',
       viewOnGitHub: 'GitHubで見る',
@@ -1240,7 +1240,7 @@ const ja: TranslationMessages = {
         headers: 'HTTPヘッダー',
         headersDesc: 'カスタムHTTPヘッダー',
         langMapping: '言語コードの対応',
-        langMappingDesc: "MrRSSの言語コードを、サービスで使うコードに対応づけます。",
+        langMappingDesc: "todokuの言語コードを、サービスで使うコードに対応づけます。",
         method: 'HTTPメソッド',
         methodDesc: 'APIリクエストのHTTPメソッド',
         responsePath: 'レスポンスのパス',
@@ -1304,9 +1304,9 @@ const ja: TranslationMessages = {
       directoryBrowse: '参照…',
       directoryChange: '保存先を変更',
       directoryConfirm:
-        '次回の起動時に、データを {path} にコピーしますか？MrRSSをシステムトレイも含めて完全に終了し、もう一度開いてください。データを確認するまで、元のフォルダは残しておいてください。',
+        '次回の起動時に、データを {path} にコピーしますか？todokuをシステムトレイも含めて完全に終了し、もう一度開いてください。データを確認するまで、元のフォルダは残しておいてください。',
       directoryScheduled:
-        '保存しました。MrRSSを完全に終了してから開き直すと、移行が始まります。トレイに閉じるだけでは移行されません。',
+        '保存しました。todokuを完全に終了してから開き直すと、移行が始まります。トレイに閉じるだけでは移行されません。',
       directoryPending: '次回の起動時：',
       directoryCancel: '保存先の変更を取り消す',
       directoryOverridden:
@@ -1386,9 +1386,9 @@ const ja: TranslationMessages = {
       uiFontSize: '画面の文字サイズ',
       uiFontSizeDesc: 'アプリの画面の基本の文字サイズ',
       startupOnBoot: 'システム起動時に開始',
-      startupOnBootDesc: 'パソコンの起動時にMrRSSを自動で開始します',
+      startupOnBootDesc: 'パソコンの起動時にtodokuを自動で開始します',
       startupMinimized: 'システムトレイで開始',
-      startupMinimizedDesc: 'システムと一緒にMrRSSが起動したとき、ウィンドウを隠したままにします',
+      startupMinimizedDesc: 'システムと一緒にtodokuが起動したとき、ウィンドウを隠したままにします',
       theme: 'テーマ',
       themeDesc: 'ライト、ダーク、システムに合わせるから選びます',
       themeColor: 'テーマカラー',
@@ -1655,7 +1655,7 @@ const ja: TranslationMessages = {
       importConfirm:
         '{count}件のルールを既存の一覧に追加しますか？オン・オフの状態は引き継がれます。今後の更新から適用され、既存の記事は今は処理されません。',
       importSuccess: '{count}件のルールを読み込みました',
-      invalidBackup: 'MrRSSのルールのバックアップが無効か、対応していません。ルールは読み込まれませんでした。',
+      invalidBackup: 'todokuのルールのバックアップが無効か、対応していません。ルールは読み込まれませんでした。',
       backupTooLarge: 'ルールのバックアップが上限の5 MBを超えています。',
       importFailed: 'ルールを読み込めませんでした。設定を再読み込みしてから、もう一度お試しください。',
       noRules: 'ルールがありません',
@@ -1853,7 +1853,7 @@ const ja: TranslationMessages = {
 
   // Top-level keys (used without namespace)
   // Only appName should remain as top-level key
-  appName: 'MrRSS',
+  appName: 'todoku',
 };
 
 export default ja;
