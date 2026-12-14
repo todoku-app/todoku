@@ -1364,13 +1364,15 @@ async function reloadArticleOrder(): Promise<void> {
           >
             <PhTrash :size="18" class="sm:w-5 sm:h-5" />
           </button>
+          <!-- todoku: 「すべて既読」を文字つきで常に見える場所に -->
           <button
-            class="text-text-secondary hover:text-text-primary hover:bg-bg-tertiary p-1 sm:p-1.5 rounded transition-colors"
+            class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded bg-accent text-white hover:bg-accent/80 transition-colors whitespace-nowrap"
             :title="withShortcut(t('article.action.markAllRead'), 'markAllRead')"
             :disabled="isMarkingAllRead || store.isLoading || isFilterLoading"
             @click="markAllAsRead"
           >
-            <PhCheckCircle :size="18" class="sm:w-5 sm:h-5" />
+            <PhCheckCircle :size="16" />
+            <span>{{ t('article.action.markAllRead') }}</span>
           </button>
           <button
             v-if="store.currentFilter !== 'favorites'"
