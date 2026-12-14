@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/app';
 import { useSettings } from '@/composables/core/useSettings';
 import { imageCache } from '@/utils/imageCache';
 import { formatArticleExcerpt } from '@/utils/articleExcerpt';
+import { cleanCalcismoExcerpt } from '@/utils/todoku';
 
 interface Props {
   article: Article;
@@ -32,7 +33,10 @@ const store = useAppStore();
 const { settings } = useSettings();
 const rssExcerpt = computed(() =>
   props.showExcerpt
-    ? formatArticleExcerpt(props.article.original_summary || '', props.article.title, 240)
+    ? cleanCalcismoExcerpt(
+        formatArticleExcerpt(props.article.original_summary || '', props.article.title, 240),
+        props.article.url
+      )
     : ''
 );
 const hasTranslation = computed(

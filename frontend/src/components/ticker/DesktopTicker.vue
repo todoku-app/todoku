@@ -18,6 +18,7 @@ import {
 import { useSettings } from '@/composables/core/useSettings';
 import { openInBrowser } from '@/utils/browser';
 import { formatArticleExcerpt } from '@/utils/articleExcerpt';
+import { cleanCalcismoExcerpt } from '@/utils/todoku';
 import type { Article } from '@/types/models';
 import { useTickerStyle, tickerUsesShellPlacement } from './tickerPreferences';
 import { useTickerPreferences } from './useTickerPreferences';
@@ -122,7 +123,10 @@ function articleTime(article: Article) {
 }
 function articleTooltip(article: Article) {
   const date = new Date(article.published_at);
-  const summary = formatArticleExcerpt(article.original_summary || article.summary || '', article.title, 180);
+  const summary = cleanCalcismoExcerpt(
+    formatArticleExcerpt(article.original_summary || article.summary || '', article.title, 180),
+    article.url
+  );
   return [
     article.title,
     article.feed_title,

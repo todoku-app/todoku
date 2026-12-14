@@ -32,3 +32,19 @@ export async function shareArticle(
   const title = article.translated_title || article.title;
   await openInBrowser(to === 'x' ? xShareUrl(title, article.url) : lineShareUrl(title, article.url));
 }
+
+// カルチョイズムのマッチレポートの抜粋から、タブの目印・非表示のタブ・書きかけの文を取り除く
+export function cleanCalcismoExcerpt(text: string, articleUrl: string | undefined): string {
+  try {
+    const host = new URL(articleUrl || '').hostname.toLowerCase();
+    if (host !== 'calcismo.com' && !host.endsWith('.calcismo.com')) return text;
+  } catch {
+    return text;
+  }
+  return text
+    .replace(/【tab:[^】]*:非表示】[^【]*/g, '')
+    .replace(/【tab:[^】]*】/g, ' ')
+    .replace(/[（(][^（）()]{0,40}ここに書く[)）]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}

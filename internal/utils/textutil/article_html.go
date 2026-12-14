@@ -51,6 +51,10 @@ func PrepareArticleContent(content, baseURL string) string {
 	// particular, noscript parses differently in browser templates and must
 	// never carry hidden markup through a second parse (GHSA-8q87-xm7v-xv7q).
 	doc.Find("script,style,link,meta,base,object,embed,form,input,button,textarea,select,svg,template,noscript,noembed,noframes,plaintext,xmp,title,annotation-xml").Remove()
+	// todoku: カルチョイズムのタブの目印・非表示のタブ・書きかけの文を取り除く
+	if IsCalcismoURL(baseURL) {
+		cleanCalcismoDoc(doc)
+	}
 	doc.Find("*").Each(func(_ int, sel *goquery.Selection) {
 		if !safeArticleElements[sel.Get(0).Data] {
 			// Preserve text and ordinary descendants in custom feed wrappers.
