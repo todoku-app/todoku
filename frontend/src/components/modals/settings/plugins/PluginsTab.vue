@@ -8,8 +8,6 @@ import { PhPuzzlePiece } from '@phosphor-icons/vue';
 import { SettingGroup } from '@/components/settings';
 import ObsidianSettings from './ObsidianSettings.vue';
 import NotionSettings from './NotionSettings.vue';
-import ReaderIntegrationSettings from './ReaderIntegrationSettings.vue';
-import RSSHubSettings from './RSSHubSettings.vue';
 
 interface Props {
   settings: SettingsData;
@@ -59,22 +57,7 @@ onBeforeUnmount(() => window.removeEventListener('settings-updated', handleSaved
     <ObsidianSettings :settings="settings" @update:settings="handleUpdateSettings" />
 
     <NotionSettings :settings="settings" @update:settings="handleUpdateSettings" />
-
-
-
-    <ReaderIntegrationSettings
-      provider="freshrss"
-      :settings="settings"
-      @update:settings="handleUpdateSettings"
-    />
-
-    <ReaderIntegrationSettings
-      provider="miniflux"
-      :settings="settings"
-      @update:settings="handleUpdateSettings"
-    />
-
-    <RSSHubSettings :settings="settings" @update:settings="handleUpdateSettings" />
+    <!-- todoku: FreshRSS・Minifluxは外し、RSSHubは画面から隠す（機能は残す。AIがプロンプトで使える） -->
   </SettingGroup>
 </template>
 
