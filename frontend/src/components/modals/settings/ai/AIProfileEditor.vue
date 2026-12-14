@@ -58,6 +58,8 @@ const todokuPresets = [
   { label: 'Gemini（無料枠あり）', name: 'Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-flash-lite-latest' },
   { label: 'Claude', name: 'Claude', endpoint: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-4-5' },
   { label: 'ChatGPT', name: 'ChatGPT', endpoint: 'https://api.openai.com/v1/chat/completions', model: '' },
+  // todoku: 1つのキーでいろいろなAIを選べる窓口。モデルは翻訳の比べ試験の結果で決める（それまでは空）
+  { label: 'OpenRouter（いろいろなAI）', name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: '' },
 ];
 
 function applyTodokuPreset(preset: { name: string; endpoint: string; model: string }) {
