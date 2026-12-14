@@ -55,7 +55,7 @@ export function formatDate(
       if (preferences.date_format && preferences.date_format !== 'locale') {
         return formatCalendarDate(date, locale, preferences.date_format);
       }
-      if (locale === 'zh-CN') {
+      if (locale === 'zh-CN' || locale === 'ja-JP') {
         const year = date.getFullYear();
         const month = date.getMonth() + 1;
         const day = date.getDate();
@@ -91,7 +91,7 @@ export function formatDate(
     if (preferences.date_format && preferences.date_format !== 'locale') {
       return formatCalendarDate(date, locale, preferences.date_format);
     }
-    if (locale === 'zh-CN') {
+    if (locale === 'zh-CN' || locale === 'ja-JP') {
       // Format as "2023年12月8日" for Chinese
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
@@ -153,7 +153,7 @@ export function formatRelativeTime(
     const date = new Date(timestamp);
 
     // Format date based on locale
-    if (locale === 'zh-CN') {
+    if (locale === 'zh-CN' || locale === 'ja-JP') {
       // Chinese format: "2023年12月8日"
       const year = date.getFullYear();
       const month = date.getMonth() + 1;

@@ -27,7 +27,7 @@
     },
     "update_check_enabled": {
       "type": "bool",
-      "default": true,
+      "default": false,
       "category": "general",
       "encrypted": false,
       "frontend_key": "updateCheckEnabled"
@@ -41,7 +41,7 @@
     },
     "language": {
       "type": "string",
-      "default": "en-US",
+      "default": "ja-JP",
       "category": "general",
       "encrypted": false,
       "frontend_key": "language"
@@ -139,7 +139,7 @@
     },
     "translation_enabled": {
       "type": "bool",
-      "default": false,
+      "default": true,
       "category": "translation",
       "encrypted": false,
       "frontend_key": "translationEnabled"
@@ -167,7 +167,7 @@
     },
     "target_language": {
       "type": "string",
-      "default": "zh",
+      "default": "ja",
       "category": "translation",
       "encrypted": false,
       "frontend_key": "targetLanguage"

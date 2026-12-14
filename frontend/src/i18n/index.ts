@@ -4,14 +4,16 @@ import type { SupportedLocale } from './types';
 // Import translation messages
 import en from './locales/en';
 import zh from './locales/zh';
+import ja from './locales/ja';
 
 const i18n = createI18n({
   legacy: false, // Use Composition API mode
-  locale: 'en-US', // Default to English, will be overridden by settings
+  locale: 'ja-JP', // todoku: 日本語を標準に（設定で上書き）
   fallbackLocale: 'en-US' as SupportedLocale,
   messages: {
     'en-US': en,
     'zh-CN': zh,
+    'ja-JP': ja,
   },
 });
 

@@ -143,6 +143,7 @@ function updateUiFontSize(value: number) {
       :title="t('setting.general.language')"
       :model-value="settings.language"
       :options="[
+        { value: 'ja-JP', label: '日本語' },
         { value: 'en-US', label: t('common.language.english') },
         { value: 'zh-CN', label: t('common.language.chinese') },
       ]"
