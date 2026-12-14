@@ -15,7 +15,7 @@ func TestLinuxStartupUsesPersistentAppImageAndXDGDirectory(t *testing.T) {
 	if err := enableStartupLinux(filepath.Join(t.TempDir(), ".mount_MrRSS", "MrRSS")); err != nil {
 		t.Fatal(err)
 	}
-	entry := filepath.Join(configDir, "autostart", "mrrss.desktop")
+	entry := filepath.Join(configDir, "autostart", "todoku.desktop")
 	body, err := os.ReadFile(entry)
 	if err != nil {
 		t.Fatal(err)
@@ -66,7 +66,7 @@ func TestLinuxStartupFallsBackToExecutable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	body, err := os.ReadFile(filepath.Join(dir, "mrrss.desktop"))
+	body, err := os.ReadFile(filepath.Join(dir, "todoku.desktop"))
 	if err != nil {
 		t.Fatal(err)
 	}
