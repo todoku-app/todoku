@@ -7,6 +7,7 @@ import (
 
 	"MrRSS/internal/handlers/core"
 	"MrRSS/internal/middleware"
+	"MrRSS/internal/todoku"
 )
 
 // Config contains options for route registration.
@@ -55,6 +56,8 @@ func RegisterAPIRoutesWithConfig(mux *http.ServeMux, h *core.Handler, cfg Config
 	registerAIRoutes(mux, h)
 	registerSettingsRoutes(mux, h)
 	registerOtherRoutes(mux, h)
+	// todoku: 初回にクラブを選ぶ窓口
+	todoku.RegisterClubRoutes(mux, h)
 }
 
 // WrapWithMiddleware wraps an http.Handler with the standard middleware chain.

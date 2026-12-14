@@ -1,0 +1,66 @@
+{
+  "version": "2026-12-14",
+  "note": "クラブ別の定番セット（伊藤さん確認済み 2026-12-14）。独占・論説・分析だけで、ニュース全般・新聞の要約・試合速報は入れない。あとでGitHubから最新を読みに行けるよう、この形のまま置く。",
+  "clubs": [
+    {
+      "id": "inter",
+      "name": "インテル",
+      "feeds": [
+        { "title": "CdS インテル", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/inter" },
+        { "title": "FCIN 独占", "url": "https://www.fcinternews.it/rss/?section=20" },
+        { "title": "FCIN 論説", "url": "https://www.fcinternews.it/rss/?section=19" },
+        { "title": "FCIN 戦術", "url": "https://www.fcinternews.it/rss/?section=30" },
+        { "title": "インテル公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCvXzEblUa0cfny4HAJ_ZOWw" }
+      ]
+    },
+    {
+      "id": "milan",
+      "name": "ミラン",
+      "feeds": [
+        { "title": "CdS ミラン", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/milan" },
+        { "title": "MN 独占", "url": "https://www.milannews.it/rss/?section=22" },
+        { "title": "MN 論説", "url": "https://www.milannews.it/rss/?section=51" },
+        { "title": "ミラン公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCKcx1uK38H4AOkmfv4ywlrg" }
+      ]
+    },
+    {
+      "id": "juventus",
+      "name": "ユヴェントス",
+      "feeds": [
+        { "title": "CdS ユヴェントス", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/juve" },
+        { "title": "TJ 独占", "url": "https://www.tuttojuve.com/rss/?section=53" },
+        { "title": "TJ 分析", "url": "https://www.tuttojuve.com/rss/?section=89" },
+        { "title": "ユヴェントス公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLzKhsxrExAC6yAdtZ-BOWw" }
+      ]
+    },
+    {
+      "id": "napoli",
+      "name": "ナポリ",
+      "feeds": [
+        { "title": "CdS ナポリ", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/napoli" },
+        { "title": "TN 論説", "url": "https://www.tuttonapoli.net/rss/?section=10" },
+        { "title": "TN 主要", "url": "https://www.tuttonapoli.net/rss/?section=22" },
+        { "title": "ナポリ公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCTnCzHi0P6MH83er5OfZbzQ" }
+      ]
+    },
+    {
+      "id": "roma",
+      "name": "ローマ",
+      "feeds": [
+        { "title": "CdS ローマ", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/roma" },
+        { "title": "Voce 論説", "url": "https://www.vocegiallorossa.it/rss/?section=2" },
+        { "title": "Voce 分析", "url": "https://www.vocegiallorossa.it/rss/?section=30" },
+        { "title": "ローマ公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLttSYJ6kPtlcurY96kXkQw" }
+      ]
+    },
+    {
+      "id": "como",
+      "name": "コモ",
+      "feeds": [
+        { "title": "CdS コモ", "url": "https://www.corrieredellosport.it/rss/calcio/serie-a/como" },
+        { "title": "ComoZero", "url": "https://www.comozero.it/category/sport/feed/" },
+        { "title": "コモ公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCSgBfz78cc9JmIN7a7MCSg" }
+      ]
+    }
+  ]
+}

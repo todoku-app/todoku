@@ -36,3 +36,18 @@ func TestDefaultRuleMatchesItalianHighlightsOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestClubSetsLoad(t *testing.T) {
+	sets, err := loadClubSets()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sets) != 6 {
+		t.Fatalf("want 6 clubs, got %d", len(sets))
+	}
+	for _, c := range sets {
+		if c.ID == "" || c.Name == "" || len(c.Feeds) == 0 {
+			t.Errorf("incomplete club: %+v", c)
+		}
+	}
+}

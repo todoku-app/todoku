@@ -9,6 +9,7 @@ import AddFeedModal from './components/modals/feed/AddFeedModal.vue';
 import EditFeedModal from './components/modals/feed/EditFeedModal.vue';
 import SettingsModal from './components/modals/SettingsModal.vue';
 import DiscoverFeedsModal from './components/modals/discovery/DiscoverFeedsModal.vue';
+import ClubPickerModal from './components/modals/todoku/ClubPickerModal.vue';
 import UpdateAvailableDialog from './components/modals/update/UpdateAvailableDialog.vue';
 import ContextMenu from './components/common/ContextMenu.vue';
 import ConfirmDialog from './components/modals/common/ConfirmDialog.vue';
@@ -180,6 +181,7 @@ const { shortcuts, shortcutsEnabled } = useKeyboardShortcuts({
 onMounted(async () => {
   // Install global notification handlers
   installGlobalHandlers();
+  void checkClubPicker();
   advertisements.start();
 
   // Initialize theme system immediately (lightweight)
@@ -312,6 +314,32 @@ onMounted(async () => {
 });
 
 // Listen for events from Sidebar (moved outside onMounted to ensure proper capture)
+// todoku: 好きなクラブを選ぶ画面（初回と、設定から選び直すとき）
+const showClubPicker = ref(false);
+window.addEventListener('show-club-picker', () => {
+  showSettings.value = false;
+  showClubPicker.value = true;
+});
+async function checkClubPicker() {
+  try {
+    const res = await fetch('/api/todoku/clubs');
+    const data = await res.json();
+    if (!data.picked) showClubPicker.value = true;
+  } catch {
+    // 窓口が無いときは何もしない
+  }
+}
+function onClubPickerClosed(added: number) {
+  showClubPicker.value = false;
+  if (added > 0) {
+    void store.fetchFeeds();
+    setTimeout(() => {
+      void store.fetchFeeds();
+      void store.fetchArticles();
+      void store.fetchUnreadCounts();
+    }, 8000);
+  }
+}
 window.addEventListener('show-add-feed', () => {
   showAddFeed.value = true;
 });
@@ -444,6 +472,7 @@ function onFeedUpdated(): void {
       popup
       class="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto"
     />
+    <ClubPickerModal v-if="showClubPicker" @close="onClubPickerClosed" />
     <AddFeedModal v-if="showAddFeed" @close="showAddFeed = false" @added="onFeedAdded" />
     <EditFeedModal
       v-if="showEditFeed && feedToEdit"

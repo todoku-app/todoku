@@ -13,6 +13,7 @@ import {
   PhPencil,
   PhPlus,
   PhRss,
+  PhSoccerBall,
   PhSortAscending,
   PhTag,
   PhTrash,
@@ -244,6 +245,11 @@ onMounted(() => window.addEventListener('show-batch-tag-selector', handleShowBat
 onUnmounted(() =>
   window.removeEventListener('show-batch-tag-selector', handleShowBatchTagSelector)
 );
+
+// todoku: クラブを選ぶ画面を開く（App.vue が受け取る）
+function openClubPicker() {
+  window.dispatchEvent(new CustomEvent('show-club-picker'));
+}
 </script>
 
 <template>
@@ -264,6 +270,14 @@ onUnmounted(() =>
         type="secondary"
         class="text-xs"
         @click="emit('manage-tags')"
+      />
+      <!-- todoku: 好きなクラブを選び直す -->
+      <ButtonControl
+        label="クラブを選ぶ"
+        :icon="PhSoccerBall"
+        type="secondary"
+        class="text-xs"
+        @click="openClubPicker"
       />
     </template>
 
