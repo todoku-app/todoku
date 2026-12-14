@@ -75,7 +75,7 @@ onMounted(async () => {
 onBeforeUnmount(() => versionRequest.abort());
 
 function openGitHubRelease() {
-  openInBrowser('https://github.com/DevXDojo/MrRSS/releases/latest');
+  openInBrowser('https://github.com/keisukedayo/todoku/releases/latest'); // todoku
 }
 
 function formatBytes(bytes: number): string {
