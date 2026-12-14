@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -30,6 +31,7 @@ import (
 	"MrRSS/internal/network"
 	"MrRSS/internal/routes"
 	"MrRSS/internal/singleinstance"
+	"MrRSS/internal/todoku"
 	"MrRSS/internal/translation"
 	"MrRSS/internal/tray"
 	"MrRSS/internal/utils"
@@ -180,6 +182,7 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Println("Database initialized successfully")
+	todoku.SeedDefaultFeeds(db, filepath.Dir(dbPath))
 
 	// Initialize AI profile provider
 	profileProvider := ai.NewProfileProvider(db)
