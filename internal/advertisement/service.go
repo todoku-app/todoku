@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-const SourceURL = "https://raw.githubusercontent.com/DevXDojo/MrRSS/main/ads.json"
+// todoku: 本家MrRSSのお知らせ・広告（本家のGitHubの ads.json）は読みに行かない。
+// 将来カルチョイズムからお知らせを出すときは、ここに読みに行く先を入れる（空なら読みに行かない）。
+// 本家の値："https://raw.githubusercontent.com/DevXDojo/MrRSS/main/ads.json"
+const SourceURL = ""
 
 type Service struct {
 	fallback  []byte
@@ -43,7 +46,7 @@ func (s *Service) Get(ctx context.Context, path string, client *http.Client) []A
 		}
 		s.loaded = true
 	}
-	if client != nil && !time.Now().Before(s.nextCheck) {
+	if client != nil && s.sourceURL != "" && !time.Now().Before(s.nextCheck) {
 		if data, err := s.fetch(ctx, client); err == nil {
 			if ads, err := Parse(data); err == nil {
 				s.ads = ads
