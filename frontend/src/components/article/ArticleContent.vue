@@ -1496,8 +1496,9 @@ onBeforeUnmount(() => {
               />
             </div>
 
+            <!-- todoku: 要約が作れない（記事が短すぎる）ときは、要約の欄ごと出さない -->
             <ArticleSummary
-              v-if="summaryEnabled"
+              v-if="summaryEnabled && !summaryResult?.is_too_short"
               :summary-result="summaryResult"
               :is-loading-summary="isLoadingSummary"
               :translated-summary="translatedSummary"
