@@ -51,3 +51,14 @@ func TestClubSetsLoad(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultFeedsHaveNoCalcismoCategory(t *testing.T) {
+	if len(defaultFeeds) != 10 {
+		t.Fatalf("基本セットは10媒体（セリエA・移籍8、動画2）: %d", len(defaultFeeds))
+	}
+	for _, f := range defaultFeeds {
+		if f.Category != SerieACategory && f.Category != VideoCategory {
+			t.Errorf("想定外のカテゴリ: %s %s", f.Title, f.Category)
+		}
+	}
+}

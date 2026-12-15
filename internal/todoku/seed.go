@@ -10,16 +10,12 @@ import (
 	"MrRSS/internal/models"
 )
 
-// DefaultCategory は最初から登録しておくカテゴリの名前。
-const DefaultCategory = "カルチョイズム・伊藤"
-
 // 基本セット（伊藤さん決定 2026-12-14）：各媒体の得意分野だけ。試合速報やニュース全般は入れない。
 const SerieACategory = "セリエA・移籍"
 const VideoCategory = "動画"
 
 var defaultFeeds = []models.Feed{
-	{Title: "カルチョイズム", URL: "https://www.calcismo.com/feed", Category: DefaultCategory},
-	{Title: "伊藤のnote", URL: "https://note.com/calcismo/rss", Category: DefaultCategory},
+	// todoku v0.2.4：「カルチョイズム・伊藤」（カルチョイズムと伊藤のnote）は初期では入れない（伊藤さん 2026-12-15）
 	{Title: "Gazzetta 移籍", URL: "https://www.gazzetta.it/dynamic-feed/rss/section/Calciomercato.xml", Category: SerieACategory},
 	{Title: "CdS 移籍", URL: "https://www.corrieredellosport.it/rss/calcio/calcio-mercato", Category: SerieACategory},
 	{Title: "TMW 主要", URL: "https://www.tuttomercatoweb.com/rss/?s=pp", Category: SerieACategory},
@@ -33,7 +29,7 @@ var defaultFeeds = []models.Feed{
 }
 
 // SeedDefaultFeeds は、初めて起動したとき（フィードが1つもないとき）だけ、
-// カルチョイズム・伊藤のnoteと基本セットを登録する。外したあとに戻ってこないよう、
+// 基本セットを登録する。外したあとに戻ってこないよう、
 // 一度登録したらデータの場所に印のファイルを置く。
 func SeedDefaultFeeds(db *database.DB, dataDir string) {
 	marker := filepath.Join(dataDir, "todoku_seeded")
