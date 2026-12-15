@@ -116,13 +116,9 @@ func HandleCheckUpdates(h *core.Handler, w http.ResponseWriter, r *http.Request)
 	}
 
 	currentVersion := version.Version
-	// todoku: 本家の更新で改変が上書きされないよう、更新の確認はしない
+	// todoku: 本家の更新で改変が上書きされないよう、本家は見ない。todokuの公開版だけを見る
 	if todokuUpdatesDisabled {
-		response.JSON(w, map[string]interface{}{
-			"current_version": currentVersion,
-			"latest_version":  currentVersion,
-			"has_update":      false,
-		})
+		todokuCheckUpdates(h, w, currentVersion)
 		return
 	}
 	// Use /releases endpoint to get all releases, then filter for stable versions
