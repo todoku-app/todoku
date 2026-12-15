@@ -134,7 +134,7 @@ func (t *AITranslator) translateNumbered(ctx context.Context, article json.RawMe
 	}
 	prompt := fmt.Sprintf("Translate the numbered segments into %s. %s Use the article fields only as context. Return only a JSON object {\"segments\":[{\"id\":0,\"text\":\"translation\"}]} with every supplied ID exactly once. Do not merge or omit segments.\n%s", getLanguageName(target), translationQualityRules, input)
 	result, err := t.client.RequestWithConfigContext(ai.WithUsageTracking(ctx, usage), ai.RequestConfig{
-		Model: t.Model, SystemPrompt: system, UserPrompt: prompt, Temperature: 0.2, MaxTokens: 3200,
+		Model: t.Model, SystemPrompt: system, UserPrompt: prompt, Temperature: 0.2, MaxTokens: 3200, Fast: true, // todoku: 翻訳は考える処理を最小にして速く
 	})
 	if err != nil {
 		if ai.ClassifyUserFacingError(err).Code == ai.ErrorCodeRateLimited {

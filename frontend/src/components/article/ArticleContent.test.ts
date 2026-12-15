@@ -131,7 +131,11 @@ describe('reader translation recovery', () => {
     const requests = mock.mock.calls
       .filter(([url]) => url === '/api/articles/translate-text')
       .map(([, options]) => JSON.parse(String(options?.body)));
-    expect(requests.map(({ text }) => text)).toEqual(['First paragraph', 'Second paragraph', '中文原文']);
+    expect(requests.map(({ text }) => text)).toEqual([
+      'First paragraph',
+      'Second paragraph',
+      '中文原文',
+    ]);
     expect(requests.every(({ force }) => force === false)).toBe(true);
     expect(view.findAll('.translation-text')).toHaveLength(2);
 
@@ -187,15 +191,17 @@ describe('reader translation recovery', () => {
       .map(([, options]) => JSON.parse(String(options?.body)));
     expect(requests[0].text).toBe('Title');
     const batches = requests.slice(1);
+    // todoku: 最初のまとまりは2段落。まとまりは同時に送るので、前のまとまりの訳は渡さない（原文の前の段落は渡す）
     expect(batches.map((request) => request.segments)).toEqual([
-      ['Setup', 'First paragraph', 'Second paragraph'],
+      ['Setup', 'First paragraph'],
+      ['Second paragraph'],
       ['Deploy', 'Third paragraph'],
     ]);
-    expect(batches[1].article_context).toEqual({
+    expect(batches[2].article_context).toEqual({
       title: 'Title',
       heading: 'Deploy',
       previous: 'Second paragraph',
-      previous_translation: '译文 Second paragraph',
+      previous_translation: '',
     });
     expect(view.findAll('.translation-text')).toHaveLength(5);
   });

@@ -112,6 +112,7 @@ func (t *AITranslator) TranslateContext(ctx context.Context, text, targetLang st
 	result, err := t.client.RequestWithConfigContext(ctx, ai.RequestConfig{
 		Model: t.Model, SystemPrompt: systemPrompt, UserPrompt: userPrompt,
 		Temperature: 0.2, MaxTokens: 2048,
+		Fast: true, // todoku: 翻訳は考える処理を最小にして速く
 	})
 	if err != nil {
 		if ai.ClassifyUserFacingError(err).Code == ai.ErrorCodeRateLimited {

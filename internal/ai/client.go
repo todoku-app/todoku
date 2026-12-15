@@ -110,6 +110,9 @@ func (c *Client) RequestWithConfig(config RequestConfig) (ResponseResult, error)
 
 // RequestWithConfigContext makes a cancellable request with full configuration.
 func (c *Client) RequestWithConfigContext(ctx context.Context, config RequestConfig) (ResponseResult, error) {
+	if config.Fast {
+		return c.requestFast(ctx, config)
+	}
 	provider := DetectAPIProvider(c.config.Endpoint)
 
 	// An explicit protocol must preserve its own errors; retrying unrelated

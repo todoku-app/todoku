@@ -34,6 +34,7 @@ type RequestConfig struct {
 	TopP                float64                // Top-p sampling
 	TopK                int                    // Top-k sampling (Gemini/Ollama)
 	Seed                int                    // Seed for reproducible outputs
+	Fast                bool                   // todoku: 考える量を最小にして速く答えさせる（翻訳用）。受け付けないモデルでは外して送り直す
 }
 
 // ResponseResult holds the result from an AI API call

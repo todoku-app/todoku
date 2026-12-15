@@ -59,7 +59,16 @@ interface ArticleTranslationBatch {
   heading: string;
   previous: string;
   results?: Map<HTMLElement, TranslationResult> | null;
+  // todoku: 先に送っておいた依頼（数本を同時に送り、記事の頭から順に表示する）
+  promise?: Promise<Map<HTMLElement, TranslationResult> | null>;
 }
+
+// todoku: AI翻訳を速く見せるため、段落を小さめのまとまりにして、同時に3本まで送る。
+// 最初のまとまりは2段落にして、記事の頭がすぐ出るようにする。
+const TODOKU_FIRST_BATCH_SEGMENTS = 2;
+const TODOKU_BATCH_SEGMENTS = 4;
+const TODOKU_BATCH_CHARS = 1200;
+const TODOKU_PARALLEL_BATCHES = 3;
 
 interface ContentTranslationOptions {
   force?: boolean;
@@ -211,9 +220,13 @@ const audioCoverUrl = computed(() => {
   try {
     const source = url ? new URL(url) : undefined;
     const cover = new URL(image_url, source);
-    if (!['http:', 'https:'].includes(cover.protocol) || cover.username || cover.password) return '';
+    if (!['http:', 'https:'].includes(cover.protocol) || cover.username || cover.password)
+      return '';
     return appSettings.value.media_cache_enabled
-      ? getProxiedMediaUrl(cover.href, source && !source.username && !source.password ? source.href : undefined)
+      ? getProxiedMediaUrl(
+          cover.href,
+          source && !source.username && !source.password ? source.href : undefined
+        )
       : cover.href;
   } catch {
     return '';
@@ -681,7 +694,11 @@ async function translateTitle(
 ) {
   const requestId = ++titleTranslationRequestId;
   isTranslatingTitle.value = false;
-  if (!titleTranslationEnabled.value || !article?.title || (manualTranslation.value && !interactive))
+  if (
+    !titleTranslationEnabled.value ||
+    !article?.title ||
+    (manualTranslation.value && !interactive)
+  )
     return;
   const requestIsCurrent = () =>
     requestId === titleTranslationRequestId &&
@@ -897,6 +914,7 @@ async function translateContentParagraphs(
     let previous = '';
     let batch: ArticleTranslationBatch | undefined;
     let batchSize = 0;
+    let batchesMade = 0;
     for (const element of allElements) {
       if (/^H[1-6]$/.test(element.tagName)) {
         heading = clipTranslationContext(element.textContent || '', 160);
@@ -910,8 +928,15 @@ async function translateContentParagraphs(
       if (size > 2450) {
         batch = undefined;
       } else {
-        if (!batch || batch.entries.length === 8 || batchSize + size > 2450) {
+        // todoku: 本家は8段落・2450字まで1回で送っていた。小さく分けて同時に送る
+        const limit = batchesMade <= 1 ? TODOKU_FIRST_BATCH_SEGMENTS : TODOKU_BATCH_SEGMENTS;
+        if (
+          !batch ||
+          batch.entries.length >= limit ||
+          (batch.entries.length > 0 && batchSize + size > TODOKU_BATCH_CHARS)
+        ) {
           batch = { entries: [], heading, previous };
+          batchesMade++;
           batchSize = 0;
         }
         batch.entries.push({ element, text: source.text });
@@ -919,6 +944,30 @@ async function translateContentParagraphs(
         batchFor.set(element, batch);
       }
       previous = clipTranslationContext(source.text, 180);
+    }
+  }
+
+  // todoku: まとまりごとの依頼を、記事の頭から順に、同時に3本まで先に送っておく
+  if (useContextualTranslation && batchFor.size > 0) {
+    let active = 0;
+    const waiting: (() => void)[] = [];
+    const acquire = () =>
+      active < TODOKU_PARALLEL_BATCHES
+        ? (active++, Promise.resolve())
+        : new Promise<void>((resolve) => waiting.push(resolve));
+    const release = () => {
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
+    };
+    for (const pending of new Set(batchFor.values())) {
+      pending.promise = acquire()
+        .then(() =>
+          requestIsCurrent()
+            ? translateBatch(pending, '', force, requestIsCurrent, refresh)
+            : new Map<HTMLElement, TranslationResult>()
+        )
+        .finally(release);
     }
   }
 
@@ -997,13 +1046,8 @@ async function translateContentParagraphs(
     // Translate the text (with placeholders and link markers)
     const batch = batchFor.get(htmlEl);
     if (batch && batch.results === undefined) {
-      batch.results = await translateBatch(
-        batch,
-        previousTranslation,
-        force,
-        requestIsCurrent,
-        refresh
-      );
+      batch.results = await (batch.promise ??
+        translateBatch(batch, previousTranslation, force, requestIsCurrent, refresh));
     }
     const translation = batch?.results
       ? (batch.results.get(htmlEl) ?? { text: '', html: '', failed: true })
@@ -1561,7 +1605,10 @@ onBeforeUnmount(() => {
               class="mb-4"
             />
 
-            <p v-if="translationEnabled && manualTranslation" class="text-xs text-text-secondary mb-4">
+            <p
+              v-if="translationEnabled && manualTranslation"
+              class="text-xs text-text-secondary mb-4"
+            >
               {{ t('article.translation.manualHint') }}
             </p>
 
@@ -1618,10 +1665,7 @@ onBeforeUnmount(() => {
               @keydown.enter.stop
               @keydown.space.stop
             >
-              <div
-                v-if="showFullTextButton"
-                class="full-text-action mt-5 flex items-center gap-2"
-              >
+              <div v-if="showFullTextButton" class="full-text-action mt-5 flex items-center gap-2">
                 <span
                   class="grid size-7 shrink-0 place-items-center rounded-es-md border-s border-b border-border text-accent"
                   aria-hidden="true"
@@ -1656,7 +1700,10 @@ onBeforeUnmount(() => {
                     {{ fullTextHost }}
                   </bdi>
                 </div>
-                <span class="hidden h-px min-w-5 flex-1 bg-border @sm:block" aria-hidden="true"></span>
+                <span
+                  class="hidden h-px min-w-5 flex-1 bg-border @sm:block"
+                  aria-hidden="true"
+                ></span>
               </div>
               <RelatedArticles
                 v-if="!isLoadingContent"
@@ -1690,7 +1737,10 @@ onBeforeUnmount(() => {
         </Transition>
 
         <!-- Chat Button (shown when content is loaded and chat is enabled) -->
-        <ArticleChatButton v-if="showChatButton && !isChatPanelOpen" @click="isChatPanelOpen = true" />
+        <ArticleChatButton
+          v-if="showChatButton && !isChatPanelOpen"
+          @click="isChatPanelOpen = true"
+        />
       </div>
     </div>
 
