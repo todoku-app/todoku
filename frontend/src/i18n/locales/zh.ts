@@ -1011,6 +1011,14 @@ const zh: TranslationMessages = {
       aiEndpointDesc:
         '请输入完整 API 地址，包含 /chat/completions、Claude /v1/messages 或 Gemini /v1beta。',
       aiEndpointPlaceholder: 'https://api.openai.com/v1/chat/completions',
+      todokuStatus: {
+        title: '翻译使用的 AI',
+        usingAI: '翻译使用的 AI：{name}（{model}）',
+        fallback: '翻译失败时，该段会自动改用 Google 翻译。',
+        usingGoogle: '翻译：Google 翻译（未使用 AI）',
+        useThis: '使用「{name}」翻译',
+        switched: '已改用「{name}」翻译',
+      },
       aiFeatures: 'AI 功能',
       aiModel: '模型名称',
       aiModelDesc: '用于聊天、翻译和摘要的 AI 模型',

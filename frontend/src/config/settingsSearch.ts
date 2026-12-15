@@ -847,13 +847,8 @@ export const settingsSearchCatalog: Record<TabName, readonly SettingsSearchEntry
       description: 'setting.ai.clearAllChatsDesc',
     },
     { label: 'setting.ai.aiProfiles', groupOnly: true },
-    { label: 'setting.ai.aiUsage', groupOnly: true },
-    {
-      label: 'setting.ai.setUsageLimit',
-      parent: 'setting.ai.aiUsage',
-      description: 'setting.ai.setUsageLimitDesc',
-      setting: 'ai_usage_limit',
-    },
+    // todoku: 使用量（トークン数）の欄は外し、翻訳に使っているAIの欄を出す
+    { label: 'setting.ai.todokuStatus.title', groupOnly: true },
     { label: 'setting.ai.addProfile', parent: 'setting.ai.aiProfiles' },
     { label: 'setting.ai.testAllProfiles', parent: 'setting.ai.aiProfiles' },
     { label: 'setting.ai.profileName', parent: 'setting.ai.addProfile', indirect: true },

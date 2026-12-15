@@ -1040,6 +1040,14 @@ const en: TranslationMessages = {
       aiEndpointDesc:
         'Use the full API URL, including /chat/completions, Claude /v1/messages, or Gemini /v1beta.',
       aiEndpointPlaceholder: 'https://api.openai.com/v1/chat/completions',
+      todokuStatus: {
+        title: 'AI used for translation',
+        usingAI: 'Translating with: {name} ({model})',
+        fallback: 'If a translation fails, that text switches to Google Translate automatically.',
+        usingGoogle: 'Translation: Google Translate (no AI)',
+        useThis: 'Translate with "{name}"',
+        switched: 'Now translating with "{name}"',
+      },
       aiFeatures: 'AI Features',
       aiModel: 'Model Name',
       aiModelDesc: 'AI model to use for chat, translation, and summarization',

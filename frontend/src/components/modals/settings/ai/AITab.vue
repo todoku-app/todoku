@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import type { SettingsData } from '@/types/settings';
 import { useSettingsAutoSave } from '@/composables/core/useSettingsAutoSave';
 import AIProfileList from './AIProfileList.vue';
-import AIUsageSettings from './AIUsageSettings.vue';
+// todoku: 使用量（トークン数）の欄は出さず、翻訳に使っているAIを平易に出す
+import TodokuAIStatus from './TodokuAIStatus.vue';
 import AIFeatureSettings from './AIFeatureSettings.vue';
 
 interface Props {
@@ -30,8 +31,8 @@ function handleUpdateSettings(updatedSettings: SettingsData) {
 
 <template>
   <div class="space-y-3">
+    <TodokuAIStatus :settings="settings" @update:settings="handleUpdateSettings" />
     <AIProfileList />
-    <AIUsageSettings :settings="settings" @update:settings="handleUpdateSettings" />
     <AIFeatureSettings :settings="settings" @update:settings="handleUpdateSettings" />
   </div>
 </template>

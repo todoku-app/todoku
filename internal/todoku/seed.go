@@ -77,3 +77,22 @@ func seedDefaultRules(db *database.DB) {
 		log.Printf("todoku: could not add default rules: %v", err)
 	}
 }
+
+// MigrateSettings は、前の版で保存された設定のうち、todokuで既定を変えたものを一度だけ直す。
+// v0.2.2：AIの使用量の上限（本家の既定2万トークン）は、画面から外したので0（上限なし）にする。
+// 上限に届くとAIが黙って止まるため。無料枠や入金額の側で止まるので、費用が増えることはない。
+func MigrateSettings(db *database.DB, dataDir string) {
+	marker := filepath.Join(dataDir, "todoku_migrated_0.2.2")
+	if _, err := os.Stat(marker); err == nil {
+		return
+	}
+	if limit, _ := db.GetSetting("ai_usage_limit"); limit == "20000" {
+		if err := db.SetSetting("ai_usage_limit", "0"); err != nil {
+			log.Printf("todoku: could not update ai_usage_limit: %v", err)
+			return
+		}
+	}
+	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
+		log.Printf("todoku: could not write migration marker: %v", err)
+	}
+}

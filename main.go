@@ -183,6 +183,7 @@ func main() {
 	}
 	log.Println("Database initialized successfully")
 	todoku.SeedDefaultFeeds(db, filepath.Dir(dbPath))
+	todoku.MigrateSettings(db, filepath.Dir(dbPath))
 
 	// Initialize AI profile provider
 	profileProvider := ai.NewProfileProvider(db)
@@ -317,8 +318,14 @@ func main() {
 	// The listener is loopback-only and deliberately does not serve frontend assets.
 	todoku.StartYouTubePlayer()
 
+	// todoku: 試験のときだけ、別の番号で開けるようにする（例 MRRSS_API_ADDR=127.0.0.1:1236）。
+	// ふだんは本家と同じ 127.0.0.1:1235。外からつながる番号は受け付けない。
+	apiAddress := desktopapi.DefaultAddress
+	if custom := os.Getenv("MRRSS_API_ADDR"); strings.HasPrefix(custom, "127.0.0.1:") {
+		apiAddress = custom
+	}
 	desktopAPIServer, apiErr := desktopapi.Start(
-		desktopapi.DefaultAddress,
+		apiAddress,
 		routes.WrapWithMiddleware(apiMux, routes.DefaultConfig()),
 	)
 	if apiErr != nil {

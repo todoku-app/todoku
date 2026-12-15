@@ -234,7 +234,7 @@ describe('settings intent ranking', () => {
       'Can it translate a story immediately when I view it?',
       'content:setting.content.translationTriggerMode',
     ],
-    ['I would like a monthly budget for my prompts', 'ai:setting.ai.setUsageLimit'],
+    // todoku: AIの使用量の上限の欄は外した
   ])('matches a description of what the user wants to do: %s', (query, expected) => {
     expect(findSettings(desktopIndex, query)[0]?.id).toBe(expected);
   });

@@ -1041,6 +1041,14 @@ const ja: TranslationMessages = {
       aiEndpointDesc:
         '/chat/completions、Claudeの /v1/messages、Geminiの /v1beta を含む完全なAPI URLを入力してください。',
       aiEndpointPlaceholder: 'https://api.openai.com/v1/chat/completions',
+      todokuStatus: {
+        title: '翻訳に使っているAI',
+        usingAI: '翻訳に使っているAI：{name}（{model}）',
+        fallback: 'うまく訳せないときは、その文だけ自動でGoogle翻訳に切り替わります。',
+        usingGoogle: '翻訳：Google翻訳（AIは使っていません）',
+        useThis: '「{name}」で翻訳する',
+        switched: '翻訳に「{name}」を使うようにしました',
+      },
       aiFeatures: 'AI機能',
       aiModel: 'モデル名',
       aiModelDesc: 'チャット、翻訳、要約に使うAIモデル',
