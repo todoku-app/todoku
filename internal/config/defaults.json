@@ -20,7 +20,7 @@
   "auto_cleanup_enabled": true,
   "auto_mark_read_days": 7,
   "auto_mark_read_enabled": false,
-  "auto_show_all_content": false,
+  "auto_show_all_content": true,
   "baidu_app_id": "",
   "baidu_secret_key": "",
   "close_to_tray": true,
