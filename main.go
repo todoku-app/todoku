@@ -313,6 +313,11 @@ func main() {
 		}(),
 	})
 
+	// todoku: Macの画面上のメニューを日本語に（伊藤さん 2026-12-20）
+	if runtime.GOOS == "darwin" {
+		app.Menu.Set(todokuJapaneseMenu("todoku"))
+	}
+
 	// Set app instance to handler for browser integration
 	desktopapi.Attach(desktopCapabilities, app)
 	h.SetApp(app)
