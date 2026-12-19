@@ -2,6 +2,43 @@ import type { TranslationMessages } from '../types';
 
 const ja: TranslationMessages = {
   article: {
+    speech: {
+      failed:
+        '読み上げできませんでした。システムの読み上げの設定を確かめるか、ほかの声を試してください。',
+
+      noVoices:
+        'この端末で使える声がありません。システム設定で読み上げの声を追加してから、もう一度試してください。',
+
+      unsupported: 'このブラウザまたはアプリは読み上げに対応していません。',
+
+      empty: '読み上げる文章がありません。',
+
+      auto: '言語に合わせる',
+
+      externalWarning:
+        'オンラインの声や、Windowsの一部の読み上げの仕組みは、記事の文章を提供元に送ることがあります。信頼できる場合だけ続けてください。読み上げを止めると、この端末の声を自動で選ぶ設定に戻ります。',
+
+      externalVoice: 'ほかの読み上げの仕組みを使いますか？',
+
+      online: 'オンラインの声',
+
+      choose: '声を選ぶ',
+
+      voice: '読み上げの声',
+
+      stop: '停止',
+
+      resume: '再開',
+
+      controls: '読み上げの操作',
+
+      sentence: '{total}文中 {current}文目',
+
+      position: '読み上げの位置',
+
+      body: '読み上げ',
+    },
+
     report: {
       title: 'AI読書レポート',
       description:
@@ -14,8 +51,7 @@ const ja: TranslationMessages = {
       profile: 'AIプロファイル',
       summaryProfile: '要約プロファイル/全体設定を使う',
       focus: 'レポートで重視する点は？（任意）',
-      focusPlaceholder:
-        '例：AI製品の発表、実際の影響、食い違う主張',
+      focusPlaceholder: '例：AI製品の発表、実際の影響、食い違う主張',
       coverage: '選択した記事{total}件のうち{available}件に本文があります',
       localOnly:
         '保存済みの記事本文またはRSSの抜粋を使います。本文がない記事はスキップします。Webサイトは取得しません。選択した本文は、作成するときだけ設定済みのAIサービスに送信されます。',
@@ -58,8 +94,7 @@ const ja: TranslationMessages = {
       markAboveAsRead: 'これより上を既読にする',
       markAboveInFeedAsRead: 'この媒体のこれより上を既読にする',
       markBelowInFeedAsRead: 'この媒体のこれより下を既読にする',
-      markRelativeInFeedConfirmMessage:
-        '現在の媒体で、この方向の記事を既読にしますか？',
+      markRelativeInFeedConfirmMessage: '現在の媒体で、この方向の記事を既読にしますか？',
       markAllAsReadFeed: 'すべて既読にする',
       markAllRead: 'すべて既読にする',
       markAllReadShortcut: 'すべて既読にする',
@@ -67,11 +102,9 @@ const ja: TranslationMessages = {
       markAllReadConfirmTitle: 'すべて既読にする',
       markListReadConfirmMessage: 'このリストのすべての記事を既読にしますか？',
       markFilteredReadConfirmMessage: '現在のリストに一致する{count}件の記事を既読にしますか？',
-      markAboveReadConfirmMessage:
-        'この記事より上のすべての記事を既読にしますか？',
+      markAboveReadConfirmMessage: 'この記事より上のすべての記事を既読にしますか？',
       markAboveReadConfirmTitle: 'これより上を既読にする',
-      markBelowReadConfirmMessage:
-        'この記事より下のすべての記事を既読にしますか？',
+      markBelowReadConfirmMessage: 'この記事より下のすべての記事を既読にしますか？',
       markBelowReadConfirmTitle: 'これより下を既読にする',
       markAsRead: '既読にする',
       markAsUnread: '未読にする',
@@ -117,6 +150,8 @@ const ja: TranslationMessages = {
       viewOriginal: '元の記事を見る',
     },
     audioPlayer: {
+      position: '再生位置',
+
       audioPlaybackError:
         '音声を再生できませんでした。ファイルがないか、対応していない形式の可能性があります。',
       pause: '一時停止',
@@ -204,7 +239,7 @@ const ja: TranslationMessages = {
       },
       markAllVisibleAsRead: '表示中の記事をすべて既読にする',
       allArticlesLoaded: 'すべての記事を読み込みました',
-      allCaughtUp: "すべて読み終えました",
+      allCaughtUp: 'すべて読み終えました',
       noUnreadArticles: '未読の記事はもうありません。',
       noFavorites: 'お気に入りはまだありません',
       noFavoritesHint: 'あとで見返したい記事をお気に入りにすると、ここに表示されます。',
@@ -251,6 +286,12 @@ const ja: TranslationMessages = {
       paidNotice: 'ここから先は会員限定です',
     },
     toolbar: {
+      shareFailed: '共有できませんでした。リンクをコピーしてください。',
+
+      shareArticle: '記事のリンクを共有',
+
+      more: 'そのほかの操作',
+
       shareX: 'Xに投稿',
       shareLine: 'LINEで送る',
       customize: 'ツールバーをカスタマイズ',
@@ -268,6 +309,10 @@ const ja: TranslationMessages = {
       addToReadLater: 'あとで読むに追加',
     },
     translation: {
+      pickParagraphActive: '翻訳したい段落をタップしてください',
+
+      pickParagraph: '段落を選んで翻訳',
+
       translateTitle: 'タイトルを翻訳',
       translateEntireArticle: '記事全体を翻訳',
       // todoku: 全文翻訳の下に出す「何で訳したか」
@@ -310,7 +355,8 @@ const ja: TranslationMessages = {
       'これらの記事には保存済みの本文がありません。記事を開いて本文を読み込んでから、もう一度お試しください。',
     configuration_invalid:
       'AIの設定が不完全か正しくありません。エンドポイントとモデルを確認してください。',
-    saved_key_endpoint_changed: '別のオリジンのエンドポイントをテストするには、APIキーを入力してください。',
+    saved_key_endpoint_changed:
+      '別のオリジンのエンドポイントをテストするには、APIキーを入力してください。',
     usage_limit_reached:
       'todokuで設定したAIの利用上限に達しました。設定を調整してからもう一度お試しください。',
     rate_limited: 'AIサービスへのリクエストが多すぎます。しばらくしてからもう一度お試しください。',
@@ -321,14 +367,21 @@ const ja: TranslationMessages = {
       'AIのモデルまたはエンドポイントを利用できません。設定を確認してください。',
     request_too_large: 'AIに送る内容が大きすぎます。短くするか、別のモデルを選んでください。',
     timeout: 'AIサービスの応答がタイムアウトしました。もう一度お試しください。',
-    network_error: 'AIサービスに接続できませんでした。ネットワーク、プロキシ、エンドポイントを確認してください。',
-    provider_unavailable: 'AIサービスは一時的に利用できません。しばらくしてからもう一度お試しください。',
-    invalid_response: 'AIサービスから無効な応答が返されました。再試行するか、別のモデルを選んでください。',
+    network_error:
+      'AIサービスに接続できませんでした。ネットワーク、プロキシ、エンドポイントを確認してください。',
+    provider_unavailable:
+      'AIサービスは一時的に利用できません。しばらくしてからもう一度お試しください。',
+    invalid_response:
+      'AIサービスから無効な応答が返されました。再試行するか、別のモデルを選んでください。',
     provider_rejected_request:
       'AIサービスがリクエストを拒否しました。モデルとエンドポイントの設定を確認してください。',
     request_failed: 'AIのリクエストに失敗しました。AI設定を確認して、もう一度お試しください。',
   },
   common: {
+    increase: '大きく',
+
+    decrease: '小さく',
+
     cancel: 'キャンセル',
     confirm: '確認',
     save: '保存',
@@ -403,13 +456,14 @@ const ja: TranslationMessages = {
       reorderingFeed: '媒体の並べ替えに失敗しました',
       savingSettings: '設定の保存でエラーが発生しました',
       subscribingFeeds: '媒体のフォローでエラーが発生しました',
-      translating:
-        '翻訳に失敗しました。ネットワーク接続と翻訳の設定を確認してください。',
+      translating: '翻訳に失敗しました。ネットワーク接続と翻訳の設定を確認してください。',
       translatingContent: '本文を翻訳できませんでした',
       translatingTitle: '記事のタイトルを翻訳できませんでした',
       unknownError: '不明なエラーが発生しました',
     },
     findInPage: {
+      action: '記事内を検索',
+
       findInPagePlaceholder: '記事内を検索...',
       nextMatch: '次の一致',
       previousMatch: '前の一致',
@@ -431,7 +485,8 @@ const ja: TranslationMessages = {
       loadFailed: 'この画像を読み込めませんでした。元の画像を開いてみてください。',
       enterFullscreen: '全画面 (F)',
       exitFullscreen: '全画面を終了 (F / Esc)',
-      fullscreenFailed: '全画面表示を切り替えられませんでした。全画面ボタンをもう一度押してください。',
+      fullscreenFailed:
+        '全画面表示を切り替えられませんでした。全画面ボタンをもう一度押してください。',
       resetZoom: '拡大率をリセット',
       zoomIn: '拡大',
       zoomOut: '縮小',
@@ -508,8 +563,7 @@ const ja: TranslationMessages = {
       progress: '進行状況: ',
     },
     warning: {
-      isInDevelopment:
-        'この機能は外部ツールを使うため、動作が不安定になる場合があります。',
+      isInDevelopment: 'この機能は外部ツールを使うため、動作が不安定になる場合があります。',
     },
   },
   modal: {
@@ -526,11 +580,12 @@ const ja: TranslationMessages = {
       checkingRssFeed: 'RSSフィードを確認中...',
       discoverAllFeeds: 'すべての媒体を探す',
       discoverAllFeedsDesc:
-        "まだスキャンしていないフォロー中のすべての媒体から、新しい媒体を自動で探します",
+        'まだスキャンしていないフォロー中のすべての媒体から、新しい媒体を自動で探します',
       discoverFeeds: '媒体を探す',
       discovering: '媒体を探しています...',
       discoveryFailed: '検出に失敗しました',
-      discoveryLongRunningWarning: "フォローが多い場合、新しい情報源の検出には時間がかかることがあります。",
+      discoveryLongRunningWarning:
+        'フォローが多い場合、新しい情報源の検出には時間がかかることがあります。',
       fetchingFriendPage: '相互リンクページを取得中',
       fetchingHomepage: 'ホームページを取得中',
       foundFeeds: '{count}件の媒体が見つかりました',
@@ -543,6 +598,20 @@ const ja: TranslationMessages = {
       startDiscovery: '検出を開始',
     },
     feed: {
+      advanced: '詳しい設定',
+
+      tagFeeds: '{count}件の媒体にタグを付ける',
+
+      selectedFeeds: '{count}件の媒体を選択中',
+
+      createCategory: '「{name}」を作る',
+
+      findCategory: 'カテゴリを探す・作る',
+
+      batchFailed: '変更できませんでした。選んだものはそのままです。もう一度試してください。',
+
+      emailPort: 'IMAPのポート',
+
       sourceType: 'フォロー元',
       siteAccess: 'サイトへのアクセス',
       xpathExtraFields: 'XPathの追加項目',
@@ -555,7 +624,8 @@ const ja: TranslationMessages = {
       previewHint:
         'フォローする前に最新の記事を確認できます。プレビューしても、フォローや既読の状態は変わりません。',
       previewLoading: '媒体のプレビューを読み込み中…',
-      previewFailed: '媒体を読み込めませんでした。URLとプロキシの設定を確認して、もう一度お試しください。',
+      previewFailed:
+        '媒体を読み込めませんでした。URLとプロキシの設定を確認して、もう一度お試しください。',
       previewRetry: 'プレビューを再試行',
       previewCount: '取得できた{total}件のうち{count}件を新しい順に表示しています。',
       previewEmpty:
@@ -572,7 +642,8 @@ const ja: TranslationMessages = {
         'ウェブサイトのオリジン（スキームとホスト）を正確に入力してください。そのオリジンへの媒体と記事のリクエストにのみ使われます。この端末に暗号化して保存されます。',
 
       contentOptions: '全文の取得',
-      contentOptionsStandaloneHelp: 'セレクターを空にすると自動で取得します。保存後に記事をもう一度取得してください。',
+      contentOptionsStandaloneHelp:
+        'セレクターを空にすると自動で取得します。保存後に記事をもう一度取得してください。',
       contentOptionsHelp:
         'この媒体に適用されます。セレクターを空にすると自動で取得します。この設定は別に保存し、そのあと記事をもう一度取得してください。',
       contentSelector: '本文のCSSセレクター',
@@ -681,8 +752,13 @@ const ja: TranslationMessages = {
       xpath: 'XPathに対応',
       xpathDocumentation: 'XPathの説明書',
       picker: {
+        tapInstruction: '要素をタップして、下で確定してください',
+
+        review: '項目を確かめる',
+
         coverage: '{total}件中{count}件の記事で見つかりました',
-        fieldCalibrationHint: '共通のルールを確認するため、別の記事の{field}をクリックしてください。',
+        fieldCalibrationHint:
+          '共通のルールを確認するため、別の記事の{field}をクリックしてください。',
         calibrateField: '2つ目の例で調整',
         cancelCalibration: '調整をキャンセル',
         incompatibleExamples:
@@ -698,8 +774,7 @@ const ja: TranslationMessages = {
         pageInstruction: 'ポイントして確認 · クリックで選択 · Enterで確定',
         highlightLegend: '青: 選択中の要素 · 緑: 一致する記事',
         startTitle: 'ページ上の記事タイトルをクリック',
-        startHint:
-          '繰り返し並ぶ記事の一覧を見つけて、タイトルとリンクを自動で入力します。',
+        startHint: '繰り返し並ぶ記事の一覧を見つけて、タイトルとリンクを自動で入力します。',
         suggested: '{count}件の記事の一覧が見つかりました',
         confirmGroupHint:
           '緑の枠を確認してください。1つの枠が1つの記事を囲んでいれば、この一覧で大丈夫です。',
@@ -717,7 +792,8 @@ const ja: TranslationMessages = {
         results: '取得結果のプレビュー',
         ready: '適用できます。上の任意の項目も選べます。',
         advanced: '詳細: 生成されたXPath',
-        applyHint: '媒体の登録フォームに適用されます。フォームを保存すると、媒体が作成または更新されます。',
+        applyHint:
+          '媒体の登録フォームに適用されます。フォームを保存すると、媒体が作成または更新されます。',
         needFields: '適用するには、タイトルとリンクが必要です。',
         title: 'XPathのビジュアル選択',
         hint: 'ページの要素をクリックし、親要素のボタンで記事のコンテナを選びます。項目を選んで、取得されたサンプルを確認してください。',
@@ -792,6 +868,10 @@ const ja: TranslationMessages = {
       tagCreated: 'タグを作成しました',
     },
     filter: {
+      excludeMatches: '除く',
+
+      includeMatches: '含む',
+
       addCondition: '条件を追加',
       and: 'かつ',
       applyFilters: 'フィルターを適用',
@@ -838,6 +918,12 @@ const ja: TranslationMessages = {
       allInGroup: 'これらの条件をすべて満たす必要があります',
     },
     rule: {
+      moveDown: '下へ',
+
+      moveUp: '上へ',
+
+      chooseActions: 'ルールに合ったときの動きを選んでください。もう一度タップで解除します。',
+
       actions: 'アクション',
       addAction: 'アクションを追加',
       addCondition: '条件を追加',
@@ -868,23 +954,26 @@ const ja: TranslationMessages = {
   setting: {
     helpFor: '{title}について',
     ticker: {
-      resizeHint: "どちらかの端をドラッグしてサイズを変えます。幅は自動で保存されます。",
-      previewHint: "選んだ配色と文字サイズでティッカーをプレビューします。",
-      onlyUnreadHint: "流れる見出しを、まだ読んでいない記事だけにします。",
-      appearanceHint: "用意されている文字色と背景色の組み合わせから選びます。",
-      speedHint: "1秒あたりに流れる距離です。大きいほど見出しが速く流れます。",
-      fontSizeHint: "流れる見出しの文字サイズを調整します。",
-      widthHint: "選んだ画面の作業領域の中で、フローティングのティッカーの幅を設定します。",
-      displayHint: "ティッカーを表示する画面を選びます。",
-      openArticleHint: "見出しをクリックしたときに開く場所を選びます。中クリックではブラウザーで開きます。",
-      sourcesRetryHint: "フォロー中の媒体の一覧の読み込みを再試行します。",
+      resizeHint: 'どちらかの端をドラッグしてサイズを変えます。幅は自動で保存されます。',
+      previewHint: '選んだ配色と文字サイズでティッカーをプレビューします。',
+      onlyUnreadHint: '流れる見出しを、まだ読んでいない記事だけにします。',
+      appearanceHint: '用意されている文字色と背景色の組み合わせから選びます。',
+      speedHint: '1秒あたりに流れる距離です。大きいほど見出しが速く流れます。',
+      fontSizeHint: '流れる見出しの文字サイズを調整します。',
+      widthHint: '選んだ画面の作業領域の中で、フローティングのティッカーの幅を設定します。',
+      displayHint: 'ティッカーを表示する画面を選びます。',
+      openArticleHint:
+        '見出しをクリックしたときに開く場所を選びます。中クリックではブラウザーで開きます。',
+      sourcesRetryHint: 'フォロー中の媒体の一覧の読み込みを再試行します。',
       retry: '再試行',
       title: 'デスクトップのニュースティッカー',
-      description: 'オンにすると、下の設定が表示されます。ティッカーにポイントすると操作が表示されます。',
+      description:
+        'オンにすると、下の設定が表示されます。ティッカーにポイントすると操作が表示されます。',
       open: 'ティッカーを開く',
       enabled: 'ティッカーを使う',
       disabled: 'ティッカーはオフです',
-      enabledHint: 'オンにすると、todokuの起動時にティッカーも開きます。オフにしてもメインウィンドウは開いたままです。',
+      enabledHint:
+        'オンにすると、todokuの起動時にティッカーも開きます。オフにしてもメインウィンドウは開いたままです。',
       disable: 'ティッカーをオフにする',
       toggleVisibility: 'ニュースティッカーを表示または非表示',
       newOnResume: '新しい見出し{count}件 | 新しい見出し{count}件',
@@ -896,7 +985,8 @@ const ja: TranslationMessages = {
       noUnread: 'すべて読み終えました。未読の記事はありません。',
       loading: '見出しを読み込み中…',
       drag: 'ドラッグしてティッカーを移動',
-      dockedHint: 'ウィンドウをドラッグするには、ティッカーの設定でフローティングを選んでください。',
+      dockedHint:
+        'ウィンドウをドラッグするには、ティッカーの設定でフローティングを選んでください。',
       feed: '媒体',
       allFeeds: 'フォロー中のすべて',
       chooseFeed: '情報源を選択',
@@ -936,20 +1026,24 @@ const ja: TranslationMessages = {
         desktop: 'デスクトップ上',
       },
       placementHints: {
-        floating: '左のアイコンをドラッグして移動します。どちらかの端をドラッグするとサイズを変えられます。',
+        floating:
+          '左のアイコンをドラッグして移動します。どちらかの端をドラッグするとサイズを変えられます。',
         top: '画面の作業領域の上端にそろえます。',
         bottom: '画面の作業領域の下端にそろえます。',
         reserved: '最大化したウィンドウは、選んだ画面の下側にティッカー用の場所を空けます。',
-        desktop: 'ティッカーをアプリのウィンドウの後ろに置き、Win+Dを押したときも表示したままにします。',
+        desktop:
+          'ティッカーをアプリのウィンドウの後ろに置き、Win+Dを押したときも表示したままにします。',
       },
       width: 'フローティングの幅',
       display: '画面',
       currentDisplay: '現在の画面',
       primaryDisplay: 'メイン',
       onlyUnread: '未読の記事のみ',
-      localRefreshHint: 'ローカルの記事を1分ごとに読み込みます。媒体の更新は、アプリ本体の設定に従います。',
+      localRefreshHint:
+        'ローカルの記事を1分ごとに読み込みます。媒体の更新は、アプリ本体の設定に従います。',
       pauseOnHover: 'ポイントで一時停止',
-      pauseOnHoverHint: '読む記事を選ぶあいだ、見出しを止めておきます。見出しの上で右ボタンを押し続けると、速くスクロールします。',
+      pauseOnHoverHint:
+        '読む記事を選ぶあいだ、見出しを止めておきます。見出しの上で右ボタンを押し続けると、速くスクロールします。',
       showSource: '情報源を表示',
       showSourceHint: '各見出しの前に小さな配信元ラベルを表示します。',
       showTime: '公開時刻を表示',
@@ -1016,7 +1110,8 @@ const ja: TranslationMessages = {
       targetControlHint: '「{setting}」を使うには、まず「{control}」を選んでください。',
     },
     about: {
-      copyright: 'todokuは、オープンソースのRSSリーダー「MrRSS」（© 2026 MrRSS / DevXDojo）をもとに、カルチョイズムが日本語向けに作り直したものです。',
+      copyright:
+        'todokuは、オープンソースのRSSリーダー「MrRSS」（© 2026 MrRSS / DevXDojo）をもとに、カルチョイズムが日本語向けに作り直したものです。',
       description: '海外サッカーのニュースを、日本語で。',
       license: 'MrRSSと同じく、GPL-3.0ライセンスのオープンソースです。',
       reportIssue: '元のMrRSS（GitHub）',
@@ -1064,8 +1159,7 @@ const ja: TranslationMessages = {
       editProfile: 'プロファイルを編集',
       deleteProfile: '削除',
       deleteProfileTitle: 'AIプロファイルを削除',
-      deleteProfileConfirm:
-        '「{name}」を削除しますか？この操作は元に戻せません。',
+      deleteProfileConfirm: '「{name}」を削除しますか？この操作は元に戻せません。',
       deleteProfileFailed: 'プロファイルを削除できませんでした',
       profileDeleted: 'プロファイルを削除しました',
       profileCreated: 'プロファイルを作成しました',
@@ -1095,21 +1189,21 @@ const ja: TranslationMessages = {
       aiUsageResetError: 'AIの使用量カウンターをリセットできませんでした',
       aiUsageResetSuccess: 'AIの使用量カウンターをリセットしました',
       aiUsageTokens: '使用トークン数',
-      aiUsageCounting: "サービスからトークン数が返ればそれを使い、返らない分は推定します。",
+      aiUsageCounting: 'サービスからトークン数が返ればそれを使い、返らない分は推定します。',
       aiUsageLimitPlaceholder: '0',
       responsePreferences: 'チャットの回答設定',
-      responsePreferencesDesc: "すべてのチャットモデルと既存の会話に適用されます。空欄なら標準の動作です。",
-      responsePreferencesPlaceholder:
-        '例：日本語で答える、短くまとめる、繰り返しを避ける。',
+      responsePreferencesDesc:
+        'すべてのチャットモデルと既存の会話に適用されます。空欄なら標準の動作です。',
+      responsePreferencesPlaceholder: '例：日本語で答える、短くまとめる、繰り返しを避ける。',
       quickPrompts: 'カスタムチャットプロンプト',
-      quickPromptsDesc: "AIチャットにショートカットを表示します。Enterキーか「追加」で保存します。",
+      quickPromptsDesc: 'AIチャットにショートカットを表示します。Enterキーか「追加」で保存します。',
       quickPromptPlaceholder: '質問や指示を入力',
-      quickPromptsHint: 'Enterキーか「追加」でプロンプトを保存します。同じプロンプトは無視されます。',
+      quickPromptsHint:
+        'Enterキーか「追加」でプロンプトを保存します。同じプロンプトは無視されます。',
       removeQuickPrompt: 'プロンプトを削除',
       clearAllChats: 'チャット履歴を消去',
       clearAllChatsButton: '消去',
-      clearAllChatsConfirm:
-        'チャット履歴をすべて消去しますか？この操作は元に戻せません。',
+      clearAllChatsConfirm: 'チャット履歴をすべて消去しますか？この操作は元に戻せません。',
       clearAllChatsDesc: 'AIチャットをすべて削除します',
       clearAllChatsFailed: 'チャット履歴を消去できませんでした',
       clearAllChatsSuccess: 'チャット履歴を消去しました',
@@ -1118,10 +1212,10 @@ const ja: TranslationMessages = {
       connectionSuccess: '接続',
       isBeta:
         'この機能はベータ版で、不安定だったり問題が起きたりすることがあります。ご注意ください。',
-      isDanger: "AIサービスはトークンごとに料金がかかることがあります。",
+      isDanger: 'AIサービスはトークンごとに料金がかかることがあります。',
       responseTime: '応答時間',
       setUsageLimit: '使用量の上限を設定',
-      setUsageLimitDesc: "0を入力すると無制限になります。",
+      setUsageLimitDesc: '0を入力すると無制限になります。',
       testAIConfig: '設定をテスト',
       testing: 'テスト中...',
       tokens: 'トークン',
@@ -1171,8 +1265,7 @@ const ja: TranslationMessages = {
       tencentTranslate: 'Tencent Cloud翻訳',
       clearSummaryCache: '要約キャッシュを消去',
       clearSummaryCacheButton: '消去',
-      clearSummaryCacheConfirm:
-        '要約キャッシュをすべて消去しますか？この操作は元に戻せません。',
+      clearSummaryCacheConfirm: '要約キャッシュをすべて消去しますか？この操作は元に戻せません。',
       clearSummaryCacheDesc: 'キャッシュした要約をすべて削除します',
       clearSummaryCacheFailed: '要約キャッシュを消去できませんでした',
       clearSummaryCacheSuccess: '要約キャッシュを消去しました',
@@ -1201,7 +1294,8 @@ const ja: TranslationMessages = {
       googleTranslateEndpoint: 'Google翻訳のエンドポイント',
       googleTranslateEndpointAlternate: '代替 (clients5.google.com)',
       googleTranslateEndpointDefault: '標準 (translate.googleapis.com)',
-      googleTranslateEndpointDesc: "制限がかかったときは、同じプロキシで予備のエンドポイントを試します。",
+      googleTranslateEndpointDesc:
+        '制限がかかったときは、同じプロキシで予備のエンドポイントを試します。',
       localAlgorithm: 'ローカルアルゴリズム',
       noSummaryAvailable: '要約はありません',
       regenerateSummary: '再作成',
@@ -1229,14 +1323,13 @@ const ja: TranslationMessages = {
       translation: '翻訳',
       translationCredentialsRequired: '翻訳サービスにはAPIキーまたは認証情報が必要です',
       translationTriggerMode: '翻訳モード',
-      translationTriggerModeDesc:
-        '自動で翻訳するか、翻訳を依頼したときだけ翻訳します。',
+      translationTriggerModeDesc: '自動で翻訳するか、翻訳を依頼したときだけ翻訳します。',
       translationAutomatic: '自動',
       translationManual: '手動で実行',
       translationKeepOriginalTitles: '元のタイトルを残す',
       translationKeepOriginalTitlesDesc: 'タイトルは翻訳せず、記事の本文だけ翻訳します。',
       translationOnlyMode: '翻訳だけを表示',
-      translationOnlyModeDesc: "翻訳したタイトルや段落の原文を隠します。",
+      translationOnlyModeDesc: '翻訳したタイトルや段落の原文を隠します。',
       translationProvider: '翻訳サービス',
       translationProviderDesc: '使う翻訳サービスを選びます',
       translationSkippedAlreadyTarget: '翻訳をスキップしました',
@@ -1250,7 +1343,7 @@ const ja: TranslationMessages = {
     translation: {
       custom: {
         bodyTemplate: 'リクエスト本文のテンプレート',
-        bodyTemplateDesc: "text、source_lang、target_lang のプレースホルダーを使えます。",
+        bodyTemplateDesc: 'text、source_lang、target_lang のプレースホルダーを使えます。',
         bodyTemplatePlaceholder: 'リクエスト本文のテンプレートを入力',
         endpoint: 'APIエンドポイント',
         endpointDesc: '翻訳サービスのAPIエンドポイントURL',
@@ -1258,11 +1351,11 @@ const ja: TranslationMessages = {
         headers: 'HTTPヘッダー',
         headersDesc: 'カスタムHTTPヘッダー',
         langMapping: '言語コードの対応',
-        langMappingDesc: "todokuの言語コードを、サービスで使うコードに対応づけます。",
+        langMappingDesc: 'todokuの言語コードを、サービスで使うコードに対応づけます。',
         method: 'HTTPメソッド',
         methodDesc: 'APIリクエストのHTTPメソッド',
         responsePath: 'レスポンスのパス',
-        responsePathDesc: "結果へのJSONパスを入力します。例：data.translatedText",
+        responsePathDesc: '結果へのJSONパスを入力します。例：data.translatedText',
         responsePathPlaceholder: 'data',
         template: 'プリセットテンプレート',
         templateDesc: 'よく使うサービスのプリセット設定を読み込みます',
@@ -1272,6 +1365,8 @@ const ja: TranslationMessages = {
       },
     },
     typography: {
+      sample: 'そよ風が本のページをめくる。木の葉のあいだから光がこぼれ、紙の上に影を描く。',
+
       layoutMode: '記事一覧のレイアウト',
       layoutModeDesc: '記事一覧の表示スタイルを選びます',
       layoutModeNormal: '標準',
@@ -1300,8 +1395,8 @@ const ja: TranslationMessages = {
       cssApplied: 'カスタムCSSを適用中です',
       cssDeleteFailed: 'CSSファイルを削除できませんでした',
       cssDeleted: 'CSSファイルを削除しました',
-      cssDesc: "カスタムCSSでは、記事とアプリの画面の両方を変えられます。",
-      cssGuide: "CSSガイド",
+      cssDesc: 'カスタムCSSでは、記事とアプリの画面の両方を変えられます。',
+      cssGuide: 'CSSガイド',
       cssUpload: 'CSSをアップロード',
       cssUploadFailed: 'CSSファイルをアップロードできませんでした',
       cssUploaded: 'CSSファイルをアップロードしました',
@@ -1315,8 +1410,23 @@ const ja: TranslationMessages = {
       selectScriptPlaceholder: 'スクリプトを選んでください...',
     },
     database: {
+      backupFailed:
+        'バックアップできませんでした。フォルダの権限と空き容量を確かめて、もう一度試してください。',
+
+      backupSaved: '{name} として保存しました',
+
+      backingUp: 'バックアップ中…',
+
+      chooseBackupFolder: 'フォルダを選んでバックアップ',
+
+      backupDesc:
+        '媒体・記事・設定を、1つの.dbファイルに保存します。自分だけのフォルダ、同期ドライブ、WebDAVの共有などを選べます。別の端末では、パスワードやキーを入れ直す必要があることがあります。',
+
+      backup: 'データをバックアップ',
+
       dataDirectory: 'データの保存先',
-      directoryDescription: "空のフォルダを選んでください。完全に再起動するとデータがコピーされ、元のフォルダは残ります。",
+      directoryDescription:
+        '空のフォルダを選んでください。完全に再起動するとデータがコピーされ、元のフォルダは残ります。',
       directoryCurrent: '現在の場所：',
       directoryDestination: '新しい空のフォルダ',
       directoryBrowse: '参照…',
@@ -1355,15 +1465,15 @@ const ja: TranslationMessages = {
       mediaCacheCleanup: 'メディアキャッシュを消去',
       mediaCacheCleanupDesc: '古いメディアのキャッシュを削除します',
       mediaCacheEnabled: 'メディアキャッシュをオンにする',
-      mediaCacheEnabledDesc: "メディアを端末に保存して、ホットリンク防止による読み込み失敗を減らします。",
+      mediaCacheEnabledDesc:
+        'メディアを端末に保存して、ホットリンク防止による読み込み失敗を減らします。',
       mediaCacheMaxAge: 'キャッシュの保存期間',
       mediaCacheMaxAgeDesc: 'この日数より古いメディアのキャッシュを削除します',
       mediaCacheMaxSize: 'メディアキャッシュの上限サイズ',
       mediaCacheMaxSizeDesc: 'メディアキャッシュの最大サイズ',
       clearArticleContentCacheConfirm:
         '記事本文のキャッシュをすべて消去しますか？この操作は元に戻せません。',
-      clearMediaCacheConfirm:
-        'メディアキャッシュをすべて消去しますか？この操作は元に戻せません。',
+      clearMediaCacheConfirm: 'メディアキャッシュをすべて消去しますか？この操作は元に戻せません。',
     },
     feed: {
       batchActions: '一括操作',
@@ -1371,8 +1481,7 @@ const ja: TranslationMessages = {
       articleViewMode: '記事の表示モード',
       articleViewModeDesc: 'この媒体の記事の表示方法を選びます',
       autoExpandContent: '本文を自動で展開',
-      autoExpandContentDesc:
-        'この媒体では、全体の全文取得と自動展開の設定を上書きします',
+      autoExpandContentDesc: 'この媒体では、全体の全文取得と自動展開の設定を上書きします',
       enableFullTextFetch: '全文取得をオンにする',
       enableFullTextFetchDesc:
         'RSSに要約しかないとき、元のサイトから記事の全文を取得できるようにします',
@@ -1391,6 +1500,8 @@ const ja: TranslationMessages = {
       useIntelligentInterval: 'おまかせ間隔',
     },
     general: {
+      desktop: 'デスクトップ',
+
       application: 'アプリ',
       auto: '自動（システムに合わせる）',
       closeToTray: '閉じるときトレイに最小化',
@@ -1446,8 +1557,10 @@ const ja: TranslationMessages = {
       proxyUsernameDesc: 'プロキシ認証に使うユーザー名',
       proxyUsernamePlaceholder: 'username',
       socks5Proxy: 'SOCKS5',
-      systemProxyInfo: "通常はシステムのプロキシを使います。別のプロキシを使うときはオンにしてください。",
-      tunModeInfo: "プロキシアプリが動いているのに接続できないときは、TUNモードまたは拡張モードを確認してください。",
+      systemProxyInfo:
+        '通常はシステムのプロキシを使います。別のプロキシを使うときはオンにしてください。',
+      tunModeInfo:
+        'プロキシアプリが動いているのに接続できないときは、TUNモードまたは拡張モードを確認してください。',
       tunModeInfoTitle: 'インターネットに接続できませんか？',
       useCustomProxy: 'カスタムプロキシを使う',
       useGlobalProxy: '全体のプロキシを使う',
@@ -1455,18 +1568,17 @@ const ja: TranslationMessages = {
       latencyLabel: '遅延',
       latencyMs: 'ms',
       networkSettings: 'ネットワーク設定',
-      networkSettingsDescription:
-        'ネットワーク速度を自動で調べて、媒体の同時更新を最適化します',
+      networkSettingsDescription: 'ネットワーク速度を自動で調べて、媒体の同時更新を最適化します',
       reDetectNetwork: '再検出',
     },
     freshrss: {
-      autoSyncInterval: "バックグラウンド同期の間隔",
-      autoSyncIntervalDesc: "0にすると定期同期をオフにします。変更は30秒以内に反映されます。",
+      autoSyncInterval: 'バックグラウンド同期の間隔',
+      autoSyncIntervalDesc: '0にすると定期同期をオフにします。変更は30秒以内に反映されます。',
       syncOnStartup: '起動後すぐに同期する',
       integration: '{name}連携',
       integrationDesc: 'Google Reader APIを使って、{name}を個別に設定して同期します。',
       apiPassword: 'Google Readerのパスワード',
-      apiPasswordDesc: "サーバーのGoogle Reader APIパスワードを入力します。",
+      apiPasswordDesc: 'サーバーのGoogle Reader APIパスワードを入力します。',
       apiPasswordPlaceholder: 'Google Readerのパスワードを入力',
       daysAgo: '{count}日前',
       disableConfirm:
@@ -1490,7 +1602,7 @@ const ja: TranslationMessages = {
       provider: 'サービス',
       providerDesc:
         'FreshRSSとMinifluxはどちらもGoogle Readerの同期方式を使います。サービスを変える前に同期をオフにしてください。',
-      serverUrlDesc: "サーバーのルートURLを入力します。サブパスがある場合は含めてください。",
+      serverUrlDesc: 'サーバーのルートURLを入力します。サブパスがある場合は含めてください。',
       serverUrlPlaceholder: 'https://freshrss.example.com',
       sync: '今すぐ同期',
       syncedFeed: 'サーバーから同期',
@@ -1503,11 +1615,16 @@ const ja: TranslationMessages = {
       usernamePlaceholder: 'Google Readerのユーザー名を入力',
     },
     plugins: {
+      sync: 'ほかのリーダーと同期',
+
+      notes: 'メモ・資料',
+
       siyuan: {
         integration: 'SiYuan連携',
         description: '記事をMarkdown文書としてSiYuanのノートブックに保存します。',
         setup: 'SiYuanを設定',
-        instructions: "SiYuanと保存先のノートブックを開いたままにします。トークンは「Settings → Authentication」からコピーしてください。画像は元の場所へのリンクのままになります。",
+        instructions:
+          'SiYuanと保存先のノートブックを開いたままにします。トークンは「Settings → Authentication」からコピーしてください。画像は元の場所へのリンクのままになります。',
         endpoint: 'SiYuanのアドレス',
         endpointDesc:
           '初期値は、MrRSSを動かしているパソコン上のSiYuanに接続します。サーバーモードでは、サーバーから届くアドレスを使ってください。',
@@ -1538,7 +1655,7 @@ const ja: TranslationMessages = {
         setupHint: '内部インテグレーションを作成し、保存先のページへのアクセスを許可してください。',
         integrationDescription: '記事をNotionに直接書き出します',
         pageId: 'ノートページID',
-        pageIdDesc: "保存した記事は、このページの子ページになります。",
+        pageIdDesc: '保存した記事は、このページの子ページになります。',
         pageIdPlaceholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
         setupInstructions: 'Notion連携の設定手順：',
         step1: 'notion.so/my-integrationsを開き、新しいインテグレーションを作成します',
@@ -1548,6 +1665,8 @@ const ja: TranslationMessages = {
         step4: 'URLからページIDをコピーします（ページ名の後ろの32文字）',
       },
       obsidian: {
+        hostVaultPath: 'todokuを動かしている端末での保管庫の場所',
+
         exported: '記事をObsidianに書き出しました',
         exportFailed: 'Obsidianへの書き出しに失敗しました',
         exporting: 'Obsidianに書き出し中',
@@ -1577,37 +1696,44 @@ const ja: TranslationMessages = {
         step4: '下の欄にユーザーIDを入力します',
         userId: 'ユーザーID',
         userIdDesc: 'ZoteroのユーザーID（数字）',
-        setupHint: 'Zoteroのアカウント設定で、ユーザーIDと書き込み権限つきのAPIキーを確認してください。',
+        setupHint:
+          'Zoteroのアカウント設定で、ユーザーIDと書き込み権限つきのAPIキーを確認してください。',
         userIdPlaceholder: '12345678',
       },
     },
     reading: {
+      relatedArticlesEnabledDesc:
+        '記事の最後まで読んだとき、この端末の中から関連記事を探して表示します。オフにすると探しません。',
+
+      relatedArticlesEnabled: '関連記事を表示する',
+
+      relativeTimeMobile: '一覧では「○分前」、記事では正確な日時を表示します。',
+
       dateFormat: '日付の形式',
-      dateFormatDesc:
-        '記事の公開日を、一覧・詳細・ギャラリーでどう表示するかを選びます。',
+      dateFormatDesc: '記事の公開日を、一覧・詳細・ギャラリーでどう表示するかを選びます。',
       timeFormat: '時刻の形式',
       localeFormat: '言語に合わせる',
       timeFormat12: '12時間表示',
       timeFormat24: '24時間表示',
       dateTimePreview: 'プレビュー：{value}',
       relativeTime: '記事の時刻を相対表示',
-      relativeTimeDesc: "相対表示の日付にカーソルを合わせると、正確な時刻が表示されます。",
+      relativeTimeDesc: '相対表示の日付にカーソルを合わせると、正確な時刻が表示されます。',
       scrollMarkAsRead: 'スクロールで既読にする',
-      scrollMarkAsReadDesc: "未読の記事が画面の外にスクロールされると既読にします。",
+      scrollMarkAsReadDesc: '未読の記事が画面の外にスクロールされると既読にします。',
       autoMarkRead: '古い記事を自動で既読にする',
       autoMarkReadAfter: '未読の期限',
       autoMarkReadCustom: 'カスタム',
       autoMarkReadCustomDays: '日数を指定',
       autoMarkReadCustomDaysDesc: '通常の未読記事を何日間残すかを選びます。',
       autoMarkReadDaysOption: '{count}日 | {count}日',
-      autoMarkReadDesc: "古い記事を既読にします。お気に入りとあとで読むは対象外です。",
+      autoMarkReadDesc: '古い記事を既読にします。お気に入りとあとで読むは対象外です。',
       autoShowAllContent: '全文を自動で表示',
       autoShowAllContentDesc:
         '整形表示で、すべての記事の全文を自動で表示します（読み込みが遅くなることがあります）',
       defaultViewMode: '記事の表示モード',
       defaultViewModeDesc: '記事の表示方法を選びます',
       confirmMarkAsRead: 'まとめて既読にする前に確認',
-      confirmMarkAsReadDesc: "すべて・新しい記事・古い記事を既読にする前に確認します。",
+      confirmMarkAsReadDesc: 'すべて・新しい記事・古い記事を既読にする前に確認します。',
       rememberArticlePosition: '記事の読み位置を記憶',
       rememberArticlePositionDesc: '記事を開き直したとき、前回の読み位置に戻ります',
       hideAdvancedSettings: '詳細設定を隠す',
@@ -1617,8 +1743,7 @@ const ja: TranslationMessages = {
       hideTranslations: '翻訳を隠す',
       showText: 'テキストを表示',
       hoverMarkAsRead: 'カーソルを合わせて既読にする',
-      hoverMarkAsReadDesc:
-        '記事にカーソルを合わせると自動で既読にします（あとで読む記事は対象外）',
+      hoverMarkAsReadDesc: '記事にカーソルを合わせると自動で既読にします（あとで読む記事は対象外）',
       todokuHidePaidArticles: '会員限定の記事を一覧から外す',
       todokuHidePaidArticlesDesc:
         '途中から会員（有料）向けになる記事を、一覧に出しません。オフのときは「会員限定」の印だけを付けます（Gazzetta・Corriere dello Sport などで見分けられます）',
@@ -1630,8 +1755,7 @@ const ja: TranslationMessages = {
       showFloatingToc: '目次を表示したままにする',
       showFloatingTocDesc: '読み取り欄が広いとき、記事の目次を本文の横に固定します。',
       showUnreadCounts: '未読数を表示',
-      showUnreadCountsDesc:
-        'アクティビティバー、カテゴリ、媒体に未読の記事数を表示します',
+      showUnreadCountsDesc: 'アクティビティバー、カテゴリ、媒体に未読の記事数を表示します',
       showHiddenArticles: '非表示の記事を表示',
       showHiddenArticlesDesc: 'すべての記事の一覧で、非表示にした記事も表示します',
       showOnlyUnread: '未読の記事だけを表示',
@@ -1652,7 +1776,8 @@ const ja: TranslationMessages = {
       endpoint: 'RSSHubのエンドポイント',
       endpointDesc: 'RSSHubサーバーのアドレス',
       feed: 'RSSHubフィード',
-      notSuggestOfficial: "公開インスタンスを使うか、自分でホストしてください。例ではrsshub.appを使っています。",
+      notSuggestOfficial:
+        '公開インスタンスを使うか、自分でホストしてください。例ではrsshub.appを使っています。',
       optional: '任意',
       testConnection: '接続テスト',
       testConnectionDesc: 'RSSHubのエンドポイントと認証情報を確認します',
@@ -1676,9 +1801,11 @@ const ja: TranslationMessages = {
       importConfirm:
         '{count}件のルールを既存の一覧に追加しますか？オン・オフの状態は引き継がれます。今後の更新から適用され、既存の記事は今は処理されません。',
       importSuccess: '{count}件のルールを読み込みました',
-      invalidBackup: 'todokuのルールのバックアップが無効か、対応していません。ルールは読み込まれませんでした。',
+      invalidBackup:
+        'todokuのルールのバックアップが無効か、対応していません。ルールは読み込まれませんでした。',
       backupTooLarge: 'ルールのバックアップが上限の5 MBを超えています。',
-      importFailed: 'ルールを読み込めませんでした。設定を再読み込みしてから、もう一度お試しください。',
+      importFailed:
+        'ルールを読み込めませんでした。設定を再読み込みしてから、もう一度お試しください。',
       noRules: 'ルールがありません',
       noRulesHint: 'ルールを作ると、記事を自動で処理できます',
       removeAction: '操作を削除',
@@ -1698,6 +1825,20 @@ const ja: TranslationMessages = {
       notSet: '未設定',
     },
     statistic: {
+      dailyPeak: '1日の最多：{count}',
+
+      readingDays: '{days}日 読んだ',
+
+      custom: '期間を指定',
+
+      year: '年',
+
+      month: '月',
+
+      week: '週',
+
+      overview: '利用の概要',
+
       aiChats: 'AIチャット',
       aiSummaries: 'AI要約',
       allTime: '全期間',
@@ -1716,8 +1857,7 @@ const ja: TranslationMessages = {
       endDate: '終了日',
       previousPeriod: '前の期間',
       nextPeriod: '次の期間',
-      resetConfirm:
-        '利用統計をすべてリセットしますか？元に戻せません。',
+      resetConfirm: '利用統計をすべてリセットしますか？元に戻せません。',
       resetFailed: '統計のリセットに失敗しました',
       resetSuccess: '統計をリセットしました',
       resetToDefault: '利用統計をリセット',
@@ -1745,16 +1885,19 @@ const ja: TranslationMessages = {
       autoUpdateIntervalDesc: 'アップデートを自動で確認する間隔',
       checkForUpdates: 'アップデートを確認',
       currentVersion: '現在のバージョン',
-      downloadVerificationFailed: '公式リリースと照合できませんでした。もう一度試すか、手動でダウンロードしてください。',
+      downloadVerificationFailed:
+        '公式リリースと照合できませんでした。もう一度試すか、手動でダウンロードしてください。',
       downloadFailedHelp:
         '自動ダウンロードが完了しませんでした。ネットワークやプロキシを確認してもう一度試すか、手動でダウンロードしてください。',
       downloadManually: 'リリースページを開く',
       downloadNetworkError:
         'GitHubに接続できませんでした。ネットワークやプロキシの設定を確認して、もう一度お試しください。',
-      downloadProxyError: 'プロキシ設定が正しくありません。ネットワーク設定を確認して、もう一度お試しください。',
+      downloadProxyError:
+        'プロキシ設定が正しくありません。ネットワーク設定を確認して、もう一度お試しください。',
       downloadServerError:
         'GitHubのダウンロードサービスが一時的に使えません。しばらくしてからお試しください。',
-      downloadTimeout: 'アップデートのダウンロードがタイムアウトしました。ネットワークやプロキシを確認して、もう一度お試しください。',
+      downloadTimeout:
+        'アップデートのダウンロードがタイムアウトしました。ネットワークやプロキシを確認して、もう一度お試しください。',
       installFailed: 'インストールに失敗しました',
       installingUpdate: 'アップデートをインストール中...',
       latestVersion: '最新バージョン',
@@ -1795,11 +1938,24 @@ const ja: TranslationMessages = {
       latest: '新しい記事が先',
       pinItem: 'この階層の先頭に固定',
       unpinItem: '固定を解除',
-      manualRequired: 'ドラッグする前に「自分で並べる」を選んでください。固定した項目は先頭に残ります。',
+      manualRequired:
+        'ドラッグする前に「自分で並べる」を選んでください。固定した項目は先頭に残ります。',
       dragCategory: 'ドラッグして同じ階層のカテゴリを並べ替え',
       saved: 'カテゴリの順番を保存しました',
     },
     activity: {
+      tabs: {
+        imageGallery: 'ギャラリー',
+
+        readLater: 'あとで読む',
+
+        favorites: 'お気に入り',
+
+        unread: '未読',
+
+        all: 'すべて',
+      },
+
       addFeed: '媒体を追加',
       allArticles: 'すべての記事',
       collapseActivityBar: 'アクティビティバーを折りたたむ',

@@ -23,6 +23,7 @@ import { Call, System } from '@wailsio/runtime';
 import { useNotifications } from './composables/ui/useNotifications';
 import { notificationZIndex } from './composables/ui/useModalClose';
 import { useMobileBackButton } from './composables/ui/useMobileBackButton';
+import { mobileControls, useReaderLayout } from './composables/ui/useReaderLayout';
 import { useKeyboardShortcuts } from './composables/ui/useKeyboardShortcuts';
 import { useContextMenu } from './composables/ui/useContextMenu';
 import { useResizablePanels } from './composables/ui/useResizablePanels';
@@ -42,10 +43,6 @@ import type { Feed } from './types/models';
 import type { TabName } from './types/settings';
 
 const store = useAppStore();
-useMobileBackButton(
-  () => store.currentArticleId !== null,
-  () => { store.currentArticleId = null; }
-);
 const advertisements = useAdvertisementsStore();
 const { t } = useI18n();
 const { settings } = useSettings();
@@ -104,10 +101,19 @@ useTickerNavigation(store, async () => {
 });
 const showDiscoverBlogs = ref(false);
 const feedToDiscover = ref<Feed | null>(null);
-const isSidebarOpen = ref(localStorage.getItem('FeedListExpanded') !== 'false');
-watch(isSidebarOpen, (expanded) => {
-  localStorage.setItem('FeedListExpanded', String(expanded));
-});
+const { layout, singlePane, overlay, sidebarOpen, drawerOpen, toggleSidebar } = useReaderLayout();
+const detail = ref<InstanceType<typeof ArticleDetail> | null>(null);
+const list = ref<InstanceType<typeof ArticleList> | null>(null);
+const reading = computed(() => singlePane.value && !!detail.value?.article);
+useMobileBackButton(
+  () => Number(reading.value) + Number(drawerOpen.value) + Number(singlePane.value && !!list.value?.searching),
+  () => {
+    if (drawerOpen.value) drawerOpen.value = false;
+    else if (reading.value) detail.value?.close();
+    else list.value?.exitSearch();
+  },
+  () => overlay.value
+);
 
 // Check if we're in image gallery mode
 const isImageGalleryMode = computed(() => store.currentFilter === 'imageGallery');
@@ -117,7 +123,7 @@ const isCardMode = ref(false);
 const isTableMode = ref(false);
 const readerPanes = ref<HTMLElement | null>(null);
 const tableSplit = useArticleTableSplit(readerPanes);
-watch([isTableMode, isImageGalleryMode], () => tableSplit.stop());
+watch([isTableMode, isImageGalleryMode, singlePane], () => tableSplit.stop());
 
 // Use composables
 const {
@@ -131,8 +137,9 @@ const {
 
 const { contextMenu, openContextMenu, handleContextMenuAction } = useContextMenu();
 
-const { sidebarWidth, articleListWidth, startResizeArticleList, setCompactMode } =
+const { sidebarWidth, articleListWidth, startResizeArticleList, stopResizeArticleList, setCompactMode } =
   useResizablePanels();
+watch([layout, isImageGalleryMode], () => stopResizeArticleList());
 
 // Use app updates composable
 const {
@@ -243,9 +250,10 @@ onMounted(async () => {
     console.error('Error loading initial settings:', e);
   }
 
-  if (updateCheckEnabled) {
+  if (updateCheckEnabled && !mobileControls.value) {
     // Check for updates on startup (silent mode - don't show toast if up to date)
     setTimeout(async () => {
+      if (mobileControls.value) return;
       try {
         await checkForUpdates(true);
 
@@ -392,13 +400,10 @@ function shouldTriggerRefresh(lastUpdate: string, intervalMinutes: number): bool
   }
 }
 
-function toggleSidebar(): void {
-  isSidebarOpen.value = !isSidebarOpen.value;
-}
-
 async function onFeedAdded(feedId?: number): Promise<void> {
   await store.fetchFeeds();
   if (feedId) {
+    drawerOpen.value = false;
     await store.setFilter('all');
     store.setFeed(feedId);
   }
@@ -417,17 +422,26 @@ function onFeedUpdated(): void {
 
 <template>
   <div
-    class="app-container flex h-screen w-full bg-bg-primary text-text-primary overflow-hidden"
+    class="app-container flex h-dvh w-full bg-bg-primary text-text-primary overflow-hidden"
+    :data-layout="layout"
+    :class="{ 'flex-col-reverse': singlePane }"
     :style="{
       '--sidebar-width': sidebarWidth + 'px',
       '--article-list-width': articleListWidth + 'px',
     }"
   >
-    <Sidebar :is-open="isSidebarOpen" @toggle="toggleSidebar" />
+    <Sidebar
+      v-show="!singlePane || !list?.selecting"
+      :is-open="sidebarOpen"
+      :overlay="overlay"
+      :single-pane="singlePane"
+      :reading="reading"
+      @toggle="toggleSidebar"
+    />
 
     <!-- Show ImageGalleryView when in image gallery mode -->
     <template v-if="isImageGalleryMode">
-      <ImageGalleryView :is-sidebar-open="isSidebarOpen" @toggle-sidebar="toggleSidebar" />
+      <ImageGalleryView :inert="drawerOpen" :is-sidebar-open="sidebarOpen" @toggle-sidebar="toggleSidebar" />
     </template>
 
     <!-- Show ArticleList and ArticleDetail when not in image gallery mode -->
@@ -435,16 +449,23 @@ function onFeedUpdated(): void {
       v-else
       ref="readerPanes"
       class="reader-panes"
+      :inert="drawerOpen"
       :class="{ 'table-mode': isTableMode }"
       :style="{ '--table-list-height': tableSplit.split.value + '%' }"
     >
-      <ArticleList :is-sidebar-open="isSidebarOpen" @toggle-sidebar="toggleSidebar" />
+      <ArticleList
+        ref="list"
+        :single-pane="singlePane"
+        :reading="reading"
+        :is-sidebar-open="sidebarOpen"
+        @toggle-sidebar="toggleSidebar"
+      />
 
       <!-- Hide resizer and ArticleDetail when in card mode -->
       <template v-if="!isCardMode">
         <div
-          v-if="isTableMode"
-          class="table-resizer hidden md:block focus-visible:outline-2 focus-visible:outline-accent"
+          v-if="isTableMode && !singlePane"
+          class="table-resizer focus-visible:outline-2 focus-visible:outline-accent"
           role="separator"
           tabindex="0"
           aria-orientation="horizontal"
@@ -455,9 +476,9 @@ function onFeedUpdated(): void {
           @pointerdown="tableSplit.start"
           @keydown="tableSplit.keydown"
         ></div>
-        <div v-else class="resizer hidden md:block" @mousedown="startResizeArticleList"></div>
+        <div v-else-if="!singlePane" class="resizer" @pointerdown="startResizeArticleList"></div>
 
-        <ArticleDetail />
+        <ArticleDetail ref="detail" />
       </template>
     </div>
     <div
@@ -483,6 +504,7 @@ function onFeedUpdated(): void {
     <SettingsModal
       v-if="showSettings"
       ref="settingsModalRef"
+      :single-pane="singlePane"
       :initial-tab="settingsInitialTab"
       @close="showSettings = false"
     />
@@ -514,6 +536,7 @@ function onFeedUpdated(): void {
       :items="contextMenu.items"
       :subject="contextMenu.subject"
       :label="t('common.contextMenu.label')"
+      :cancel-label="t('common.cancel')"
       @close="contextMenu.show = false"
       @action="handleContextMenuAction"
     />
@@ -580,13 +603,14 @@ function onFeedUpdated(): void {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 2rem));
   gap: 8px;
   pointer-events: none;
 }
 
-.toast-container > * {
-  top: 42px; /* Account for MacOS top padding */
+.app-container.macos-padding .toast-container {
+  top: 42px;
 }
 
 .toast-container > * {
@@ -601,7 +625,36 @@ function onFeedUpdated(): void {
     top: 52px; /* Account for MacOS top padding on larger screens */
   }
 }
+.resizer,
+.table-resizer {
+  position: relative;
+}
+
+.resizer::after,
+.table-resizer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3px;
+  height: min(2rem, 30%);
+  border-radius: 3px;
+  background-color: var(--border-color);
+  pointer-events: none;
+}
+
+.table-resizer::after {
+  width: min(2rem, 30%);
+  height: 3px;
+  background-color: var(--text-tertiary);
+}
+
+:is(.resizer, .table-resizer):is(:hover, :active, :focus-visible)::after {
+  background-color: var(--accent-color);
+}
+
 .resizer {
+  touch-action: none;
   width: 4px;
   cursor: col-resize;
   background-color: transparent;
@@ -617,6 +670,12 @@ function onFeedUpdated(): void {
   min-width: 0;
   min-height: 0;
 }
+@media (pointer: coarse) {
+  .resizer {
+    width: 16px;
+    margin-inline: -8px;
+  }
+}
 @media (min-width: 768px) {
   .reader-panes.table-mode {
     display: flex;
@@ -625,7 +684,7 @@ function onFeedUpdated(): void {
     min-width: 0;
     min-height: 0;
   }
-  .reader-panes.table-mode > :deep(main) {
+  .reader-panes.table-mode > main {
     height: auto;
     min-height: 0;
     flex: 1 1 0;
@@ -634,7 +693,8 @@ function onFeedUpdated(): void {
     height: 4px;
     flex-shrink: 0;
     cursor: row-resize;
-    background-color: var(--color-border);
+    background: linear-gradient(var(--border-color), var(--border-color)) center / 100% 1px
+      no-repeat;
     touch-action: none;
   }
   .table-resizer:hover,

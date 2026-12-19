@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
+import { useModalClose } from '@/composables/ui/useModalClose';
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { PhMagnifyingGlass, PhCaretUp, PhCaretDown, PhX } from '@phosphor-icons/vue';
@@ -16,6 +18,8 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+useModalClose(close, undefined, () => mobileControls.value);
+
 // Persistent search query that survives article switches
 const searchQuery = ref('');
 const currentIndex = ref(0);
@@ -32,20 +36,13 @@ onMounted(() => {
   });
 });
 
-// Watch for content changes (article switches) and re-execute search if query exists
-watch(
-  () => props.articleId,
-  () => {
-    // Small delay to ensure new content is rendered
-    nextTick(() => {
-      setTimeout(() => {
-        if (searchQuery.value.trim()) {
-          performSearch(searchQuery.value);
-        }
-      }, 100);
-    });
-  }
-);
+// Cancel deferred highlighting when the user switches articles again or leaves.
+watch(() => props.articleId, (_, __, onCleanup) => {
+  const timer = setTimeout(() => {
+    if (searchQuery.value.trim()) performSearch(searchQuery.value);
+  }, 100);
+  onCleanup(() => clearTimeout(timer));
+});
 
 // Clean up highlights when closing or changing query
 function clearHighlights() {
@@ -116,7 +113,7 @@ function performSearch(query: string) {
 
   textNodes.forEach((textNode) => {
     const text = textNode.textContent || '';
-    if (!regex.test(text)) return;
+    // The captured delimiters occupy odd positions, including adjacent matches.
 
     // Split text and wrap matches
     const fragments = text.split(regex);
@@ -124,8 +121,8 @@ function performSearch(query: string) {
     if (!parent) return;
 
     const newNodes: Node[] = [];
-    fragments.forEach((fragment) => {
-      if (regex.test(fragment)) {
+    fragments.forEach((fragment, index) => {
+      if (index % 2) {
         const mark = document.createElement('mark');
         mark.className = 'search-highlight';
         mark.textContent = fragment;
@@ -238,6 +235,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="find-in-page-bar"
+    :class="{ 'find-empty': searchQuery && !totalMatches }"
     role="search"
     :aria-label="t('common.findInPage.findInPagePlaceholder')"
   >
@@ -245,9 +243,10 @@ onBeforeUnmount(() => {
       <PhMagnifyingGlass :size="16" class="search-icon" />
       <input
         ref="searchInput"
+        enterkeyhint="search"
         v-model="searchQuery"
         type="text"
-        class="find-input"
+        class="find-input input-field w-full px-8"
         :placeholder="t('common.findInPage.findInPagePlaceholder')"
         :aria-label="t('common.findInPage.findInPagePlaceholder')"
         @keydown.enter="findMatch"
@@ -264,9 +263,11 @@ onBeforeUnmount(() => {
     </div>
 
     <div v-if="searchQuery" class="find-navigation">
-      <span class="find-count" role="status"> {{ currentIndex }} / {{ totalMatches }} </span>
+      <span class="find-count" role="status">
+        <strong>{{ currentIndex }}</strong> <span class="opacity-75">/ {{ totalMatches }}</span>
+      </span>
       <button
-        class="nav-button"
+        class="nav-button toolbar-button size-7"
         :disabled="totalMatches === 0"
         :title="t('common.findInPage.previousMatch')"
         @click="goToPrevious"
@@ -274,7 +275,7 @@ onBeforeUnmount(() => {
         <PhCaretUp :size="16" />
       </button>
       <button
-        class="nav-button"
+        class="nav-button toolbar-button size-7"
         :disabled="totalMatches === 0"
         :title="t('common.findInPage.nextMatch')"
         @click="goToNext"
@@ -285,7 +286,7 @@ onBeforeUnmount(() => {
 
     <button
       type="button"
-      class="nav-button"
+      class="nav-button toolbar-button size-7"
       :title="t('common.close')"
       :aria-label="t('common.close')"
       @click="close"
@@ -312,9 +313,12 @@ onBeforeUnmount(() => {
   @apply absolute left-2 text-text-secondary pointer-events-none;
 }
 
+.find-input-wrapper:focus-within .search-icon {
+  color: var(--ui-accent-text);
+}
+
 .find-input {
-  @apply w-full min-w-0 rounded-md border border-transparent py-1.5 pl-8 pr-8 text-sm text-text-primary;
-  background-color: var(--overlay-inset);
+  --ui-control-height: 2.125rem;
 }
 
 .clear-icon {
@@ -326,10 +330,22 @@ onBeforeUnmount(() => {
 }
 
 .find-count {
-  @apply px-1 text-center text-xs whitespace-nowrap text-text-secondary;
+  @apply px-1.5 py-0.5 text-center text-xs font-medium tabular-nums whitespace-nowrap;
+  color: var(--ui-accent-text);
+}
+.find-empty .find-count,
+.find-empty .find-input-wrapper .search-icon {
+  color: var(--overlay-danger);
 }
 
-.nav-button {
-  @apply flex items-center justify-center w-7 h-7 rounded hover:bg-bg-tertiary text-text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors;
+.find-empty .find-input {
+  border-color: var(--overlay-danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--overlay-danger) 14%, transparent);
+}
+@media (width < 768px) {
+  .find-in-page-bar { padding-top: calc(0.375rem + env(safe-area-inset-top)); gap: 0; }
+  .find-navigation { gap: 0; }
+  .nav-button, .clear-icon { width: 44px; height: 44px; }
+  .find-input { --ui-control-height: 44px; font-size: 16px; }
 }
 </style>

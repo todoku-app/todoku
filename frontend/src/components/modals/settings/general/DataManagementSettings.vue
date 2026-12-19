@@ -1,13 +1,10 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { ref, onMounted, watch } from 'vue';
 import DataDirectorySettings from './DataDirectorySettings.vue';
 import { useI18n } from 'vue-i18n';
 import { clearArticleContentCache } from '@/utils/articleContentCache';
-import {
-  PhDatabase,
-  PhBroom,
-  PhImage,
-} from '@phosphor-icons/vue';
+import { PhBroom, PhImage } from '@phosphor-icons/vue';
 import {
   SettingGroup,
   SettingWithToggle,
@@ -155,8 +152,11 @@ watch(
 </script>
 
 <template>
-  <SettingGroup data-setting-id="setting.database.dataManagement" :icon="PhDatabase" :title="t('setting.database.dataManagement')">
-    <DataDirectorySettings />
+  <SettingGroup
+    data-setting-id="setting.database.dataManagement"
+    :title="t('setting.database.dataManagement')"
+  >
+    <DataDirectorySettings v-if="!mobileControls" />
     <!-- Article Cleanup -->
     <SettingWithToggle
       data-setting-id="setting.database.autoCleanup"
@@ -206,10 +206,10 @@ watch(
         </template>
         <button
           :disabled="isCleaningArticleCache"
-          class="btn-secondary"
+          class="btn-secondary cache-clear"
           @click="cleanArticleContentCache"
         >
-          <PhBroom :size="16" class="sm:w-5 sm:h-5" />
+          <PhBroom :size="16" />
           {{
             isCleaningArticleCache
               ? t('setting.database.cleaning')
@@ -264,8 +264,12 @@ watch(
           {{ t('setting.database.currentCacheSize') }}:
           <span class="theme-number">{{ mediaCacheSize.toFixed(2) }} MB</span>
         </template>
-        <button :disabled="isCleaningCache" class="btn-secondary" @click="cleanMediaCache">
-          <PhBroom :size="16" class="sm:w-5 sm:h-5" />
+        <button
+          :disabled="isCleaningCache"
+          class="btn-secondary cache-clear"
+          @click="cleanMediaCache"
+        >
+          <PhBroom :size="16" />
           {{
             isCleaningCache
               ? t('setting.database.cleaning')

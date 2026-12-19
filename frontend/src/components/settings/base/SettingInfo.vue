@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { PhInfo } from '@phosphor-icons/vue';
 import { nextTick, onUnmounted, ref, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -28,7 +29,8 @@ function hide() {
   window.removeEventListener('resize', hide);
 }
 
-function scheduleHide() {
+function scheduleHide(event: PointerEvent) {
+  if (event.pointerType === 'touch') return;
   cancelHide();
   hideTimer = setTimeout(hide, 120);
 }
@@ -90,7 +92,11 @@ onUnmounted(hide);
 </script>
 
 <template>
-  <span class="setting-info">
+  <span v-if="mobileControls && $slots.label && !$slots.icon" class="min-w-0">
+    <slot name="label" />
+    <span class="block mt-1 text-xs leading-relaxed font-normal wrap-anywhere text-text-secondary"><slot /></span>
+  </span>
+  <span v-else class="setting-info">
     <slot name="label" />
     <button
       ref="trigger"
@@ -136,12 +142,17 @@ onUnmounted(hide);
 }
 
 .setting-info-trigger {
-  @apply inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded text-text-secondary hover:text-accent focus-visible:text-accent;
+  @apply inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-text-secondary hover:bg-[var(--ui-selected)] hover:text-[var(--ui-accent-text)] focus-visible:bg-[var(--ui-selected)] focus-visible:text-[var(--ui-accent-text)];
 }
 
 .setting-info-text {
-  @apply fixed w-max break-words px-2.5 py-1.5 text-xs font-normal;
+  @apply fixed w-max wrap-anywhere px-3 py-2 text-xs font-normal leading-relaxed;
   border-radius: var(--ui-radius-control);
   max-width: min(21rem, calc(100vw - 1rem));
+}
+@media (width < 768px), (pointer: coarse) {
+  .setting-info-trigger { width: 36px; height: 36px; margin-block: -0.25rem; }
+  .setting-info-icon { width: 17px; height: 17px; }
+  .setting-info-text { font-size: 0.875rem; }
 }
 </style>

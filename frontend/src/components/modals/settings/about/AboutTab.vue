@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { useI18n } from 'vue-i18n';
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import {
@@ -101,7 +102,8 @@ function formatBytes(bytes: number): string {
         <div class="about-actions">
           <button
             type="button"
-            class="about-action about-update-action"
+            v-if="!mobileControls"
+            class="about-action overlay-button overlay-primary"
             data-setting-id="setting.update.checkForUpdates"
             :disabled="checkingUpdates || downloadingUpdate || installingUpdate"
             @click="emit('check-updates')"
@@ -146,7 +148,7 @@ function formatBytes(bytes: number): string {
         </div>
 
         <div aria-live="polite">
-          <p v-if="updateInfo && !checkingUpdates" class="about-update-status">
+          <p v-if="!mobileControls && updateInfo && !checkingUpdates" class="about-update-status">
             <template v-if="updateInfo.error">
               {{ t('common.errors.errorCheckingUpdates') }}
             </template>
@@ -160,11 +162,11 @@ function formatBytes(bytes: number): string {
             </template>
           </p>
         </div>
-        <template v-if="updateInfo?.has_update && !updateInfo.error && !checkingUpdates">
+        <template v-if="!mobileControls && updateInfo?.has_update && !updateInfo.error && !checkingUpdates">
           <button
             v-if="updateInfo.download_url"
             type="button"
-            class="about-action about-update-action"
+            class="about-action overlay-button overlay-primary"
             :disabled="downloadingUpdate || installingUpdate"
             @click="emit('download-install-update')"
           >
@@ -206,7 +208,9 @@ function formatBytes(bytes: number): string {
           </button>
         </template>
       </header>
-      <img class="about-portrait" src="/assets/logo-circle.png" alt="" width="175" height="175" />
+      <div class="about-orbit" aria-hidden="true">
+        <img class="about-portrait" src="/assets/logo-circle.png" alt="" width="175" height="175" />
+      </div>
     </div>
 
     <footer class="about-footer">
@@ -226,7 +230,7 @@ function formatBytes(bytes: number): string {
   grid-template-columns: minmax(0, 1.55fr) minmax(6rem, 0.85fr);
   align-items: start;
   gap: clamp(0.75rem, 5cqi, 2.5rem);
-  padding-block: clamp(0.75rem, 5cqi, 2.25rem) 1.75rem;
+  padding-block: clamp(1.25rem, 6cqi, 3.25rem) 2.25rem;
 }
 
 .about-identity h2 {
@@ -235,6 +239,16 @@ function formatBytes(bytes: number): string {
   font-weight: 700;
   line-height: 1.03;
   letter-spacing: -0.055em;
+}
+
+.about-identity h2::after {
+  content: '';
+  display: inline-block;
+  height: 0.15em;
+  width: 0.15em;
+  border-radius: 50%;
+  background: var(--accent-color);
+  margin-inline-start: 0.04em;
 }
 
 .about-description {
@@ -254,7 +268,7 @@ function formatBytes(bytes: number): string {
 .about-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
+  gap: 0.375rem 1rem;
   margin-block-start: 0.75rem;
 }
 
@@ -279,11 +293,15 @@ function formatBytes(bytes: number): string {
   object-fit: contain;
 }
 
-.about-update-action {
-  color: var(--accent-color);
+.about-action:not(.overlay-primary) {
+  color: var(--ui-accent-text);
 }
 
-.about-action:not(:disabled):hover {
+.about-action.overlay-primary {
+  color: white;
+}
+
+.about-action:not(.overlay-primary, :disabled):hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -309,8 +327,37 @@ function formatBytes(bytes: number): string {
   margin-block-end: 0.375rem;
 }
 
+.about-orbit {
+  position: relative;
+  justify-self: center;
+  width: min(70%, 10.9375rem);
+  aspect-ratio: 1;
+}
+
+.about-orbit::before,
+.about-orbit::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  inset: -10%;
+  border: 1px solid var(--ui-hairline);
+  background:
+    radial-gradient(circle at 18% 18%, var(--accent-color) 2%, transparent 2.4%),
+    radial-gradient(circle at 82% 82%, var(--accent-companion) 2%, transparent 2.4%);
+}
+
+.about-orbit::after {
+  inset: -20%;
+  border-style: dashed;
+  background:
+    radial-gradient(circle at 7% 34%, var(--accent-companion) 2%, transparent 2.4%),
+    radial-gradient(circle at 93% 65%, var(--accent-color) 2%, transparent 2.4%);
+  opacity: 0.48;
+}
+
 .about-portrait {
-  width: min(100%, 10.9375rem);
+  width: 100%;
   height: auto;
   justify-self: center;
   border-radius: 50%;

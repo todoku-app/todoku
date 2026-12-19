@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { useTouchHold } from '@/composables/ui/useTouchHold';
+import { useModalClose } from '@/composables/ui/useModalClose';
+import { mobileControls } from '@/composables/ui/useReaderLayout';
+import BaseModal from '@/components/common/BaseModal.vue';
 import ReaderProviderIcon from '@/components/common/ReaderProviderIcon.vue';
-import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue';
+import { computed, ref, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   PhArrowClockwise,
   PhCheckCircle,
   PhCode,
+  PhDotsThree,
   PhEyeSlash,
   PhFolder,
   PhImage,
@@ -23,27 +28,21 @@ import {
 import type { Feed } from '@/types/models';
 import type { SelectOption } from '@/types/select';
 import { useAppStore } from '@/stores/app';
-import { useFeedManagement } from '@/composables/feed/useFeedManagement';
+import CategoryPicker from '../../feed/parts/CategoryPicker.vue';
 import { formatRelativeTime } from '@/utils/date';
 import BaseSelect from '@/components/common/BaseSelect.vue';
 import FeedIcon from '@/components/common/FeedIcon.vue';
 import { ButtonControl, SettingGroup } from '@/components/settings';
 import BatchActionsDropdown from './BatchActionsDropdown.vue';
-import BatchTagSelectorModal from './BatchTagSelectorModal.vue';
+import TagPicker from '../tags/TagPicker.vue';
 
 const store = useAppStore();
 const { t, locale } = useI18n();
-const { addTagsToFeeds } = useFeedManagement();
 
 const emit = defineEmits<{
   'add-feed': [];
   'edit-feed': [feed: Feed];
   'delete-feed': [id: number];
-  'batch-delete': [ids: number[]];
-  'batch-move': [ids: number[]];
-  'batch-add-tags': [ids: number[]];
-  'batch-set-image-mode': [ids: number[]];
-  'batch-unset-image-mode': [ids: number[]];
   'manage-tags': [];
 }>();
 
@@ -55,8 +54,8 @@ const selectedFeeds: Ref<number[]> = ref([]);
 const searchQuery = ref('');
 const sortField = ref<SortField>('original');
 const sortDirection = ref<SortDirection>('asc');
-const showBatchTagSelector = ref(false);
-const pendingFeedIdsForTags = ref<number[]>([]);
+const batchPicker = ref<'tags' | 'move' | null>(null);
+const savingBatch = ref(false);
 
 const sortOptions = computed<SelectOption[]>(() => [
   { value: 'original', label: t('modal.feed.originalOrder') },
@@ -188,63 +187,84 @@ function toggleSelectAll(event: Event) {
   selectedFeeds.value = target.checked ? selectableSortedFeeds.value.map((feed) => feed.id) : [];
 }
 
+const details = ref<Feed>();
+const hold = useTouchHold('[data-feed-id]', (row) => {
+  const feed = sortedFeeds.value.find((candidate) => candidate.id === Number(row.dataset.feedId));
+  if (!feed || feed.is_freshrss_source) return false;
+  if (!selectedCount.value) selectedFeeds.value = [feed.id];
+  else handleFeedClick(feed);
+  return true;
+});
+useModalClose(() => { selectedFeeds.value = []; }, undefined, () => mobileControls.value && !!selectedCount.value);
+
+function showFeedAction(action: 'edit' | 'delete') {
+  const feed = details.value;
+  details.value = undefined;
+  if (!feed || feed.is_freshrss_source) return;
+  if (action === 'edit') emit('edit-feed', feed);
+  else emit('delete-feed', feed.id);
+}
+
 function handleFeedClick(feed: Feed) {
   if (feed.is_freshrss_source) return;
+  if (selectedCount.value && mobileControls.value) {
+    selectedFeeds.value = selectedFeeds.value.includes(feed.id)
+      ? selectedFeeds.value.filter((id) => id !== feed.id)
+      : [...selectedFeeds.value, feed.id];
+    return;
+  }
   emit('edit-feed', feed);
 }
 
-function handleShowBatchTagSelector(event: Event) {
-  const customEvent = event as CustomEvent<{ feedIds: number[] }>;
-  pendingFeedIdsForTags.value = customEvent.detail.feedIds;
-  showBatchTagSelector.value = true;
-}
+type BatchChange =
+  | { action: 'move'; category: string }
+  | { action: 'add-tags'; tags: number[] }
+  | { action: 'delete' | 'image' | 'list' };
 
-async function handleBatchTagsConfirm(tagIds: number[]) {
-  await addTagsToFeeds(pendingFeedIdsForTags.value, tagIds);
-  pendingFeedIdsForTags.value = [];
-  selectedFeeds.value = [];
-  showBatchTagSelector.value = false;
-}
+const categories = computed(() => [...new Set(store.feeds
+  .filter(feed => !feed.is_freshrss_source && feed.category && !/ \(FreshRSS(?: \d+)?\)$/.test(feed.category))
+  .map(feed => feed.category))].sort((a, b) => a.localeCompare(b)));
 
-function handleBatchTagsClose() {
-  pendingFeedIdsForTags.value = [];
-  showBatchTagSelector.value = false;
+async function runBatch(change: BatchChange) {
+  if (savingBatch.value || !selectedCount.value) return;
+  const ids = [...selectedFeeds.value];
+  const { action } = change;
+  const messages = {
+    delete: 'deleteMultipleFeeds', image: 'setImageMode', list: 'unsetImageMode',
+  };
+  const success = {
+    delete: 'feedsDeletedSuccess', image: 'imageModeSetSuccess', list: 'imageModeUnsetSuccess',
+    move: 'feedsMovedSuccess', 'add-tags': 'tagsAddedSuccess',
+  };
+  savingBatch.value = true;
+  try {
+    if (action !== 'move' && action !== 'add-tags') {
+      const confirmed = await window.showConfirm({
+        title: t(`modal.feed.${messages[action]}Title`),
+        message: t(`modal.feed.${messages[action]}Message`, { count: ids.length }),
+        confirmText: t(action === 'delete' ? 'common.delete' : 'common.action.confirm'),
+        cancelText: t('common.cancel'),
+        isDanger: action === 'delete',
+      });
+      if (!confirmed) return;
+    }
+    const res = await fetch('/api/feeds/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids, ...change }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    batchPicker.value = null;
+    const applied = new Set(ids);
+    selectedFeeds.value = selectedFeeds.value.filter(id => !applied.has(id));
+    await store.fetchFeeds();
+    window.showToast(t(`modal.feed.${success[action]}`), 'success');
+  } catch {
+    window.showToast(t('modal.feed.batchFailed'), 'error');
+  } finally {
+    savingBatch.value = false;
+  }
 }
-
-function handleBatchDelete() {
-  if (!selectedFeeds.value.length) return;
-  emit('batch-delete', selectedFeeds.value);
-  selectedFeeds.value = [];
-}
-
-function handleBatchMove() {
-  if (!selectedFeeds.value.length) return;
-  emit('batch-move', selectedFeeds.value);
-  selectedFeeds.value = [];
-}
-
-function handleBatchAddTags() {
-  if (!selectedFeeds.value.length) return;
-  emit('batch-add-tags', selectedFeeds.value);
-  selectedFeeds.value = [];
-}
-
-function handleBatchSetImageMode() {
-  if (!selectedFeeds.value.length) return;
-  emit('batch-set-image-mode', selectedFeeds.value);
-  selectedFeeds.value = [];
-}
-
-function handleBatchUnsetImageMode() {
-  if (!selectedFeeds.value.length) return;
-  emit('batch-unset-image-mode', selectedFeeds.value);
-  selectedFeeds.value = [];
-}
-
-onMounted(() => window.addEventListener('show-batch-tag-selector', handleShowBatchTagSelector));
-onUnmounted(() =>
-  window.removeEventListener('show-batch-tag-selector', handleShowBatchTagSelector)
-);
 
 // todoku: クラブを選ぶ画面を開く（App.vue が受け取る）
 function openClubPicker() {
@@ -253,13 +273,13 @@ function openClubPicker() {
 </script>
 
 <template>
-  <SettingGroup data-setting-id="modal.feed.manageFeeds" :icon="PhRss" :title="t('modal.feed.manageFeeds')">
+  <SettingGroup primary @hide="selectedFeeds = []" data-setting-id="modal.feed.manageFeeds" :title="t('modal.feed.manageFeeds')">
     <template #actions>
       <ButtonControl
         data-setting-id="setting.feed.addFeed"
         :label="t('setting.feed.addFeed')"
         :icon="PhPlus"
-        type="secondary"
+        type="primary"
         class="text-xs"
         @click="emit('add-feed')"
       />
@@ -281,7 +301,15 @@ function openClubPicker() {
       />
     </template>
 
-    <div class="feed-management">
+    <div
+      class="feed-management"
+      @pointerdown="hold.pointerdown"
+      @pointermove="hold.pointermove"
+      @pointerup="hold.pointerup"
+      @pointercancel="hold.pointercancel"
+      @contextmenu.capture="hold.intercept"
+      @click.capture="hold.intercept"
+    >
       <div
         class="feed-management-toolbar flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2"
         :class="{ 'feed-management-toolbar-selected': selectedCount > 0 }"
@@ -292,6 +320,7 @@ function openClubPicker() {
           <input
             type="checkbox"
             :checked="isAllSelected"
+            :disabled="savingBatch || !selectableSortedFeeds.length"
             class="h-4 w-4 cursor-pointer rounded border-border text-accent focus:ring-2 focus:ring-accent"
             data-testid="feed-select-all"
             @change="toggleSelectAll"
@@ -304,49 +333,58 @@ function openClubPicker() {
           </span>
         </label>
 
-        <div class="flex w-full min-w-0 flex-wrap items-center gap-1 sm:ml-auto sm:w-auto">
+        <div class="feed-tools flex w-full min-w-0 flex-wrap items-center gap-1 sm:ml-auto sm:w-auto">
+          <button
+            v-if="selectedCount"
+            type="button"
+            class="overlay-button overlay-secondary md:hidden"
+            @click="selectedFeeds = []"
+          >
+            {{ t('common.cancel') }}
+          </button>
           <ButtonControl
             data-setting-id="common.action.deleteSelected"
             :label="t('common.action.deleteSelected')"
             :icon="PhTrash"
-            :disabled="selectedFeeds.length === 0"
+            :disabled="savingBatch || selectedFeeds.length === 0"
             type="danger"
             class="text-xs"
-            @click="handleBatchDelete"
+            @click="runBatch({ action: 'delete' })"
           />
           <BatchActionsDropdown
             data-setting-id="batchFeedActions"
-            :disabled="selectedFeeds.length === 0"
-            @move="handleBatchMove"
-            @add-tags="handleBatchAddTags"
-            @set-image-mode="handleBatchSetImageMode"
-            @unset-image-mode="handleBatchUnsetImageMode"
+            :disabled="savingBatch || selectedFeeds.length === 0"
+            @move="batchPicker = 'move'"
+            @add-tags="batchPicker = 'tags'"
+            @set-image-mode="runBatch({ action: 'image' })"
+            @unset-image-mode="runBatch({ action: 'list' })"
           />
-          <BaseSelect
-            :model-value="sortField"
-            :options="sortOptions"
-            size="xs"
-            width="w-32 sm:w-36"
-            bg-mode="secondary"
-            data-testid="feed-sort-select"
-            @update:model-value="handleSortField"
-          />
-          <button
-            type="button"
-            class="setting-icon-action"
-            :class="{ 'rotate-180': sortDirection === 'desc' }"
-            :disabled="sortField === 'original'"
-            :title="
-              sortDirection === 'asc'
-                ? t('modal.feed.sortAscending')
-                : t('modal.feed.sortDescending')
-            "
-            data-testid="feed-sort-direction"
-            @click="toggleSortDirection"
-          >
-            <PhSortAscending :size="18" />
-          </button>
-          <div class="relative min-w-36 flex-1 sm:w-40 sm:flex-none">
+          <div class="feed-sort flex shrink-0 items-center gap-1">
+            <BaseSelect
+              :model-value="sortField"
+              :options="sortOptions"
+              size="xs"
+              width="w-32 sm:w-36"
+              data-testid="feed-sort-select"
+              @update:model-value="handleSortField"
+            />
+            <button
+              type="button"
+              class="setting-icon-action"
+              :class="{ 'rotate-180': sortDirection === 'desc' }"
+              :disabled="sortField === 'original'"
+              :title="
+                sortDirection === 'asc'
+                  ? t('modal.feed.sortAscending')
+                  : t('modal.feed.sortDescending')
+              "
+              data-testid="feed-sort-direction"
+              @click="toggleSortDirection"
+            >
+              <PhSortAscending :size="18" />
+            </button>
+          </div>
+          <div class="feed-search relative min-w-32 flex-1 sm:w-40 sm:flex-none">
             <PhMagnifyingGlass
               :size="15"
               class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary"
@@ -355,7 +393,7 @@ function openClubPicker() {
               v-model="searchQuery"
               type="search"
               :placeholder="t('common.search.searchFeeds')"
-              class="h-[var(--ui-control-height)] w-full rounded-md border border-border bg-bg-primary pl-8 pr-8 text-sm text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-accent focus:ring-1 focus:ring-accent"
+              class="input-field w-full px-8"
               data-testid="feed-search"
             />
             <button
@@ -418,13 +456,16 @@ function openClubPicker() {
           data-testid="feed-load-error"
         >
           <span
-            class="flex size-7 shrink-0 items-center justify-center rounded-md bg-yellow-100 text-yellow-600 dark:bg-yellow-950/40 dark:text-yellow-300"
+            class="flex size-7 shrink-0 items-center justify-center text-yellow-600 dark:text-yellow-300"
           >
             <PhWarningCircle :size="16" />
           </span>
           <div class="min-w-28 flex-1">
             <p class="text-sm font-medium text-text-primary">{{ t('modal.feed.loadFailed') }}</p>
-            <p class="mt-1 max-w-sm text-xs text-text-tertiary" :title="store.feedsLoadError || ''">
+            <p
+              class="mt-1 max-w-sm text-xs text-text-secondary"
+              :title="store.feedsLoadError || ''"
+            >
               {{ t('modal.feed.loadFailedDesc') }}
             </p>
           </div>
@@ -471,7 +512,7 @@ function openClubPicker() {
                 'feed-table-row feed-entry group border-b border-border/70 transition-colors last:border-0',
                 feed.is_freshrss_source
                   ? 'cursor-default bg-info/5'
-                  : 'cursor-pointer bg-bg-primary hover:bg-bg-secondary',
+                  : 'cursor-pointer bg-bg-primary hover:bg-[var(--ui-hover)]',
               ]"
               data-testid="feed-row"
               @click="handleFeedClick(feed)"
@@ -487,7 +528,7 @@ function openClubPicker() {
               />
 
               <div
-                class="feed-entry-avatar flex size-6 items-center justify-center overflow-hidden rounded-md bg-bg-tertiary text-text-tertiary"
+                class="feed-entry-avatar flex size-6 items-center justify-center overflow-hidden text-text-tertiary"
               >
                 <FeedIcon :feed="feed" lazy class="h-full w-full" />
               </div>
@@ -535,15 +576,15 @@ function openClubPicker() {
                   <span
                     v-for="tag in (feed.tags || []).slice(0, 2)"
                     :key="tag.id"
-                    class="hidden max-w-20 shrink-0 truncate rounded px-1.5 py-0.5 text-[10px] text-white xl:inline"
-                    :style="{ backgroundColor: tag.color }"
+                    class="feed-tag hidden max-w-20 shrink-0 truncate ps-1 py-0.5 text-[11px] xl:inline"
+                    :style="{ '--tag-color': tag.color }"
                     :title="tag.name"
                   >
                     {{ tag.name }}
                   </span>
                 </div>
                 <div
-                  class="truncate text-xs text-text-tertiary"
+                  class="truncate text-xs text-text-secondary"
                   :title="getFeedSourceTitle(feed)"
                   data-testid="feed-source"
                 >
@@ -606,6 +647,17 @@ function openClubPicker() {
                 <span v-else class="h-1.5 w-1.5 rounded-full bg-text-tertiary/50" />
               </div>
 
+              <p
+                v-if="feed.last_update_status === 'failed'"
+                class="col-span-full wrap-anywhere text-xs text-[var(--overlay-danger)] md:hidden"
+              >
+                {{ getFriendlyErrorMessage(feed.last_error || '') }}
+              </p>
+              <button v-if="!selectedCount" class="feed-detail-button setting-icon-action md:hidden"
+                type="button" :aria-label="t('article.list.more') + ' · ' + feed.title"
+                @click.stop="details = feed">
+                <PhDotsThree weight="bold" :size="20" />
+              </button>
               <div class="flex items-center justify-end gap-0.5" data-testid="feed-actions">
                 <button
                   type="button"
@@ -654,25 +706,47 @@ function openClubPicker() {
   </SettingGroup>
 
   <Teleport to="body">
-    <BatchTagSelectorModal
-      :show="showBatchTagSelector"
-      @close="handleBatchTagsClose"
-      @confirm="handleBatchTagsConfirm"
+    <BaseModal v-if="details" :title="details.title" size="md" close-on-click-outside @close="details = undefined">
+      <div class="px-4 py-3 text-sm text-text-secondary">
+        <p class="wrap-anywhere">{{ getFeedSourceTitle(details) }}</p>
+        <p class="mt-3">{{ t('sidebar.sort.latest') }} · {{ details.latest_article_time ? formatRelativeTime(details.latest_article_time, locale, t) : '—' }}</p>
+        <p>{{ t('sidebar.sort.frequency') }} · {{ details.articles_per_month ?? 0 }}</p>
+        <p v-if="details.is_freshrss_source" class="mt-3">{{ t('setting.freshrss.feedLocked') }}</p>
+        <div v-else class="mt-4 flex gap-2">
+          <button class="overlay-button overlay-secondary flex-1" @click="showFeedAction('edit')">
+            <PhPencil :size="17" /> {{ t('common.edit') }}
+          </button>
+          <button class="overlay-button overlay-ghost flex-1 text-[var(--overlay-danger)]" @click="showFeedAction('delete')">
+            <PhTrash :size="17" /> {{ t('common.delete') }}
+          </button>
+        </div>
+      </div>
+    </BaseModal>
+    <CategoryPicker
+      v-if="batchPicker === 'move'"
+      :categories="categories"
+      :count="selectedCount"
+      :saving="savingBatch"
+      @close="batchPicker = null"
+      @select="runBatch({ action: 'move', category: $event })"
+    />
+    <TagPicker
+      v-if="batchPicker === 'tags'"
+      :saving="savingBatch"
+      :count="selectedCount"
+      @close="batchPicker = null"
+      @confirm="runBatch({ action: 'add-tags', tags: $event })"
     />
   </Teleport>
 </template>
 
 <style scoped>
 .feed-management {
-  border: 1px solid var(--border-color);
+  overflow: clip;
 }
 
 .feed-management-scroll {
   container-type: inline-size;
-}
-
-.feed-management-toolbar {
-  background: var(--settings-inset, var(--bg-secondary));
 }
 
 .feed-management-toolbar-selected {
@@ -681,14 +755,15 @@ function openClubPicker() {
 
 .feed-table-row {
   display: grid;
-  grid-template-columns: 16px 24px minmax(110px, 1fr) 60px 80px 42px 36px 64px;
+  grid-template-columns: 16px 24px minmax(110px, 1fr) clamp(60px, 14cqi, 130px) 80px 42px 36px 64px;
   align-items: center;
   column-gap: 6px;
   padding-inline: 12px;
 }
 
 .feed-table-header {
-  background: var(--bg-tertiary);
+  background: var(--bg-primary);
+  font-weight: 600;
 }
 
 .feed-entry {
@@ -696,8 +771,26 @@ function openClubPicker() {
   padding-block: 0.125rem;
 }
 
+.feed-entry:is(:hover, :focus-within) {
+  background-color: var(--ui-hover);
+}
+
 .feed-entry[data-selected] {
-  background-color: var(--overlay-hover);
+  background-color: var(--ui-selected);
+}
+
+.feed-tag {
+  color: var(--text-primary);
+}
+
+.feed-tag::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  margin-inline-end: 0.25rem;
+  background: var(--tag-color);
 }
 
 .feed-field-label {
@@ -759,8 +852,82 @@ function openClubPicker() {
 
   .feed-field-label {
     display: block;
-    font-size: 0.625rem;
-    color: var(--text-tertiary);
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
   }
+}
+
+@media (width >= 768px) {
+  .feed-detail-button { display: none; }
+}
+
+@media (width < 768px) {
+  .feed-management-scroll { max-height: none; overflow: visible; }
+  .feed-management-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.625rem 0.75rem 0.25rem;
+    gap: 0.25rem;
+  }
+  .feed-tools {
+    display: contents;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    margin: 0;
+  }
+  .feed-tools .feed-search {
+    width: 100%;
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .feed-sort { grid-area: 2 / 2; max-width: 10rem; }
+  .feed-sort :deep(.select-trigger) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    color: var(--ui-accent-text);
+  }
+  .feed-sort :deep(.select-text) { text-align: end; font-size: 0.8125rem; }
+  .feed-search input { background: var(--overlay-inset); border-color: transparent; box-shadow: none; }
+  .feed-management-toolbar:not(.feed-management-toolbar-selected) label { grid-area: 2 / 1; }
+  .feed-management-toolbar:not(.feed-management-toolbar-selected) label span:last-child { display: none; }
+  .feed-management-toolbar-selected { grid-template-columns: 1fr; }
+  .feed-management-toolbar-selected label { grid-column: 1 / -1; }
+  .feed-sort .select-container { flex: 1; min-width: 0; }
+  .feed-management-toolbar label { min-height: 44px; flex-wrap: wrap; }
+  .feed-management-toolbar input[type=checkbox], .feed-entry-check {
+    width: 21px;
+    height: 21px;
+  }
+  .feed-management-toolbar:not(.feed-management-toolbar-selected) .feed-tools > :deep(button),
+  .feed-management-toolbar-selected :is(.feed-sort, .feed-search) { display: none; }
+  .feed-management-toolbar-selected {
+    position: sticky;
+    top: -0.875rem;
+    z-index: 2;
+  }
+  .feed-management-toolbar-selected .feed-tools {
+    display: flex;
+    justify-content: space-between;
+  }
+  .feed-management-toolbar-selected .feed-tools > :deep(button) { padding-inline: 0.5rem; }
+  .feed-table-header, [data-testid='feed-actions'], [data-testid='feed-latest'], [data-testid='feed-frequency'] { display: none; }
+  .feed-entry {
+    grid-template-columns: 24px minmax(0, 1fr) auto auto;
+    gap: 0.125rem 0.625rem;
+    padding: 0.875rem 0.5rem 0.875rem 0.875rem;
+  }
+  .feed-entry input.feed-entry-check { display: none; grid-area: 1 / 1; }
+  .feed-entry-avatar { grid-area: 1 / 1; }
+  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry-avatar { display: none; }
+  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry input.feed-entry-check { display: flex; }
+  .feed-entry-name { grid-area: 1 / 2; }
+  .feed-entry-name [data-testid="feed-title"] { white-space: normal; overflow-wrap: anywhere; font-size: 0.9375rem; }
+  [data-testid='feed-category'] { grid-area: 2 / 2; }
+  [data-testid='feed-category']:not(:has(svg)) { display: none; }
+  [data-testid='feed-status'] { grid-area: 1 / 3; padding: 0; }
+  [data-testid='feed-status']:has(span) { display: none; }
+  .feed-detail-button { grid-area: 1 / 4 / 3; }
 }
 </style>

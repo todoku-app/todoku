@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PhFolderOpen } from '@phosphor-icons/vue';
+import { PhDatabase, PhFolderOpen } from '@phosphor-icons/vue';
 import { SettingItem } from '@/components/settings';
 const { t } = useI18n();
 interface StorageStatus {
@@ -13,6 +13,7 @@ interface StorageStatus {
 const status = ref<StorageStatus | null>(null);
 const path = ref('');
 const busy = ref(false);
+const backingUp = ref(false);
 const editing = ref(false);
 const destination = useTemplateRef<HTMLInputElement>('destination');
 const changeButton = useTemplateRef<HTMLButtonElement>('changeButton');
@@ -47,6 +48,19 @@ onMounted(async () => {
     window.showToast(t('setting.database.directoryFailed'), 'error');
   }
 });
+
+async function backup() {
+  if (backingUp.value) return;
+  backingUp.value = true;
+  try {
+    const { name }: { name: string } = await request('/api/settings/backup', { method: 'POST' });
+    if (name) window.showToast(t('setting.database.backupSaved', { name }), 'success');
+  } catch {
+    window.showToast(t('setting.database.backupFailed'), 'error');
+  } finally {
+    backingUp.value = false;
+  }
+}
 
 async function browse() {
   busy.value = true;
@@ -116,7 +130,9 @@ async function cancel() {
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p class="directory-current min-w-0 flex-1 text-xs break-all">
           <span class="text-text-secondary">{{ t('setting.database.directoryCurrent') }} </span>
-          <span class="font-mono">{{ status.data_directory }}</span>
+          <span v-if="status.data_directory" class="font-mono text-[var(--ui-muted)]">{{
+            status.data_directory
+          }}</span>
         </p>
         <button
           v-if="status.managed && !editing && !status.pending_directory"
@@ -132,7 +148,11 @@ async function cancel() {
         {{ t('setting.database.directoryOverridden') }}
       </p>
       <template v-else>
-        <p v-if="status.last_error" role="alert" class="text-xs text-red-500">
+        <p
+          v-if="status.last_error"
+          role="alert"
+          class="wrap-anywhere text-xs text-[var(--overlay-danger)]"
+        >
           {{ t('setting.database.directoryMigrationFailed') }} {{ status.last_error }}
         </p>
         <div v-if="status.pending_directory" class="flex flex-wrap items-center justify-between gap-2">
@@ -148,7 +168,7 @@ async function cancel() {
           <input
             v-model="path"
             ref="destination"
-            class="min-h-8 min-w-36 flex-1 rounded border border-border bg-bg-secondary px-2 text-sm"
+            class="input-field min-w-36 flex-1 font-mono text-xs"
             :disabled="busy"
             :aria-label="t('setting.database.directoryDestination')"
             :placeholder="t('setting.database.directoryDestination')"
@@ -158,7 +178,7 @@ async function cancel() {
           </button>
           <button
             type="button"
-            class="min-h-8 cursor-pointer rounded bg-accent px-2.5 text-xs text-white disabled:opacity-40"
+            class="overlay-button overlay-primary"
             :disabled="busy || !path.trim()"
             @click="save"
           >
@@ -170,6 +190,17 @@ async function cancel() {
         </div>
       </template>
     </div>
+  </SettingItem>
+  <SettingItem
+    v-if="status"
+    data-setting-id="setting.database.backup"
+    :icon="PhDatabase"
+    :title="t('setting.database.backup')"
+    :description="t('setting.database.backupDesc')"
+  >
+    <button type="button" class="btn-secondary text-xs" :disabled="backingUp || busy" @click="backup">
+      {{ t(backingUp ? 'setting.database.backingUp' : 'setting.database.chooseBackupFolder') }}
+    </button>
   </SettingItem>
 </template>
 

@@ -139,12 +139,14 @@ defineExpose({
   <div class="email-config space-y-4">
     <!-- Email Address -->
     <div class="mb-3">
-      <label class="block mb-1 sm:mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">
+      <label class="block mb-1 sm:mb-1.5 font-medium text-sm text-text-primary">
         {{ t('modal.feed.emailAddress') }}
       </label>
       <input
         v-model="emailAddress"
         type="email"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="newsletter@example.com"
         class="input-field w-full"
       />
@@ -153,8 +155,8 @@ defineExpose({
 
     <!-- IMAP Server -->
     <div class="mb-3">
-      <label class="block mb-1 sm:mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">
-        {{ t('modal.feed.emailServer') }} <span class="text-red-500">*</span>
+      <label class="block mb-1 sm:mb-1.5 font-medium text-sm text-text-primary">
+        {{ t('modal.feed.emailServer') }} <span class="text-[var(--overlay-danger)]">*</span>
       </label>
 
       <!-- Quick select providers -->
@@ -163,7 +165,8 @@ defineExpose({
           v-for="provider in providers"
           :key="provider.name"
           type="button"
-          class="text-xs px-2 py-1 rounded bg-bg-tertiary text-text-secondary hover:bg-accent hover:text-white transition-colors"
+          class="cursor-pointer rounded-[var(--ui-radius-control)] border border-[var(--ui-control-border)] px-2 py-1.5 text-xs text-[var(--ui-muted)] transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-[var(--ui-selected)] aria-pressed:font-semibold aria-pressed:text-[var(--ui-accent-text)]"
+          :aria-pressed="imapServer === provider.server && Number(imapPort) === provider.port"
           @click="selectProvider(provider)"
         >
           {{ provider.name }}
@@ -174,26 +177,35 @@ defineExpose({
         <input
           v-model="imapServer"
           type="text"
+          autocapitalize="none"
+          spellcheck="false"
+          :aria-label="t('modal.feed.emailServer')"
           placeholder="imap.gmail.com"
-          class="input-field flex-1 min-w-[120px]"
+          class="input-field flex-1 min-w-[120px] font-mono"
         />
         <input
           v-model="imapPort"
           type="number"
+          inputmode="numeric"
+          :aria-label="t('modal.feed.emailPort')"
           placeholder="993"
-          class="input-field w-20 sm:w-24"
+          class="input-field w-20 text-end tabular-nums sm:w-24"
         />
       </div>
     </div>
 
     <!-- Username -->
     <div class="mb-3">
-      <label class="block mb-1 sm:mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">
-        {{ t('modal.feed.emailUsername') }} <span class="text-red-500">*</span>
+      <label class="block mb-1 sm:mb-1.5 font-medium text-sm text-text-primary">
+        {{ t('modal.feed.emailUsername') }} <span class="text-[var(--overlay-danger)]">*</span>
       </label>
       <input
         v-model="username"
         type="text"
+        inputmode="email"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="your-email@example.com"
         class="input-field w-full"
       />
@@ -201,12 +213,13 @@ defineExpose({
 
     <!-- Password -->
     <div class="mb-3">
-      <label class="block mb-1 sm:mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">
-        {{ t('modal.feed.emailPassword') }} <span class="text-red-500">*</span>
+      <label class="block mb-1 sm:mb-1.5 font-medium text-sm text-text-primary">
+        {{ t('modal.feed.emailPassword') }} <span class="text-[var(--overlay-danger)]">*</span>
       </label>
       <input
         v-model="password"
         type="password"
+        autocomplete="current-password"
         :placeholder="t('modal.feed.emailPasswordPlaceholder')"
         class="input-field w-full"
       />
@@ -214,7 +227,7 @@ defineExpose({
 
     <!-- Folder (Optional) -->
     <div class="mb-3">
-      <label class="block mb-1 sm:mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">
+      <label class="block mb-1 sm:mb-1.5 font-medium text-sm text-text-primary">
         {{ t('modal.feed.emailFolder') }}
       </label>
       <input v-model="folder" type="text" placeholder="INBOX" class="input-field w-full" />
@@ -225,12 +238,20 @@ defineExpose({
       <button
         type="button"
         :disabled="isTesting || !imapServer || !username || !password"
-        class="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-border bg-bg-tertiary hover:bg-bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        class="overlay-button overlay-secondary"
         @click="testConnection"
       >
         <PhSpinner v-if="isTesting" :size="16" class="animate-spin" />
-        <PhCheckCircle v-else-if="testResult === 'success'" :size="16" class="text-green-500" />
-        <PhXCircle v-else-if="testResult === 'error'" :size="16" class="text-red-500" />
+        <PhCheckCircle
+          v-else-if="testResult === 'success'"
+          :size="16"
+          class="text-[var(--overlay-success)]"
+        />
+        <PhXCircle
+          v-else-if="testResult === 'error'"
+          :size="16"
+          class="text-[var(--overlay-danger)]"
+        />
         <PhGlobe v-else :size="16" />
         <span>{{ t('modal.feed.emailTestConnection') }}</span>
       </button>
@@ -239,10 +260,10 @@ defineExpose({
       <div
         v-if="testMessage"
         :class="[
-          'mt-2 text-xs p-2 rounded',
+          'mt-2 text-xs py-1',
           testResult === 'success'
-            ? 'bg-green-500/10 text-green-500'
-            : 'bg-red-500/10 text-red-500',
+            ? 'wrap-anywhere text-[var(--overlay-success)]'
+            : 'wrap-anywhere text-[var(--overlay-danger)]',
         ]"
       >
         {{ testMessage }}
@@ -250,10 +271,3 @@ defineExpose({
     </div>
   </div>
 </template>
-
-<style scoped>
-@reference "../../../../style.css";
-.input-field {
-  @apply p-2.5 border border-border rounded-md bg-bg-tertiary text-text-primary text-sm focus:border-accent focus:outline-none transition-colors;
-}
-</style>

@@ -317,22 +317,26 @@ async function onDrop(targetRuleId: number, event: DragEvent) {
 
   onDragEnd();
 }
+
+async function moveRule(index: number, direction: number) {
+  const next = index + direction;
+  if (next < 0 || next >= rules.value.length) return;
+  const reordered = [...rules.value];
+  reordered.splice(next, 0, ...reordered.splice(index, 1));
+  await saveRules(reordered.map((rule, position) => ({ ...rule, position })));
+}
 </script>
 
 <template>
   <div class="space-y-4 sm:space-y-6">
-    <SettingGroup
-      data-setting-id="modal.rule.rules"
-      :icon="PhLightning"
-      :title="t('modal.rule.rules')"
-    >
+    <SettingGroup :plain="!rules.length" data-setting-id="modal.rule.rules" :title="t('modal.rule.rules')">
       <template #actions>
         <ButtonControl
           ref="addControl"
           data-setting-id="setting.rule.addRule"
           :label="t('setting.rule.addRule')"
           :icon="PhPlus"
-          type="secondary"
+          type="primary"
           class="text-xs"
           aria-haspopup="dialog"
           :disabled="savingRules || importing"
@@ -365,17 +369,23 @@ async function onDrop(targetRuleId: number, event: DragEvent) {
         />
       </template>
       <!-- Empty state -->
-      <div v-if="rules.length === 0" class="empty-state">
-        <p class="text-sm text-text-secondary">{{ t('setting.rule.noRules') }}</p>
-        <p class="text-xs text-text-secondary">{{ t('setting.rule.noRulesHint') }}</p>
+      <div v-if="rules.length === 0" class="setting-empty">
+        <PhLightning :size="20" weight="duotone" aria-hidden="true" />
+        <div>
+          <p>{{ t('setting.rule.noRules') }}</p>
+          <p>{{ t('setting.rule.noRulesHint') }}</p>
+        </div>
       </div>
 
       <!-- Rules List -->
       <div v-else-if="rules.length" class="rules-list">
         <transition-group name="rule-reorder">
-          <div v-for="rule in rules" :key="rule.id" class="rule-record">
+          <div v-for="(rule, index) in rules" :key="rule.id" class="rule-record">
             <RuleItem
               :rule="rule"
+              :can-move-up="index > 0"
+              :can-move-down="index < rules.length - 1"
+              @move="moveRule(index, $event)"
               :disabled="savingRules || importing"
               :is-applying="applyingRuleId === rule.id"
               :is-dragging="draggingRuleId === rule.id"
@@ -412,13 +422,9 @@ async function onDrop(targetRuleId: number, event: DragEvent) {
   @apply sr-only;
 }
 
-.empty-state {
-  @apply px-3 py-2;
-}
-
 /* Rules list container */
 .rules-list {
-  @apply divide-y divide-border;
+  @apply divide-y divide-[var(--ui-line)];
   position: relative;
 }
 
@@ -452,5 +458,15 @@ async function onDrop(targetRuleId: number, event: DragEvent) {
   .rule-reorder-leave-active {
     transition: none;
   }
+}
+
+@media (width < 768px) {
+  .setting-group :deep(.setting-group-actions) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .setting-group :deep(.setting-group-actions > button:first-child) { grid-column: 1 / -1; }
+  .setting-group :deep(.setting-group-label) { display: none; }
 }
 </style>

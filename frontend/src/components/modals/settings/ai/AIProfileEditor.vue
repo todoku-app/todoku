@@ -73,6 +73,12 @@ function applyTodokuPreset(preset: { name: string; endpoint: string; model: stri
 const isTesting = ref(false);
 const testResult = ref<AIProfileTestResult | null>(null);
 const testError = ref<string | null>(null);
+const feedback = ref<HTMLElement | null>(null);
+watch([testError, testResult], () => {
+  if ((testError.value || testResult.value) && window.innerWidth < 768) {
+    feedback.value?.scrollIntoView?.({ block: 'nearest' });
+  }
+}, { flush: 'post' });
 
 // Computed
 const isEditMode = computed(
@@ -241,7 +247,7 @@ function openDocumentation() {
             :placeholder="t('setting.ai.profileNamePlaceholder')"
             :aria-invalid="requiredField === 'name' || undefined"
             :aria-describedby="requiredField === 'name' ? paneId + '-name-error' : undefined"
-            class="input-field"
+            class="input-field w-full"
             required
           />
           <small v-if="requiredField === 'name'" :id="paneId + '-name-error'" class="profile-error">
@@ -257,7 +263,7 @@ function openDocumentation() {
             :placeholder="t('setting.ai.aiModelPlaceholder')"
             :aria-invalid="requiredField === 'model' || undefined"
             :aria-describedby="requiredField === 'model' ? paneId + '-model-error' : undefined"
-            class="input-field"
+            class="input-field w-full"
             required
           />
           <small
@@ -275,7 +281,7 @@ function openDocumentation() {
             v-model="formData.endpoint"
             type="text"
             :placeholder="t('setting.ai.aiEndpointPlaceholder')"
-            class="input-field"
+            class="input-field w-full"
             :aria-invalid="requiredField === 'endpoint' || undefined"
             :aria-describedby="`${paneId}-endpoint-hint${requiredField === 'endpoint' ? ` ${paneId}-endpoint-error` : ''}`"
             required
@@ -297,7 +303,7 @@ function openDocumentation() {
             v-model="formData.api_key"
             type="password"
             :placeholder="t('setting.ai.aiApiKeyPlaceholder')"
-            class="input-field"
+            class="input-field w-full"
           />
         </label>
       </div>
@@ -320,7 +326,7 @@ function openDocumentation() {
         />
       </div>
 
-      <div class="profile-support">
+      <div ref="feedback" class="profile-support">
         <p v-if="testError" role="alert" class="text-sm" style="color: var(--overlay-danger)">
           {{ testError }}
         </p>
@@ -419,22 +425,12 @@ function openDocumentation() {
   font-size: 0.8125rem;
 }
 
+.profile-field:focus-within > :is(label, span):first-child {
+  color: var(--ui-accent-text);
+}
+
 .profile-field-wide {
   grid-column: 1 / -1;
-}
-
-.input-field {
-  width: 100%;
-  min-height: var(--ui-control-height);
-  padding: 0.375rem 0.625rem;
-  border: 1px solid var(--overlay-line);
-  border-radius: var(--ui-radius-control);
-  background-color: var(--overlay-inset);
-  color: var(--text-primary);
-}
-
-.input-field[aria-invalid='true'] {
-  border-color: var(--overlay-danger);
 }
 
 .profile-error {
@@ -455,6 +451,8 @@ function openDocumentation() {
 }
 
 .profile-test-details {
+  width: 100%;
+  padding-block: 0.625rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem 1rem;
@@ -468,10 +466,12 @@ function openDocumentation() {
 }
 
 .profile-test-details dd {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
-@container settings-pane (max-width: 23rem) {
+@container settings-pane (max-width: 30rem) {
   .profile-fields {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { ref, watch, onMounted, onBeforeUnmount, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PhSpinnerGap, PhArrowUp, PhArrowElbowDownRight } from '@phosphor-icons/vue';
+import { PhSpinnerGap, PhArrowUp, PhArticle, PhArrowRight } from '@phosphor-icons/vue';
 import type { Article } from '@/types/models';
 import ArticleTitle from './parts/ArticleTitle.vue';
 import ArticleSummary from './parts/ArticleSummary.vue';
+import ArticleSpeech from './parts/ArticleSpeech.vue';
 import ArticleBody from './parts/ArticleBody.vue';
 import RelatedArticles from './parts/RelatedArticles.vue';
 import FloatingToc from './parts/FloatingToc.vue';
@@ -120,6 +122,8 @@ const swipe = useArticleSwipe({
   next: () => emit('next'),
 });
 const articleScrollContainer = ref<HTMLElement | null>(null);
+const articleBody = ref<InstanceType<typeof ArticleBody> | null>(null);
+const speech = ref<InstanceType<typeof ArticleSpeech> | null>(null);
 const readingProgress = ref(0);
 const showBackToTop = ref(false);
 const { onContextMenu: onTextContextMenu } = useArticleSelectionMenu(articleScrollContainer);
@@ -192,6 +196,9 @@ const showChatButton = computed(() => {
 });
 
 const showFloatingToc = computed(() => appSettings.value.show_floating_toc);
+const showRelatedArticles = computed(
+  () => appSettings.value.related_articles_enabled && !props.isLoadingContent
+);
 
 // Computed to check if full-text fetching should be shown
 // todoku v0.2.5：会員限定（サブスク）の記事。一覧で分かっていれば印が付いてくる。全文を取ったときにも分かる
@@ -262,6 +269,8 @@ const { enhanceRendering, renderMathFormulas, highlightCodeBlocks } = useArticle
 const summaryEnabled = computed(() => summarySettings.value.enabled);
 const summaryProvider = computed(() => summarySettings.value.provider);
 const summaryTriggerMode = computed(() => summarySettings.value.triggerMode);
+const pickingParagraph = ref(false);
+watch([() => props.article.id, mobileControls], () => { pickingParagraph.value = false; });
 const manualTranslation = computed(() => translationSettings.value.triggerMode === 'manual');
 let titleTranslationRequestId = 0;
 const translationEnabled = computed(() => translationSettings.value.enabled);
@@ -615,6 +624,19 @@ const { fullArticleContent, fullArticlePaid, isFetchingFullArticle, fetchFullArt
     if (translationEnabled.value) await translateContentParagraphs(content);
   },
 });
+
+const canReadAloud = computed(
+  () => !!displayContent.value && !props.isLoadingContent &&
+    !(translationOnlyMode.value && isTranslatingContent.value)
+);
+
+function readBody() {
+  const prose = articleBody.value?.prose;
+  if (prose && canReadAloud.value) speech.value?.start(prose, translationOnlyMode.value);
+}
+
+// Changing the rendered text invalidates the current sentence positions.
+watch([displayContent, translationOnlyMode, canReadAloud], () => speech.value?.stop());
 
 async function enterReadingMode() {
   if (!appSettings.value.full_text_fetch_enabled) {
@@ -1200,7 +1222,9 @@ function handleContainerClick(event: MouseEvent) {
   const clicked = event.target;
   if (
     translationEnabled.value &&
-    (event.ctrlKey || event.metaKey) &&
+    (mobileControls.value
+      ? manualTranslation.value && pickingParagraph.value && !window.getSelection()?.toString()
+      : event.ctrlKey || event.metaKey) &&
     clicked instanceof Element &&
     !clicked.closest(
       'a,button,input,textarea,select,code,pre,kbd,.katex,.translation-text,[contenteditable]'
@@ -1211,8 +1235,10 @@ function handleContainerClick(event: MouseEvent) {
     if (paragraph && prose?.contains(paragraph)) {
       event.preventDefault();
       event.stopPropagation();
-      if (!isTranslatingContent.value)
+      if (!isTranslatingContent.value) {
+        pickingParagraph.value = false;
         void translateContentParagraphs(displayContent.value, { force: true, paragraph });
+      }
       return;
     }
   }
@@ -1553,7 +1579,8 @@ onBeforeUnmount(() => {
         :show-translations="showTranslations"
         :translation-only="translationOnlyMode"
       />
-      <div class="reader-column">
+      <div class="reader-column flex flex-col">
+        <ArticleSpeech ref="speech" :article-id="article.id" />
         <div
           class="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 bg-border/40"
           role="progressbar"
@@ -1563,14 +1590,18 @@ onBeforeUnmount(() => {
           :aria-valuenow="Math.round(readingProgress)"
         >
           <div
-            class="h-full bg-accent transition-[width] duration-100 ease-out"
+            class="h-full bg-linear-to-r from-[var(--accent-companion)] to-accent motion-safe:transition-[width] duration-100 ease-out"
             :style="{ width: `${readingProgress}%` }"
           ></div>
         </div>
+        <button v-if="mobileControls && manualTranslation && translationEnabled && pickingParagraph"
+          class="min-h-11 bg-bg-secondary text-sm text-accent" @click="pickingParagraph = false">
+          {{ t('article.translation.pickParagraphActive') }} · {{ t('common.cancel') }}
+        </button>
         <div
           ref="articleScrollContainer"
           data-article-content
-          class="h-full overflow-y-auto p-3 sm:p-6 scroll-smooth motion-reduce:scroll-auto"
+          class="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6 scroll-smooth motion-reduce:scroll-auto"
           @click="handleContainerClick"
           @contextmenu="onTextContextMenu"
           @scroll="handleArticleScroll"
@@ -1589,6 +1620,7 @@ onBeforeUnmount(() => {
           >
             <ArticleTitle
               :article="article"
+              :can-read-aloud="canReadAloud && !speech?.active"
               :translated-title="showTranslations && titleTranslationEnabled ? translatedTitle : ''"
               :is-translating-title="showTranslations && isTranslatingTitle"
               :translation-enabled="translationEnabled"
@@ -1599,6 +1631,7 @@ onBeforeUnmount(() => {
               :is-translating-content="isTranslatingContent"
               @translate-title="translateTitle(article, { force: true })"
               @force-translate="forceTranslateContent"
+              @read-aloud="readBody"
             />
 
             <!-- todoku v0.2.5：会員限定の記事の印 -->
@@ -1616,12 +1649,13 @@ onBeforeUnmount(() => {
               class="mb-4"
             />
 
-            <p
-              v-if="translationEnabled && manualTranslation"
-              class="text-xs text-text-secondary mb-4"
-            >
-              {{ t('article.translation.manualHint') }}
-            </p>
+            <div v-if="translationEnabled && manualTranslation" class="text-xs text-text-secondary mb-4">
+              <button v-if="mobileControls && !pickingParagraph" type="button" class="overlay-button overlay-secondary w-full min-h-11"
+                :disabled="isTranslatingContent" @click="pickingParagraph = true">
+                {{ t('article.translation.pickParagraph') }}
+              </button>
+              <span v-else-if="!mobileControls">{{ t('article.translation.manualHint') }}</span>
+            </div>
 
             <div v-if="article.audio_url || article.video_url" class="mb-4 space-y-3">
               <AudioPlayer
@@ -1629,7 +1663,6 @@ onBeforeUnmount(() => {
                 :audio-url="article.audio_url"
                 :article-title="article.title"
                 :cover-url="audioCoverUrl"
-                :source-title="article.feed_title || store.feedMap.get(article.feed_id)?.title"
               />
               <VideoPlayer
                 v-if="article.video_url"
@@ -1655,6 +1688,7 @@ onBeforeUnmount(() => {
             />
 
             <ArticleBody
+              ref="articleBody"
               :article-content="displayContent"
               :is-translating-content="isTranslatingContent"
               :has-media-content="!!(article.audio_url || article.video_url)"
@@ -1676,53 +1710,33 @@ onBeforeUnmount(() => {
             </p>
 
             <footer
-              v-if="showFullTextButton || !isLoadingContent"
+              v-if="showFullTextButton || showRelatedArticles"
               class="article-ending"
               @keydown.enter.stop
               @keydown.space.stop
             >
-              <div v-if="showFullTextButton" class="full-text-action mt-5 flex items-center gap-2">
-                <span
-                  class="grid size-7 shrink-0 place-items-center rounded-es-md border-s border-b border-border text-accent"
-                  aria-hidden="true"
-                >
-                  <PhArrowElbowDownRight :size="14" />
-                </span>
-                <div class="flex min-w-0 items-baseline gap-2">
-                  <button
-                    type="button"
-                    :disabled="isFetchingFullArticle"
-                    :aria-busy="isFetchingFullArticle"
-                    class="inline-flex min-h-8 min-w-0 shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-accent enabled:hover:underline disabled:cursor-wait disabled:text-text-secondary"
-                    @click="fetchFullArticle()"
-                  >
-                    {{
-                      isFetchingFullArticle
-                        ? t('article.action.fetchingFullArticle')
-                        : t('article.action.fetchFullArticle')
-                    }}
-                    <PhSpinnerGap
-                      v-if="isFetchingFullArticle"
-                      :size="14"
-                      class="shrink-0 motion-safe:animate-spin"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <bdi
-                    v-if="fullTextHost"
-                    class="truncate text-xs text-text-secondary"
-                    :title="fullTextHost"
-                  >
+              <button
+                v-if="showFullTextButton"
+                type="button"
+                :disabled="isFetchingFullArticle"
+                :aria-busy="isFetchingFullArticle"
+                class="full-text-action reader-panel group mt-5 flex w-full items-center gap-3 text-start enabled:cursor-pointer disabled:cursor-wait"
+                @click="fetchFullArticle()"
+              >
+                <span v-if="fullTextHost" class="reader-panel-heading min-w-0">
+                  <PhArticle weight="duotone" :size="17" aria-hidden="true" />
+                  <bdi class="truncate font-medium text-[var(--ui-muted)]" :title="fullTextHost">
                     {{ fullTextHost }}
                   </bdi>
-                </div>
-                <span
-                  class="hidden h-px min-w-5 flex-1 bg-border @sm:block"
-                  aria-hidden="true"
-                ></span>
-              </div>
+                </span>
+                <span class="full-text-button">
+                  <PhSpinnerGap v-if="isFetchingFullArticle" :size="15" class="motion-safe:animate-spin" aria-hidden="true" />
+                  {{ t(isFetchingFullArticle ? 'article.action.fetchingFullArticle' : 'article.action.fetchFullArticle') }}
+                  <PhArrowRight v-if="!isFetchingFullArticle" :size="15" weight="bold" aria-hidden="true" />
+                </span>
+              </button>
               <RelatedArticles
-                v-if="!isLoadingContent"
+                v-if="showRelatedArticles"
                 :key="article.id"
                 :article-id="article.id"
                 :title-translation="relatedTitleTranslation"
@@ -1742,7 +1756,7 @@ onBeforeUnmount(() => {
         >
           <button
             v-if="showBackToTop"
-            class="absolute bottom-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg-secondary/95 text-text-secondary shadow-lg backdrop-blur-sm transition-colors hover:bg-bg-tertiary hover:text-text-primary"
+            class="absolute bottom-6 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-bg-primary text-text-secondary shadow-md transition-colors hover:bg-accent/10 hover:text-accent cursor-pointer"
             :class="showChatButton && !isChatPanelOpen ? 'right-24' : 'right-6'"
             :title="t('article.action.backToTop')"
             :aria-label="t('article.action.backToTop')"
@@ -1794,6 +1808,41 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
+.full-text-action {
+  padding-block: 0.625rem;
+}
+
+.full-text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-inline-start: auto;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--ui-radius-control);
+  box-shadow: inset 0 0 0 1px var(--ui-strong-fill), 0 1px 2px rgb(0 0 0 / 10%);
+  background: var(--accent-fill);
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.full-text-action:enabled:is(:hover, :focus-visible) .full-text-button {
+  background: var(--accent-fill-hover);
+}
+
+.full-text-action:enabled:active .full-text-button {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 16%);
+}
+
+.full-text-action:disabled .full-text-button {
+  background: var(--ui-ink);
+  box-shadow: none;
+}
+
 .article-ending:has(> .full-text-action, > section) {
   padding-block-end: 3.25rem;
 }
@@ -1805,6 +1854,12 @@ onBeforeUnmount(() => {
 
   .reader-stage:has(> .article-outline.auto-dock) .reader-column {
     grid-area: 1 / 1;
+  }
+}
+@media (width < 768px) {
+  [data-article-content] {
+    padding: calc(1.25rem + env(safe-area-inset-top)) clamp(1rem, 5vw, 2rem) 3rem;
+    overscroll-behavior-y: contain;
   }
 }
 </style>

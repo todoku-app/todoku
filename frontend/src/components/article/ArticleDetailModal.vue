@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
+import { useModalClose } from '@/composables/ui/useModalClose';
 import { withShortcut } from '@/composables/ui/shortcutBindings';
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -223,27 +225,21 @@ watch(
   }
 );
 
+useModalClose(() => {
+  if (showFindInPage.value) showFindInPage.value = false;
+  else emit('close');
+});
+
 function handleKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented || e.isComposing || document.querySelector('[data-modal-open="true"]')) return;
-  // ESC to close
-  if (e.key === 'Escape') {
-    if (showFindInPage.value) {
-      showFindInPage.value = false;
-    } else if (imageViewerSrc.value) {
-      closeImageViewer();
-    } else {
-      emit('close');
-    }
-    return;
-  }
-
   // Ctrl+F to find
-  if ((e.ctrlKey || e.metaKey) && e.key === 'f' && showContent.value) {
+  if (!mobileControls.value && (e.ctrlKey || e.metaKey) && e.key === 'f' && showContent.value) {
     e.preventDefault();
     showFindInPage.value = true;
     return;
   }
 
+  if (mobileControls.value || e.target instanceof HTMLInputElement) return;
   // Arrow navigation
   if (e.key === 'ArrowLeft' && hasPreviousArticle.value) {
     emit('previous');
@@ -322,6 +318,11 @@ function handleOverlayClick(e: MouseEvent) {
       <div class="overlay-surface overlay-dialog article-modal" role="dialog" aria-modal="true" :aria-label="article.title" @click.stop>
         <!-- Reuse ArticleToolbar with modal mode -->
         <ArticleToolbar
+          @find="showFindInPage = true"
+          :has-previous="hasPreviousArticle"
+          :has-next="hasNextArticle"
+          @previous="emit('previous')"
+          @next="emit('next')"
           :article="article"
           :show-content="showContent"
           :show-translations="showTranslations"
@@ -388,10 +389,10 @@ function handleOverlayClick(e: MouseEvent) {
         </div>
 
         <!-- Navigation buttons -->
-        <div v-if="hasPreviousArticle || hasNextArticle" class="modal-navigation">
+        <div v-if="hasPreviousArticle || hasNextArticle" class="reader-navigation">
           <button
             v-if="hasPreviousArticle"
-            class="nav-btn"
+            class="reader-nav-button"
             :title="
               withShortcut(t('article.navigation.previousArticle'), [
                 'previousArticle',
@@ -407,7 +408,7 @@ function handleOverlayClick(e: MouseEvent) {
 
           <button
             v-if="hasNextArticle"
-            class="nav-btn"
+            class="reader-nav-button"
             :title="
               withShortcut(t('article.navigation.nextArticle'), ['nextArticle', 'nextArticleArrow'])
             "
@@ -444,21 +445,27 @@ function handleOverlayClick(e: MouseEvent) {
   @apply w-full max-w-4xl h-[90dvh] flex flex-col overflow-hidden;
 }
 
+@media (width < 768px) {
+  .article-modal-overlay {
+    padding: 0;
+  }
+
+  .article-modal {
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+}
+
 .modal-content {
   @apply flex-1 overflow-hidden flex flex-col;
-}
-
-.modal-navigation {
-  @apply flex items-center justify-between px-3 py-2 border-t;
-  border-color: var(--overlay-line);
-}
-
-.nav-btn {
-  @apply flex items-center gap-1.5 px-3 py-1.5 rounded text-sm text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors;
 }
 
 /* Override ArticleContent styling inside modal */
 :deep(.modal-prose-content) {
   @apply flex-1 overflow-auto;
+}
+@media (width < 768px) {
+  .reader-navigation { display: none; }
 }
 </style>

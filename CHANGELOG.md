@@ -7,6 +7,65 @@ All notable changes to MrRSS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.4.6] - 2026-12-19
+
+### Added
+
+- Android release APKs and iOS packages for compatible jailbroken devices.
+
+### Changed
+
+- Redesigned mobile navigation, reading, settings and dialogs for touch.
+
+## [1.4.5] - 2026-12-18
+
+### Added
+
+- Back up the desktop database to a folder, including a synced drive or mounted WebDAV share. The snapshot includes subscriptions, articles and settings. You may need to re-enter credentials on another device. (#1344)
+- Choose Windows SAPI voices or online voices offered by the browser when reading aloud. Automatic selection stays local, and MrRSS asks before using an additional engine. (#1347)
+
+### Fixed
+
+- Prevent repeated refreshes of CNKI journal feeds from adding the same paper when its abstract link changes. Existing copies are kept. (#1337)
+- Keep Miniflux entries with the same URL independent, including their content, read status and stars. Sync only sends explicit local changes back to Miniflux. (#1345)
+- Keep the voice picker and reading position available when a voice fails. (#1346)
+- Select and copy text from original and translated article titles in the reading pane. (#1349)
+- Request administrator approval for Windows installer updates and wait for the running app to exit before replacing it, including when close-to-tray is enabled.
+
+### Security
+
+- Update `go-openapi/swag/yamlutils` to address excessive resource use when expanding YAML aliases. ([GHSA-hwp8-w8pv-xq8f](https://github.com/advisories/GHSA-hwp8-w8pv-xq8f))
+- Update `semver` in the frontend development tools to fix a denial of service when parsing version ranges. ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6))
+
+## [1.4.4] - 2026-12-13
+
+### Changed
+
+- Introduced a new visual design across MrRSS.
+
+## [1.4.3] - 2026-12-12
+
+### Added
+
+- Turn off **Show related articles** in Reading settings to hide recommendations and skip the local search at the end of each article. The option is on by default. (#1333)
+- Read the article body aloud with a local voice on supported devices. The current sentence is highlighted. Click another sentence to jump to it, or use the reading controls to pause, resume, stop, and adjust the voice or speed. (#1334)
+
+### Changed
+
+- Show articles as read immediately when marking a feed, folder, or the entire library as read. If saving fails, the affected rows return to their previous state. (#1335) (@lfscqk67)
+
+### Fixed
+
+- Keep existing subscriptions and their articles when FreshRSS changes stream IDs. Sync read status using the reading list and retry timed-out downloads with smaller pages. (#1336) (@arch3rPro)
+- Correct endpoint paths in the server Swagger documentation and the assistant API reference, including article summaries, translation, chat, and statistics. (#1341, #1342) (@kkkpc)
+
+### Security
+
+- Update the website build toolchain’s `minimatch` dependency to address [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w).
+- Update `css-what` in the Cypress test toolchain to fix [selector serialization](https://github.com/advisories/GHSA-4x64-245j-54h4) and stack overflows when [parsing](https://github.com/advisories/GHSA-2xp8-p559-r942) or [serializing](https://github.com/advisories/GHSA-9j36-46c5-8qff) deeply nested selectors.
+
 ## [1.4.2] - 2026-12-04
 
 ### Added

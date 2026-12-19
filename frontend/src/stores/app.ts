@@ -12,6 +12,7 @@ import type {
 } from '@/types/models';
 import type { FilterCondition } from '@/types/filter';
 import { useSettings } from '@/composables/core/useSettings';
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { parseArticleGroupBy, type ArticleGroupBy } from '@/utils/articleGrouping';
 import { clearArticleContentCache } from '@/utils/articleContentCache';
 import { updateRequestHeaders } from '@/utils/updateAuthorization';
@@ -546,6 +547,20 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function markAllAsRead(feedId?: number, category?: string): Promise<boolean> {
+    // Update the visible rows before waiting for persistence or remote sync.
+    // Retain object identity so a failed request cannot restore stale rows
+    // after the user has navigated to another list.
+    const changed = new Set<Article>();
+    articles.value.forEach((article) => {
+      if (article.is_read) return;
+      if (feedId !== undefined && article.feed_id !== feedId) return;
+      if (category !== undefined) {
+        const path = feedMap.value.get(article.feed_id)?.category || '';
+        if (path !== category && !(category && path.startsWith(category + '/'))) return;
+      }
+      changed.add(article);
+      article.is_read = true;
+    });
     try {
       const params = new URLSearchParams();
       if (feedId !== undefined) params.append('feed_id', String(feedId));
@@ -555,20 +570,13 @@ export const useAppStore = defineStore('app', () => {
         ? `/api/articles/mark-all-read?${params.toString()}`
         : '/api/articles/mark-all-read';
       const response = await fetch(url, { method: 'POST' });
-      if (!response.ok) return false;
-      articles.value = articles.value.map((article) => {
-        if (feedId !== undefined && article.feed_id !== feedId) return article;
-        if (category !== undefined) {
-          const feed = feedMap.value.get(article.feed_id);
-          const path = feed?.category || '';
-          if (path !== category && !(category && path.startsWith(category + '/'))) return article;
-        }
-        return { ...article, is_read: true };
-      });
-      await fetchUnreadCounts();
-      await fetchFilterCounts();
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      await Promise.all([fetchUnreadCounts(), fetchFilterCounts()]);
       return true;
     } catch {
+      articles.value.forEach((article) => {
+        if (changed.has(article)) article.is_read = false;
+      });
       return false;
     }
   }
@@ -911,6 +919,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function checkForAppUpdates(): Promise<void> {
+    if (mobileControls.value) return;
     try {
       const res = await fetch('/api/check-updates');
       if (res.ok) {

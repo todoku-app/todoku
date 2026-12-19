@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { PhProhibit, PhTrash } from '@phosphor-icons/vue';
@@ -224,13 +225,28 @@ function handleMultiSelectUpdate(values: (string | number)[]): void {
       </div>
 
       <div class="condition-controls">
+        <div v-if="mobileControls" class="ui-segments condition-match">
+          <button
+            v-for="negated in [false, true]"
+            :key="String(negated)"
+            type="button"
+            class="ui-segment"
+            :aria-pressed="!!condition.negate === negated"
+            @click="!!condition.negate !== negated && emit('update:negate')"
+          >{{ t(negated ? 'modal.filter.excludeMatches' : 'modal.filter.includeMatches') }}</button>
+        </div>
         <button
+          v-else
           class="overlay-button condition-negate"
           type="button"
           :aria-pressed="condition.negate ?? false"
           @click="emit('update:negate')"
         >
-          <PhProhibit :size="15" aria-hidden="true" />
+          <PhProhibit
+            :size="15"
+            :weight="condition.negate ? 'fill' : 'regular'"
+            aria-hidden="true"
+          />
           {{ t('modal.filter.not') }}
         </button>
         <button
@@ -271,13 +287,17 @@ function handleMultiSelectUpdate(values: (string | number)[]): void {
 
 .condition-row {
   container-type: inline-size;
-  border-inline-start: 2px solid var(--overlay-line);
-  padding: 0.75rem;
-  background: var(--overlay-inset);
+  padding-block: 0.375rem;
+}
+
+.condition-fields > :focus-within .condition-label {
+  color: var(--ui-accent-text);
 }
 
 .condition-incomplete {
-  border-inline-start-color: var(--overlay-danger);
+  outline: 1px solid var(--overlay-danger);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-control);
 }
 
 .condition-label {
@@ -302,29 +322,48 @@ function handleMultiSelectUpdate(values: (string | number)[]): void {
 
 .condition-negate {
   padding-inline: 0.375rem;
+  border: 1px solid var(--ui-control-border);
   color: var(--text-secondary);
   font-size: 0.75rem;
 }
 
 .condition-negate[aria-pressed='true'] {
-  background-color: var(--overlay-hover);
-  color: var(--accent-color);
+  border-color: var(--accent-color);
+  background-color: var(--ui-selected);
+  color: var(--ui-accent-text);
+  font-weight: 600;
 }
 
 .condition-remove:hover {
   color: var(--overlay-danger);
 }
 
-.input-field {
-  @apply px-2 py-1.5 text-text-primary;
-  border-radius: var(--ui-radius-control);
-  min-height: var(--ui-control-height);
-  border: 1px solid var(--overlay-line);
-  background-color: var(--overlay-paper);
+.condition-controls:has(.condition-match) {
+  grid-column: 1 / -1;
+  margin-inline-start: 0;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.input-field[aria-invalid='true'] {
-  border-color: var(--overlay-danger);
+.condition-fields:has(.condition-match) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.condition-fields:has(.condition-match) .condition-value,
+.condition-fields:has(.condition-match):not(:has(.condition-operator)) .condition-field {
+  grid-column: 1 / -1;
+}
+
+.condition-match .ui-segment {
+  min-height: 40px;
+  min-width: 4rem;
+  padding-inline: 0.75rem;
+}
+
+.condition-match + .condition-remove {
+  width: 44px;
+  height: 44px;
+  color: var(--overlay-danger);
 }
 
 @container (max-width: 32rem) {

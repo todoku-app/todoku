@@ -564,9 +564,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col flex-1 h-full bg-bg-primary">
+  <div class="flex min-w-0 min-h-0 flex-col flex-1 h-full bg-[var(--ui-canvas)]">
     <!-- Header -->
     <ImageGalleryHeader
+      :is-sidebar-open="isSidebarOpen"
       :title="galleryTitle"
       :is-refreshing="store.refreshProgress.isRunning"
       :show-text-overlay="showTextOverlay"
@@ -641,11 +642,7 @@ onUnmounted(() => {
 }
 
 .prose-content :deep(a) {
-  color: #4daafc;
+  color: var(--accent-color);
   text-decoration: underline;
-}
-
-.dark-mode .prose-content :deep(a) {
-  color: #4daafc;
 }
 </style>

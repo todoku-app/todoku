@@ -49,6 +49,7 @@ func NewBidirectionalSyncServiceForProvider(serverURL, username, password, provi
 }
 
 const syncStageTimeout = 10 * time.Minute
+const freshRSSPullTimeout = 15 * time.Minute
 
 var (
 	errSyncLogin = errors.New("reader login failed")
@@ -57,7 +58,11 @@ var (
 )
 
 func (s *BidirectionalSyncService) Sync(ctx context.Context) (*SyncResult, error) {
-	return s.syncWithTimeout(ctx, syncStageTimeout, syncStageTimeout)
+	pullTimeout := syncStageTimeout
+	if s.client.provider == ProviderFreshRSS {
+		pullTimeout = freshRSSPullTimeout
+	}
+	return s.syncWithTimeout(ctx, pullTimeout, syncStageTimeout)
 }
 
 func (s *BidirectionalSyncService) syncWithTimeout(ctx context.Context, pullTimeout, pushTimeout time.Duration) (*SyncResult, error) {
@@ -155,6 +160,11 @@ func (s *BidirectionalSyncService) SyncArticleStatus(ctx context.Context, articl
 		return err
 	}
 
+	if s.client.provider == ProviderMiniflux {
+		if err := s.checkMinifluxIdentity(ctx, article); err != nil {
+			return err
+		}
+	}
 	// Use FreshRSS Item ID if available, otherwise fall back to URL
 	identifier := articleURL
 	if article.FreshRSSItemID != "" {
@@ -214,11 +224,12 @@ func (s *BidirectionalSyncService) pullFromServer(ctx context.Context) (int, err
 	}
 	for _, sub := range subscriptions {
 		continuation := ""
+		pageSize := 10000
 		for {
 			if err := ctx.Err(); err != nil {
 				return total, err
 			}
-			page, err := s.client.GetStreamContents(ctx, sub.ID, nil, 10000, continuation)
+			page, err := s.client.GetStreamContents(ctx, sub.ID, nil, pageSize, continuation)
 			if err != nil {
 				record(fmt.Errorf("fetch subscription articles: %w", err))
 				break
@@ -237,6 +248,9 @@ func (s *BidirectionalSyncService) pullFromServer(ctx context.Context) (int, err
 				break
 			}
 			continuation = page.Continuation
+			if page.pageSize != 0 {
+				pageSize = page.pageSize
+			}
 			if err := waitForArticlePage(ctx); err != nil {
 				return total, err
 			}
@@ -258,7 +272,7 @@ func (s *BidirectionalSyncService) pullFromServer(ctx context.Context) (int, err
 			if err := ctx.Err(); err != nil {
 				return total, err
 			}
-			if _, err := s.applyServerStatus(ctx, article.URL, true, state.column); err != nil {
+			if _, err := s.applyServerStatus(ctx, article, true, state.column); err != nil {
 				record(fmt.Errorf("apply %s state: %w", state.stream, err))
 			}
 		}
@@ -308,6 +322,9 @@ func (s *BidirectionalSyncService) fetchAllArticles(ctx context.Context, streamI
 			return allArticles, errors.New("reader returned a repeated continuation token")
 		}
 		continuation = result.Continuation
+		if result.pageSize != 0 {
+			itemsPerPage = result.pageSize
+		}
 
 		if err := waitForArticlePage(ctx); err != nil {
 			return allArticles, err
@@ -320,8 +337,14 @@ func (s *BidirectionalSyncService) fetchAllArticles(ctx context.Context, streamI
 }
 
 // applyServerStatus skips remote items that were never downloaded locally.
-func (s *BidirectionalSyncService) applyServerStatus(ctx context.Context, articleURL string, status bool, column string) (int, error) {
-	article, err := s.db.GetArticleByURL(articleURL, s.provider)
+func (s *BidirectionalSyncService) applyServerStatus(ctx context.Context, remote Article, status bool, column string) (int, error) {
+	var article *database.Article
+	var err error
+	if s.client.provider == ProviderMiniflux {
+		article, err = s.db.ReaderItemByStream(ctx, s.provider, remote.OriginStreamID, remote.ID)
+	} else {
+		article, err = s.db.GetArticleByURL(remote.URL, s.provider)
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
@@ -413,6 +436,7 @@ func (s *BidirectionalSyncService) createFeedsFromSubscriptions(ctx context.Cont
 		return newCategory
 	}
 
+	streamIDUpdates := make(map[int64]string)
 	for _, sub := range subscriptions {
 		if err := ctx.Err(); err != nil {
 			return feedsCreated, err
@@ -458,6 +482,9 @@ func (s *BidirectionalSyncService) createFeedsFromSubscriptions(ctx context.Cont
 
 		if existingFeed, exists := feedMap[key]; exists {
 			// Feed exists with same URL and same source type, check if we need to update it
+			if sub.ID != "" && existingFeed.FreshRSSStreamID != sub.ID {
+				streamIDUpdates[existingFeed.ID] = sub.ID
+			}
 			needsUpdate := false
 
 			if existingFeed.Title != feedTitle {
@@ -571,7 +598,13 @@ func (s *BidirectionalSyncService) createFeedsFromSubscriptions(ctx context.Cont
 		}
 	}
 
-	return feedsCreated, nil
+	if err := s.db.UpdateReaderFeedStreamIDs(ctx, s.provider, streamIDUpdates); err != nil {
+		return feedsCreated, fmt.Errorf("update subscription stream IDs: %w", err)
+	}
+	if len(streamIDUpdates) > 0 {
+		log.Printf("Updated stream IDs for %d %s subscriptions", len(streamIDUpdates), s.provider)
+	}
+	return feedsCreated + len(streamIDUpdates), nil
 }
 
 // saveArticlesFromServer saves articles from FreshRSS to local database
@@ -604,7 +637,7 @@ func (s *BidirectionalSyncService) saveArticlesFromServer(ctx context.Context, a
 
 	// Convert FreshRSS articles to models.Article
 	mrssArticles := make([]*models.Article, 0, len(articles))
-	articleContentMap := make(map[string]string)
+	articleContentMap := make(map[*models.Article]string)
 	skippedCount := 0
 
 	for _, article := range articles {
@@ -655,8 +688,13 @@ func (s *BidirectionalSyncService) saveArticlesFromServer(ctx context.Context, a
 			}
 		}
 
-		// Check if article already exists (by URL)
-		existingArticle, err := s.db.GetArticleByURL(article.URL, s.provider)
+		var existingArticle *database.Article
+		var err error
+		if s.client.provider == ProviderMiniflux {
+			existingArticle, err = s.db.ReaderItem(ctx, feedID, article.ID)
+		} else {
+			existingArticle, err = s.db.GetArticleByURL(article.URL, s.provider)
+		}
 
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return 0, fmt.Errorf("look up local article: %w", err)
@@ -666,9 +704,8 @@ func (s *BidirectionalSyncService) saveArticlesFromServer(ctx context.Context, a
 			// Update the article with FreshRSS data, preserving FreshRSS ID
 			updated := false
 
-			// ALWAYS update FreshRSS Item ID if provided by FreshRSS
-			// This ensures that even if the article came from a non-FreshRSS source,
-			// it will be linked to FreshRSS for future sync operations
+			// For Miniflux the feed-scoped key above also repairs IDs that
+			// previous releases overwrote when URLs were shared.
 			if article.ID != "" && existingArticle.FreshRSSItemID != article.ID {
 				err := s.db.UpdateFreshRSSItemID(existingArticle.ID, article.ID)
 				if err != nil {
@@ -758,7 +795,7 @@ func (s *BidirectionalSyncService) saveArticlesFromServer(ctx context.Context, a
 
 		// Store content for later insertion
 		if article.Content != "" {
-			articleContentMap[article.URL] = article.Content
+			articleContentMap[mrssArticle] = article.Content
 		}
 	}
 
@@ -776,26 +813,16 @@ func (s *BidirectionalSyncService) saveArticlesFromServer(ctx context.Context, a
 		return 0, fmt.Errorf("save articles: %w", err)
 	}
 
-	// SaveArticles preserves local state; retain the remote identifier for immediate status updates.
-	for _, article := range mrssArticles {
-		saved, err := s.db.GetArticleByURL(article.URL, s.provider)
-		if err != nil {
-			return 0, err
-		}
-		if err := s.db.UpdateFreshRSSItemID(saved.ID, article.FreshRSSItemID); err != nil {
-			return 0, err
-		}
-	}
-
-	// Save article contents
+	// SaveArticles already persists the item ID. Resolve content by the same
+	// insertion key so shared links cannot redirect it to another article.
 	contentSavedCount := 0
-	for url, content := range articleContentMap {
-		savedArticle, err := s.db.GetArticleByURL(url, s.provider)
+	for article, content := range articleContentMap {
+		savedID, err := s.db.GetSavedArticleID(article)
 		if err != nil {
 			return len(mrssArticles), fmt.Errorf("find saved article for content: %w", err)
 		}
 
-		if err := s.db.SetArticleContent(savedArticle.ID, content); err != nil {
+		if err := s.db.SetArticleContent(savedID, content); err != nil {
 			return len(mrssArticles), fmt.Errorf("save article content: %w", err)
 		} else {
 			contentSavedCount++
@@ -821,7 +848,9 @@ func (s *BidirectionalSyncService) pushToServer(ctx context.Context, reconcile b
 		return 0, fmt.Errorf("get queued changes: %w", err)
 	}
 	totalChanges, err := s.pushPendingItems(ctx, pending)
-	if err != nil || !reconcile {
+	// Miniflux edits are explicit (immediate or queued). A library-wide URL
+	// comparison can send edits for an entirely different entry.
+	if err != nil || !reconcile || s.client.provider == ProviderMiniflux {
 		return totalChanges, err
 	}
 
@@ -982,6 +1011,17 @@ func (s *BidirectionalSyncService) pushToServer(ctx context.Context, reconcile b
 	return totalChanges, nil
 }
 
+func (s *BidirectionalSyncService) checkMinifluxIdentity(ctx context.Context, article *models.Article) error {
+	saved, err := s.db.ReaderItem(ctx, article.FeedID, article.FreshRSSItemID)
+	if err != nil {
+		return fmt.Errorf("verify Miniflux item: %w", err)
+	}
+	if saved.ID != article.ID {
+		return errors.New("inconsistent Miniflux item ID")
+	}
+	return nil
+}
+
 // pushPendingItems pushes items that failed previously (from the queue)
 func (s *BidirectionalSyncService) pushPendingItems(ctx context.Context, pendingChanges []database.SyncQueueItem) (int, error) {
 	if len(pendingChanges) == 0 {
@@ -1023,8 +1063,15 @@ func (s *BidirectionalSyncService) pushPendingItems(ctx context.Context, pending
 		identifier := item.ArticleURL // Default fallback
 
 		if exists && article.FreshRSSItemID != "" {
+			if s.client.provider == ProviderMiniflux {
+				if err := s.checkMinifluxIdentity(ctx, &article); err != nil {
+					return totalChanges, err
+				}
+			}
 			identifier = article.FreshRSSItemID
 			log.Printf("  Using FreshRSS Item ID: %s for article %d", identifier, item.ArticleID)
+		} else if s.client.provider == ProviderMiniflux {
+			return totalChanges, errors.New("missing queued Miniflux item ID")
 		} else {
 			log.Printf("  Warning: No FreshRSS Item ID for article %d, using URL: %s", item.ArticleID, item.ArticleURL)
 		}

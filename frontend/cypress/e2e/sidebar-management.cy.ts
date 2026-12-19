@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-function setup(savedState: Record<string, string> = {}) {
+function setup(savedState: Record<string, string> = {}, unreadTotal = 13) {
   const settings: Record<string, string> = {
     language: 'en-US',
     theme: 'light',
@@ -12,6 +12,7 @@ function setup(savedState: Record<string, string> = {}) {
     update_check_enabled: 'false',
     shortcuts_enabled: 'true',
     image_gallery_enabled: 'true',
+    show_unread_counts: 'true',
     sidebar_sort_mode: 'manual',
     sidebar_category_order: '[]',
     sidebar_pinned_items: '[]',
@@ -81,7 +82,7 @@ function setup(savedState: Record<string, string> = {}) {
     ])
   ).as('articles');
   cy.intercept('GET', '/api/articles/unread-counts', {
-    total: 13,
+    total: unreadTotal,
     feed_counts: { 1: 1, 2: 2, 3: 7, 4: 3 },
   });
   cy.intercept('GET', '/api/articles/filter-counts', {
@@ -149,13 +150,42 @@ describe('Sidebar and subscription management', () => {
     cy.get('button[title="Edit"]').click().should('have.attr', 'title', 'Done');
   });
 
+  it('keeps feed source tabs and advanced options usable at phone width', () => {
+    cy.viewport(390, 800);
+    setup({ FeedListExpanded: 'false' });
+    cy.get('button[title="Toggle Sidebar"]').click();
+    cy.contains('.drawer-actions button', 'Add Feed').click();
+    const tabs = '.feed-form [role="tab"]';
+    cy.get(tabs).first().focus().type('{rightarrow}');
+    cy.get(tabs).eq(1).should('be.focused').and('have.attr', 'aria-selected', 'true');
+    cy.get(tabs).eq(1).type('{leftarrow}');
+    cy.get('.feed-url-row').should(($row) => {
+      const field = $row.find('input')[0].getBoundingClientRect();
+      const preview = $row.find('button')[0].getBoundingClientRect();
+      expect(preview.top).to.be.greaterThan(field.bottom);
+    });
+    cy.get('.feed-advanced-toggle button').click().should('have.attr', 'aria-expanded', 'true');
+    cy.get('.advanced-settings').should('be.visible');
+    cy.get('.feed-form').should(($form) => {
+      expect($form[0].scrollWidth).to.be.at.most($form[0].clientWidth);
+    });
+  });
+
+  it('highlights only the selected folder at any nesting level', () => {
+    setup();
+    cy.get(header('Alpha/One')).click().should('have.class', 'active');
+    cy.get(header('Alpha')).should('not.have.class', 'active');
+    cy.get(header('Beta')).click().should('have.class', 'active');
+    cy.get(header('Alpha/One')).should('not.have.class', 'active');
+  });
+
   it('persists root and nested category drag order without moving their feeds', () => {
     setup();
     cy.get('button[title="Edit"]').click();
-    drag(`${header('Beta')} [draggable]`, header('Alpha'));
+    drag(`${header('Beta')}[draggable="true"]`, header('Alpha'));
     cy.wait('@saveSettings').its('request.body.sidebar_category_order').should('contain', 'Beta');
     cy.get(roots).first().should('have.attr', 'data-category-path', 'Beta');
-    drag(`${header('Alpha/Two')} [draggable]`, header('Alpha/One'));
+    drag(`${header('Alpha/Two')}[draggable="true"]`, header('Alpha/One'));
     cy.wait('@saveSettings');
     cy.get('.category-container[data-category-path="Alpha"] > .feeds-list > .category-container')
       .first()
@@ -204,13 +234,17 @@ describe('Sidebar and subscription management', () => {
   it('shows total favorite counts and keeps read favorites visible', () => {
     setup();
     cy.get('button[title^="Favorites"]').click();
+    cy.get('.smart-activity-bar button[aria-current="page"]')
+      .should('have.length', 1)
+      .and('have.attr', 'title')
+      .and('match', /^Favorites/);
     cy.get(roots).should('have.length', 1);
     cy.get(header('Alpha')).find('.unread-badge').should('have.text', '3');
     cy.get(header('Alpha/One')).find('.unread-badge').should('have.text', '3');
     cy.get('[data-feed-id="1"]').find('.unread-badge').should('have.text', '2');
     cy.get('[data-article-id="1"]').should('contain', 'Read favorite');
     cy.get('button[title="Show only unread"]').should('not.exist');
-    cy.get('@articles.all').then((requests) => {
+    cy.get('@articles.all').should((requests) => {
       const favorites = requests.filter((request: any) =>
         request.request.url.includes('filter=favorites')
       );
@@ -283,6 +317,43 @@ describe('Sidebar and subscription management', () => {
       .should('equal', 'Imported favorites');
   });
 
+  it('keeps the capped unread count above the labels in the mobile bottom bar', () => {
+    cy.viewport(360, 740);
+    setup({ FeedListExpanded: 'false' }, 123);
+    const all = '.smart-activity-bar button[title^="All Articles"]';
+    cy.get('.smart-activity-bar button:visible').should('have.length', 5);
+    cy.get(all).should('have.attr', 'aria-current', 'page');
+    function checkCount() {
+      cy.get(all).should(($button) => {
+        const icon = $button.find('svg')[0].getBoundingClientRect();
+        const count = $button.find('.activity-count')[0];
+        const box = count.getBoundingClientRect();
+        const bounds = $button[0].getBoundingClientRect();
+        expect(count.textContent?.trim()).to.equal('99+');
+        expect(box.top).to.be.at.least(bounds.top);
+        expect(box.bottom).to.be.within(icon.top, icon.bottom);
+        expect(box.bottom).to.be.lessThan($button.find('.tab-label')[0].getBoundingClientRect().top);
+        expect(box.left).to.be.lessThan(icon.right);
+        expect(box.right).to.be.greaterThan(icon.right);
+        expect(box.bottom).to.be.at.most(bounds.bottom);
+        expect(box.left).to.be.at.least(bounds.left);
+        expect(box.right).to.be.at.most(bounds.right);
+        expect(bounds.bottom).to.be.closeTo(740, 5);
+      });
+    }
+    checkCount();
+    const favorites = '.smart-activity-bar button[title^="Favorites"]';
+    cy.get(all).then(($all) => {
+      const selectedColor = getComputedStyle($all[0]).color;
+      cy.get(favorites).should('not.have.css', 'color', selectedColor);
+      cy.get(favorites).click();
+      cy.get(favorites).should('have.css', 'color', selectedColor);
+      cy.get(all).should('not.have.css', 'color', selectedColor);
+    });
+    cy.get(all).should('not.have.attr', 'aria-current');
+    checkCount();
+  });
+
   it('keeps navigation visible with old collapsed preferences and persists one drawer state', () => {
     setup({ ActivityBarCollapsed: 'true', FeedListExpanded: 'false', FeedListPinned: 'true' });
     cy.get('.smart-activity-bar').should('be.visible');
@@ -295,7 +366,7 @@ describe('Sidebar and subscription management', () => {
     cy.press(Cypress.Keyboard.Keys.ESC);
     cy.get('[data-settings-modal="true"]').should('not.exist');
 
-    cy.get('button[title="Expand Feed List"]')
+    cy.get('button[title^="Expand Feed List"]')
       .should('have.attr', 'aria-expanded', 'false')
       .click();
     cy.get('.feed-drawer-wrapper').should('be.visible').and('have.class', 'pinned');
@@ -307,13 +378,13 @@ describe('Sidebar and subscription management', () => {
     });
     cy.reload();
     cy.get('.feed-drawer-wrapper').should('be.visible').and('not.have.class', 'pinned');
-    cy.get('button[title="Collapse Feed List"]')
+    cy.get('button[title^="Collapse Feed List"]')
       .should('have.attr', 'aria-expanded', 'true')
       .click();
     cy.get('.feed-drawer-wrapper').should('not.exist');
     cy.reload();
     cy.get('.feed-drawer-wrapper').should('not.exist');
-    cy.get('button[title="Expand Feed List"]').click();
+    cy.get('button[title^="Expand Feed List"]').click();
     cy.get('.feed-drawer-wrapper').should('not.have.class', 'pinned');
     cy.get('.feed-drawer-wrapper button[title="Pin"]').click();
     cy.get('.feed-drawer-wrapper').should('be.visible').and('have.class', 'pinned');
@@ -331,7 +402,7 @@ describe('Sidebar and subscription management', () => {
     setup({ ActivityBarCollapsed: 'true', FeedListExpanded: 'false', FeedListPinned: 'false' });
     cy.get('button[title="Toggle Sidebar"]').should('have.attr', 'aria-expanded', 'false').click();
     cy.get('.feed-drawer-wrapper').should('be.visible');
-    cy.get('button[title="Collapse Feed List"]').click();
+    cy.get('.feed-drawer-wrapper button[title="Close"]').click();
     cy.get('.feed-drawer-wrapper').should('not.exist');
     cy.get('button[title="Toggle Sidebar"]').should('have.attr', 'aria-expanded', 'false');
     cy.get('.smart-activity-bar button[title="Multimedia Gallery"]').click();
@@ -339,13 +410,15 @@ describe('Sidebar and subscription management', () => {
     cy.get('.feed-drawer-wrapper').should('be.visible');
     cy.get('.feed-drawer-wrapper button[title="Close"]').click();
     cy.get('.feed-drawer-wrapper').should('not.exist');
-    cy.get('button[title="Expand Feed List"]')
+    cy.get('button[title="Toggle Sidebar"]')
       .should('have.attr', 'aria-expanded', 'false')
       .click();
     cy.get('.feed-drawer-wrapper').should('be.visible');
     cy.get('.compact-sidebar-wrapper > .fixed').click('topRight');
     cy.get('.feed-drawer-wrapper').should('not.exist');
-    cy.get('.smart-activity-bar button[title^="Settings"]').click();
+    cy.get('button[title="Toggle Sidebar"]').click();
+    cy.contains('.drawer-actions button', 'Settings').click();
     cy.get('[data-settings-modal="true"]').should('be.visible');
+    cy.get('.settings-categories').should('be.visible');
   });
 });

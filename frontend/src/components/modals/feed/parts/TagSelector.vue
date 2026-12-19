@@ -2,7 +2,9 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/app';
-import { PhX } from '@phosphor-icons/vue';
+import { PhCaretDown, PhX } from '@phosphor-icons/vue';
+import { mobileControls } from '@/composables/ui/useReaderLayout';
+import TagPicker from '../../settings/tags/TagPicker.vue';
 import BaseSelect from '@/components/common/BaseSelect.vue';
 import type { SelectOption } from '@/types/select';
 import TagFormModal from '../../settings/tags/TagFormModal.vue';
@@ -19,6 +21,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const store = useAppStore();
+const picking = ref(false);
 
 const availableTags = computed(() => store.tags || []);
 
@@ -107,8 +110,30 @@ const pendingTagName = ref('');
 </script>
 
 <template>
-  <div class="mb-3 sm:mb-4">
-    <label class="block mb-1.5 font-semibold text-xs sm:text-sm text-text-secondary">{{
+  <div v-if="mobileControls" class="mb-3 sm:mb-4">
+    <button
+      class="input-field flex w-full items-center justify-between gap-2 text-start"
+      type="button"
+      aria-haspopup="dialog"
+      @click="picking = true"
+    >
+      <span class="shrink-0">{{ t('modal.tag.selectTags') }}</span>
+      <span class="ms-auto truncate text-text-secondary">
+        {{ selectedTags.map(id => store.tagMap.get(id)?.name).join(' · ') }}
+      </span>
+      <PhCaretDown class="shrink-0" />
+    </button>
+    <Teleport to="body">
+      <TagPicker
+        v-if="picking"
+        :initial="selectedTags"
+        @close="picking = false"
+        @confirm="emit('update:selectedTags', $event); picking = false"
+      />
+    </Teleport>
+  </div>
+  <div v-else class="mb-3 sm:mb-4">
+    <label class="block mb-1.5 font-medium text-sm text-text-primary">{{
       t('modal.tag.selectTags')
     }}</label>
 
@@ -117,17 +142,17 @@ const pendingTagName = ref('');
       <span
         v-for="tagId in selectedTags"
         :key="tagId"
-        class="inline-flex min-w-0 items-center gap-1.5 rounded px-2 py-1 text-xs bg-bg-tertiary"
+        class="inline-flex min-w-0 items-center gap-1.5 ps-1 pe-1 py-0.5 text-xs"
       >
         <span
-          class="size-2 shrink-0 rounded-full"
+          class="size-2 shrink-0 rounded-full ring-1 ring-[var(--overlay-line)]"
           :style="{ backgroundColor: store.tagMap.get(tagId)?.color }"
           aria-hidden="true"
         />
         <span class="min-w-0 break-words">{{ store.tagMap.get(tagId)?.name }}</span>
         <button
           type="button"
-          class="shrink-0 text-text-secondary hover:text-accent"
+          class="grid size-5 shrink-0 place-items-center text-text-secondary hover:text-[var(--overlay-danger)] focus-visible:text-[var(--overlay-danger)]"
           :aria-label="t('modal.tag.removeTagName', { name: store.tagMap.get(tagId)?.name })"
           @click="removeTag(tagId)"
         >

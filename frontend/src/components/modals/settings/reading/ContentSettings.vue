@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { PhArticleNyTimes, PhImages, PhLockKey } from '@phosphor-icons/vue';
+import { PhDownloadSimple, PhBooks, PhImages, PhLockKey } from '@phosphor-icons/vue';
 import {
   SettingGroup,
   SettingWithToggle,
@@ -23,7 +23,7 @@ const emit = defineEmits<{
   'update:settings': [settings: SettingsData];
 }>();
 
-function updateSetting(key: keyof SettingsData, value: any) {
+function updateSetting(key: keyof SettingsData, value: boolean) {
   emit('update:settings', {
     ...props.settings,
     [key]: value,
@@ -32,10 +32,13 @@ function updateSetting(key: keyof SettingsData, value: any) {
 </script>
 
 <template>
-  <SettingGroup data-setting-id="setting.tab.contentSettings" :icon="PhArticleNyTimes" :title="t('setting.tab.contentSettings')">
+  <SettingGroup
+    data-setting-id="setting.tab.contentSettings"
+    :title="t('setting.tab.contentSettings')"
+  >
     <SettingWithToggle
       data-setting-id="setting.feed.enableFullTextFetch"
-      :icon="PhArticleNyTimes"
+      :icon="PhDownloadSimple"
       :title="t('setting.feed.enableFullTextFetch')"
       :description="t('setting.feed.enableFullTextFetchDesc')"
       :model-value="settings.full_text_fetch_enabled"
@@ -62,6 +65,15 @@ function updateSetting(key: keyof SettingsData, value: any) {
       :description="t('setting.reading.todokuHidePaidArticlesDesc')"
       :model-value="settings.todoku_hide_paid_articles"
       @update:model-value="updateSetting('todoku_hide_paid_articles', $event)"
+    />
+
+    <SettingWithToggle
+      data-setting-id="setting.reading.relatedArticlesEnabled"
+      :icon="PhBooks"
+      :title="t('setting.reading.relatedArticlesEnabled')"
+      :description="t('setting.reading.relatedArticlesEnabledDesc')"
+      :model-value="settings.related_articles_enabled"
+      @update:model-value="updateSetting('related_articles_enabled', $event)"
     />
 
     <SettingWithToggle

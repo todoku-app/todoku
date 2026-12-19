@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { useI18n } from 'vue-i18n';
-import { PhArrowClockwise, PhArrowsClockwise, PhBell } from '@phosphor-icons/vue';
+import { PhArrowsClockwise, PhBell } from '@phosphor-icons/vue';
 import {
   SettingGroup,
   SettingWithToggle,
@@ -34,8 +35,9 @@ function updateSetting(key: keyof SettingsData, value: any) {
 </script>
 
 <template>
-  <SettingGroup data-setting-id="setting.update.updates" :icon="PhArrowClockwise" :title="t('setting.update.updates')">
+  <SettingGroup data-setting-id="setting.update.updates" :title="t('setting.update.updates')">
     <SettingWithToggle
+      v-if="!mobileControls"
       data-setting-id="setting.update.updateCheckEnabled"
       :icon="PhBell"
       :title="t('setting.update.updateCheckEnabled')"
@@ -67,7 +69,7 @@ function updateSetting(key: keyof SettingsData, value: any) {
       >
         <template #meta>
           {{ t('sidebar.activity.lastGlobalRefresh') }}:
-          <span class="theme-number">{{
+          <span class="theme-number inline-block max-w-full">{{
             formatDate(props.settings.last_global_refresh, props.settings.language, t)
           }}</span>
         </template>

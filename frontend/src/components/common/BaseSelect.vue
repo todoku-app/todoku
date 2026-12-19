@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onUnmounted, type PropType } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PhCaretDown, PhX, PhPlus } from '@phosphor-icons/vue';
+import { PhCaretDown, PhCheck, PhMagnifyingGlass, PhX, PhPlus } from '@phosphor-icons/vue';
 import {
   type SelectOption,
   type SelectOptionGroup,
@@ -12,6 +12,7 @@ import {
 } from '@/types/select';
 import { useSelect } from '@/composables/ui/useSelect';
 import './select.css';
+import PickerLayer from './PickerLayer.vue';
 
 const { t } = useI18n();
 
@@ -162,6 +163,9 @@ const {
   selectedIndex,
   triggerRef,
   dropdownRef,
+  sheet,
+  sheetTitle,
+  closeDropdown,
   dropdownPositionStyle,
   widthClass,
   maxWidthStyle,
@@ -259,6 +263,7 @@ function handleTriggerClick(event: MouseEvent) {
 
 // Focus custom input when dropdown opens with allowCustomInput
 watch(isOpen, (open) => {
+  if (open && sheet.value) return;
   if (open && props.allowCustomInput) {
     nextTick(() => {
       customInputRef.value?.focus({ preventScroll: true });
@@ -334,7 +339,7 @@ onUnmounted(() => {
       @click="handleTriggerClick"
       @keydown="onDropdownKeydown"
     >
-      <span class="select-text truncate flex-1 text-left">
+      <span class="select-text truncate flex-1 text-left" :class="{ 'long-value': displayText.length > 20 }" :title="displayText">
         {{ displayText }}
       </span>
       <div class="flex items-center gap-1 flex-shrink-0">
@@ -344,25 +349,37 @@ onUnmounted(() => {
           class="select-clear"
           @click.stop="clearSelection"
         />
-        <PhCaretDown :size="14" :class="['select-arrow', { open: isOpen }]" />
+        <PhCaretDown :size="14" weight="bold" aria-hidden="true" :class="['select-arrow', { open: isOpen }]" />
       </div>
     </button>
 
     <!-- Dropdown menu -->
-    <Teleport :to="teleportTarget" :disabled="!shouldTeleport">
+    <PickerLayer
+      v-if="isOpen"
+      :sheet="sheet"
+      :target="teleportTarget"
+      :disabled="!shouldTeleport"
+      :title="sheetTitle || placeholder || t('common.select.placeholder')"
+      @close="closeDropdown"
+    >
       <div
-        v-if="isOpen"
         :id="dropdownId"
         ref="dropdownRef"
         :class="['select-dropdown overlay-popover', dropdownClass]"
-        :style="dropdownStyle"
-        @mouseleave="handleMouseLeave"
+        :style="sheet ? undefined : dropdownStyle"
+        @pointerleave="$event.pointerType === 'mouse' && handleMouseLeave()"
         @keydown="onDropdownKeydown"
       >
         <!-- Search input -->
         <div v-if="searchable" class="select-search">
+          <PhMagnifyingGlass
+            :size="15"
+            class="pointer-events-none ms-2.5 shrink-0"
+            aria-hidden="true"
+          />
           <input
             ref="searchInputRef"
+            :aria-label="t('common.select.searchPlaceholder')"
             v-model="searchQuery"
             type="text"
             :placeholder="t('common.select.searchPlaceholder')"
@@ -373,7 +390,7 @@ onUnmounted(() => {
         <template v-for="(item, groupIndex) in filteredOptions" :key="groupIndex">
           <!-- Option group -->
           <template v-if="isOptionGroup(item)">
-            <div class="select-group-label">
+            <div class="select-group-label" :class="{ 'with-search': searchable }">
               {{ item.label }}
             </div>
             <div
@@ -382,11 +399,18 @@ onUnmounted(() => {
               :class="getOptionClass(option, filteredFlatOptions.indexOf(option))"
               :style="option.style"
               @click.stop="selectOption(option)"
-              @mouseenter="selectedIndex = filteredFlatOptions.indexOf(option)"
+              @pointerenter="$event.pointerType === 'mouse' && (selectedIndex = filteredFlatOptions.indexOf(option))"
             >
               <slot name="option" :option="option">
                 {{ option.label }}
               </slot>
+              <PhCheck
+                v-if="option.value === modelValue"
+                :size="14"
+                weight="bold"
+                class="ms-auto shrink-0"
+                aria-hidden="true"
+              />
             </div>
           </template>
 
@@ -396,16 +420,23 @@ onUnmounted(() => {
             :class="getOptionClass(item, filteredFlatOptions.indexOf(item))"
             :style="item.style"
             @click.stop="selectOption(item)"
-            @mouseenter="selectedIndex = filteredFlatOptions.indexOf(item)"
+            @pointerenter="$event.pointerType === 'mouse' && (selectedIndex = filteredFlatOptions.indexOf(item))"
           >
             <slot name="option" :option="item">
               {{ item.label }}
             </slot>
+            <PhCheck
+              v-if="item.value === modelValue"
+              :size="14"
+              weight="bold"
+              class="ms-auto shrink-0"
+              aria-hidden="true"
+            />
           </div>
         </template>
 
         <!-- Custom input section -->
-        <div v-if="allowCustomInput" class="select-custom-input">
+        <div v-if="allowCustomInput" class="select-custom-input" :class="{ 'flex gap-2': sheet }">
           <input
             ref="customInputRef"
             v-model="customInputValue"
@@ -414,6 +445,13 @@ onUnmounted(() => {
             class="input-field w-full text-xs sm:text-sm"
             @keydown.enter.stop="!$event.isComposing && handleCustomInput()"
           />
+          <button
+            v-if="sheet"
+            type="button"
+            class="overlay-button overlay-primary shrink-0"
+            :disabled="!customInputValue.trim()"
+            @click="handleCustomInput"
+          >{{ t('common.done') }}</button>
         </div>
 
         <!-- Add new option section -->
@@ -446,7 +484,7 @@ onUnmounted(() => {
           }}
         </div>
       </div>
-    </Teleport>
+    </PickerLayer>
   </div>
 </template>
 
@@ -462,9 +500,4 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.input-field {
-  @apply p-1.5 sm:p-2 border border-border bg-bg-secondary text-text-primary focus:border-accent focus:outline-none transition-colors text-xs sm:text-sm;
-  min-height: var(--ui-control-height);
-  border-radius: var(--ui-radius-control);
-}
 </style>

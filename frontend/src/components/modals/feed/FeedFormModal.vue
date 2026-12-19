@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PhArrowClockwise, PhCaretDown, PhCaretRight, PhRss } from '@phosphor-icons/vue';
+import {
+  PhArrowClockwise,
+  PhCaretDown,
+  PhCode,
+  PhEnvelopeSimple,
+  PhEye,
+  PhRss,
+  PhSlidersHorizontal,
+  PhTreeStructure,
+} from '@phosphor-icons/vue';
 import type { Feed } from '@/types/models';
 import { useFeedForm } from '@/composables/feed/useFeedForm';
+import { useDiscardGuard } from '@/composables/ui/useSettingsEditorGuard';
 import { useFeedPreview } from '@/composables/feed/useFeedPreview';
 import FeedPreview from './FeedPreview.vue';
 import { useSettings } from '@/composables/core/useSettings';
@@ -18,6 +28,8 @@ import CategorySelector from './parts/CategorySelector.vue';
 import TagSelector from './parts/TagSelector.vue';
 import FeedContentOptions from './parts/FeedContentOptions.vue';
 import AdvancedSettings from './parts/AdvancedSettings.vue';
+import FeedOptionsPanel from './parts/FeedOptionsPanel.vue';
+import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { useAppStore } from '@/stores/app';
 
 interface Props {
@@ -96,10 +108,10 @@ const {
 
 const sourceId = useId();
 const sourceTypes = computed(() => [
-  { id: 'url' as const, label: t('modal.feed.sourceRSS') },
-  { id: 'script' as const, label: t('modal.feed.sourceScript') },
-  { id: 'xpath' as const, label: 'XPath' },
-  { id: 'email' as const, label: t('modal.feed.sourceEmail') },
+  { id: 'url' as const, icon: PhRss, label: t('modal.feed.sourceRSS') },
+  { id: 'script' as const, icon: PhCode, label: t('modal.feed.sourceScript') },
+  { id: 'xpath' as const, icon: PhTreeStructure, label: 'XPath' },
+  { id: 'email' as const, icon: PhEnvelopeSimple, label: t('modal.feed.sourceEmail') },
 ]);
 const previewTrigger = useTemplateRef<HTMLButtonElement>('previewTrigger');
 const previewHeading = useTemplateRef<HTMLElement>('previewHeading');
@@ -197,9 +209,31 @@ function backFromPreview() {
   void nextTick(() => previewTrigger.value?.focus());
 }
 
+// A change of source tab alone is navigation. Keep edits in inactive tabs
+// protected as well, including a partially filled custom proxy.
+const fields = [
+  title, url, category, scriptPath, hideFromTimeline, isImageMode, xpathType, xpathItem,
+  xpathItemTitle, xpathItemContent, xpathItemUri, xpathItemAuthor, xpathItemTimestamp,
+  xpathItemTimeFormat, xpathItemThumbnail, xpathItemCategories, xpathItemUid,
+  articleViewMode, proxyMode, proxyType, proxyHost, proxyPort, proxyUsername, proxyPassword,
+  refreshMode, refreshInterval, autoExpandContent, emailAddress, imapServer, imapPort,
+  emailUsername, emailPassword, emailFolder,
+];
+const initialValues = fields.map((field) => field.value);
+const initialTags = [...selectedTags.value];
+const { canLeave, dismiss } = useDiscardGuard(
+  () => window.innerWidth < 768 && (
+    fields.some((field, i) => field.value !== initialValues[i]) ||
+    initialTags.length !== selectedTags.value.length ||
+    initialTags.some((tag) => !selectedTags.value.includes(tag))
+  ),
+  () => isSubmitting.value,
+  close
+);
+
 function canClose() {
   if (isSubmitting.value) return false;
-  if (!showPreview.value) return true;
+  if (!showPreview.value) return canLeave();
   backFromPreview();
   return false;
 }
@@ -408,7 +442,6 @@ const submitButtonText = computed(() => {
   >
     <template #header>
       <h3 ref="previewHeading" tabindex="-1" class="overlay-focus-anchor feed-form-title">
-        <PhRss :size="19" aria-hidden="true" />
         {{ modalTitle }}
       </h3>
     </template>
@@ -434,28 +467,29 @@ const submitButtonText = computed(() => {
         class="feed-source-panel"
       >
         <template v-if="feedType === 'url'">
-          <UrlInput ref="urlField" v-model="url" :mode="mode" :is-invalid="isUrlInvalid" />
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div class="feed-url-row">
+            <UrlInput ref="urlField" v-model="url" :mode="mode" :is-invalid="isUrlInvalid" />
             <button
               v-if="mode === 'add'"
               ref="previewTrigger"
               type="button"
-              class="source-link"
+              class="overlay-button overlay-secondary"
               :disabled="!canPreview || isSubmitting"
               @click="startPreview"
             >
+              <PhEye :size="17" aria-hidden="true" />
               {{ t('modal.feed.previewTitle') }}
             </button>
-            <button
-              v-if="isRSSHubEnabled"
-              type="button"
-              class="source-link"
-              @click="insertRSSHubPrefix"
-            >
-              <img src="/assets/plugin_icons/rsshub.svg" class="size-3" alt="" />
-              {{ t('modal.feed.useRSSHub') }}
-            </button>
           </div>
+          <button
+            v-if="isRSSHubEnabled"
+            type="button"
+            class="source-link"
+            @click="insertRSSHubPrefix"
+          >
+            <img src="/assets/plugin_icons/rsshub.svg" class="size-3" alt="" />
+            {{ t('modal.feed.useRSSHub') }}
+          </button>
         </template>
         <ScriptSelector
           v-else-if="feedType === 'script'"
@@ -523,12 +557,12 @@ const submitButtonText = computed(() => {
           v-model="title"
           type="text"
           :placeholder="mode === 'add' ? t('modal.feed.titlePlaceholder') : ''"
-          class="input-field"
+          class="input-field w-full"
         />
       </label>
 
       <section class="feed-organization" :aria-label="t('modal.feed.organization')">
-        <h4 class="feed-organization-title">{{ t('modal.feed.organization') }}</h4>
+        <h4 class="mb-2.5 text-sm font-semibold">{{ t('modal.feed.organization') }}</h4>
         <div class="feed-taxonomy">
           <div class="min-w-0">
             <CategorySelector
@@ -561,57 +595,64 @@ const submitButtonText = computed(() => {
           type="button"
           class="overlay-button overlay-secondary"
           :aria-expanded="showAdvancedSettings"
+          :class="{ 'w-full': mobileControls }"
+          :aria-haspopup="mobileControls ? 'dialog' : undefined"
           @click="showAdvancedSettings = !showAdvancedSettings"
         >
-          <PhCaretRight
-            v-if="!showAdvancedSettings"
-            :size="12"
-            class="transition-transform duration-200"
+          <PhSlidersHorizontal
+            :size="18"
+            :weight="showAdvancedSettings ? 'fill' : 'regular'"
+            aria-hidden="true"
           />
-          <PhCaretDown v-else :size="12" class="transition-transform duration-200" />
-          <span class="hover:underline">
+          <span>
             {{
-              showAdvancedSettings
+              mobileControls ? t('modal.feed.advanced') : showAdvancedSettings
                 ? t('setting.reading.hideAdvancedSettings')
                 : t('setting.reading.showAdvancedSettings')
             }}
           </span>
+          <PhCaretDown
+            :size="15"
+            class="ms-auto motion-safe:transition-transform"
+            :class="{ '-rotate-90': mobileControls, 'rotate-180': !mobileControls && showAdvancedSettings }"
+            aria-hidden="true"
+          />
         </button>
       </div>
 
-      <!-- Advanced Settings Section (Collapsible) -->
-      <FeedContentOptions
-        v-if="showAdvancedSettings && mode === 'edit' && feed"
-        :feed-id="feed.id"
-      />
-      <AdvancedSettings
-        v-if="showAdvancedSettings"
-        :image-gallery-enabled="imageGalleryEnabled"
-        :is-image-mode="isImageMode"
-        :hide-from-timeline="hideFromTimeline"
-        :article-view-mode="articleViewMode"
-        :auto-expand-content="autoExpandContent"
-        :proxy-mode="proxyMode"
-        :proxy-type="proxyType"
-        :proxy-host="proxyHost"
-        :proxy-port="proxyPort"
-        :proxy-username="proxyUsername"
-        :proxy-password="proxyPassword"
-        :refresh-mode="refreshMode"
-        :refresh-interval="refreshInterval"
-        @update:is-image-mode="isImageMode = $event"
-        @update:hide-from-timeline="hideFromTimeline = $event"
-        @update:article-view-mode="articleViewMode = $event"
-        @update:auto-expand-content="autoExpandContent = $event"
-        @update:proxy-mode="proxyMode = $event"
-        @update:proxy-type="proxyType = $event"
-        @update:proxy-host="proxyHost = $event"
-        @update:proxy-port="proxyPort = $event"
-        @update:proxy-username="proxyUsername = $event"
-        @update:proxy-password="proxyPassword = $event"
-        @update:refresh-mode="refreshMode = $event"
-        @update:refresh-interval="refreshInterval = $event"
-      />
+      <FeedOptionsPanel v-if="showAdvancedSettings" @close="showAdvancedSettings = false">
+        <FeedContentOptions
+          v-if="mode === 'edit' && feed"
+          :feed-id="feed.id"
+        />
+        <AdvancedSettings
+          :image-gallery-enabled="imageGalleryEnabled"
+          :is-image-mode="isImageMode"
+          :hide-from-timeline="hideFromTimeline"
+          :article-view-mode="articleViewMode"
+          :auto-expand-content="autoExpandContent"
+          :proxy-mode="proxyMode"
+          :proxy-type="proxyType"
+          :proxy-host="proxyHost"
+          :proxy-port="proxyPort"
+          :proxy-username="proxyUsername"
+          :proxy-password="proxyPassword"
+          :refresh-mode="refreshMode"
+          :refresh-interval="refreshInterval"
+          @update:is-image-mode="isImageMode = $event"
+          @update:hide-from-timeline="hideFromTimeline = $event"
+          @update:article-view-mode="articleViewMode = $event"
+          @update:auto-expand-content="autoExpandContent = $event"
+          @update:proxy-mode="proxyMode = $event"
+          @update:proxy-type="proxyType = $event"
+          @update:proxy-host="proxyHost = $event"
+          @update:proxy-port="proxyPort = $event"
+          @update:proxy-username="proxyUsername = $event"
+          @update:proxy-password="proxyPassword = $event"
+          @update:refresh-mode="refreshMode = $event"
+          @update:refresh-interval="refreshInterval = $event"
+        />
+      </FeedOptionsPanel>
     </fieldset>
 
     <!-- Footer -->
@@ -629,7 +670,7 @@ const submitButtonText = computed(() => {
         :secondary-button="{
           label: showPreview ? t('common.back') : t('common.cancel'),
           disabled: isSubmitting,
-          onClick: showPreview ? backFromPreview : close,
+          onClick: showPreview ? backFromPreview : dismiss,
         }"
         :primary-button="{
           label: submitButtonText,
@@ -658,15 +699,9 @@ const submitButtonText = computed(() => {
 <style scoped>
 @reference "../../../style.css";
 .feed-form-title {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font: 700 calc(1.375rem * var(--ui-font-scale)) / 1.2 var(--ui-font-family);
-}
-
-.feed-form-title svg {
-  flex: none;
-  color: var(--accent-color);
+  color: var(--ui-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .feed-form {
@@ -676,31 +711,30 @@ const submitButtonText = computed(() => {
 
 .feed-source-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
-  padding: 1rem;
+  padding: 0.875rem;
   background: var(--overlay-inset);
-  border-inline: 1px solid var(--overlay-line);
-  border-bottom: 1px solid var(--overlay-line);
+}
+
+.feed-url-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.625rem;
+}
+
+.feed-url-row > :only-child {
+  grid-column: 1 / -1;
 }
 
 .feed-title-field {
-  margin-block: 1.25rem;
-}
-
-.input-field {
-  @apply w-full p-2 sm:p-2.5 border border-border bg-bg-primary text-text-primary text-sm focus:border-accent transition-colors;
-  border-radius: var(--ui-radius-control);
+  margin-block: 1rem;
 }
 
 .feed-organization {
   border-top: 1px solid var(--overlay-line);
-  padding-top: 1rem;
-}
-
-.feed-organization-title {
-  font-size: 0.875rem;
-  font-weight: 650;
-  margin-bottom: 0.75rem;
+  padding-top: 0.875rem;
 }
 
 .feed-taxonomy {
@@ -709,9 +743,8 @@ const submitButtonText = computed(() => {
 }
 
 .feed-advanced-toggle {
-  border-top: 1px solid var(--overlay-line);
   padding-block-start: 0.875rem;
-  margin-block-end: 0.5rem;
+  border-top: 1px solid var(--overlay-line);
 }
 
 @container (min-width: 26rem) {
@@ -720,7 +753,23 @@ const submitButtonText = computed(() => {
   }
 }
 
+@container (max-width: 25rem) {
+  .feed-url-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feed-form :deep(.overlay-tabs) {
+    gap: 0;
+  }
+  .feed-form :deep(.overlay-tab) {
+    flex: 1 1 0;
+    flex-direction: column;
+    font-size: 0.8125rem;
+  }
+}
+
 .source-link {
+  justify-self: start;
   display: inline-flex;
   gap: 0.375rem;
   align-items: center;
@@ -728,6 +777,12 @@ const submitButtonText = computed(() => {
   color: var(--accent-color);
   font-size: 0.8125rem;
   font-weight: 550;
+}
+
+@media (width < 768px) {
+  .feed-form { padding-top: 0.25rem; }
+  .source-link { min-height: 44px; }
+  .feed-source-panel :deep(button[aria-pressed]) { min-height: 44px; flex: 1 1 25%; }
 }
 
 .source-link:not(:disabled):hover {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /* eslint-disable vue/no-v-html */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { PhSpinnerGap, PhArticle, PhArrowClockwise } from '@phosphor-icons/vue';
 import { useI18n } from 'vue-i18n';
 import { useSettings } from '@/composables/core/useSettings';
@@ -29,6 +29,8 @@ const emit = defineEmits<{
 
 const hasCustomCSS = computed(() => !!settings.value.custom_css_file);
 const safeContent = computed(() => sanitizeArticleHTML(props.articleContent));
+const prose = ref<HTMLElement | null>(null);
+defineExpose({ prose });
 
 // Content styling based on settings
 const contentStyle = computed(() => {
@@ -51,6 +53,7 @@ const contentStyle = computed(() => {
   <!-- Content display with inline translations -->
   <div v-if="articleContent">
     <div
+      ref="prose"
       class="prose prose-sm sm:prose-lg w-full max-w-none text-text-primary prose-content"
       :class="{ 'custom-css-active': hasCustomCSS }"
       :style="contentStyle"
@@ -68,20 +71,24 @@ const contentStyle = computed(() => {
     v-else-if="props.isLoadingContent && !hasMediaContent"
     class="flex flex-col items-center justify-center text-center text-text-secondary py-6 sm:py-8"
   >
-    <PhSpinnerGap :size="36" class="mb-2 sm:mb-3 animate-spin opacity-70" />
+    <PhSpinnerGap :size="36" class="mb-2 sm:mb-3 animate-spin text-[var(--ui-accent-text)]" />
     <p class="text-sm sm:text-base">{{ t('article.content.fetchingArticleContent') }}</p>
   </div>
 
   <!-- No content available with retry option -->
   <div v-else-if="!hasMediaContent" class="text-center text-text-secondary py-6 sm:py-8">
-    <PhArticle :size="48" class="mb-2 sm:mb-3 opacity-50 mx-auto sm:w-16 sm:h-16" />
+    <PhArticle
+      weight="duotone"
+      :size="48"
+      class="mb-2 sm:mb-3 mx-auto text-[var(--ui-muted)] sm:size-11"
+    />
     <p class="text-sm sm:text-base mb-4">{{ t('article.content.noContentAvailable') }}</p>
     <button
       v-if="!props.isLoadingContent"
-      class="btn-secondary-compact flex items-center gap-1.5 mx-auto"
+      class="overlay-button overlay-secondary mx-auto"
       @click="emit('retryLoad')"
     >
-      <PhArrowClockwise :size="12" />
+      <PhArrowClockwise weight="bold" :size="12" />
       <span class="text-xs">{{ t('setting.content.retrySummary') }}</span>
     </button>
   </div>

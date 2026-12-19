@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick, useId, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useModalClose } from '@/composables/ui/useModalClose';
 import {
   PhDotsThree,
   PhFunnel,
@@ -9,6 +10,10 @@ import {
   PhSortDescending,
   PhSparkle,
   PhCheckSquare,
+  PhCheckCircle,
+  PhCircle,
+  PhArrowClockwise,
+  PhTrash,
 } from '@phosphor-icons/vue';
 import type { ArticleSortOrder } from '@/stores/app';
 import type { ArticleGroupBy } from '@/utils/articleGrouping';
@@ -20,6 +25,11 @@ defineProps<{
   reportDisabled?: boolean;
   selectionDisabled?: boolean;
   selectionActive?: boolean;
+  mobile?: boolean;
+  canClear?: boolean;
+  canFilterUnread?: boolean;
+  unreadOnly?: boolean;
+  markDisabled?: boolean;
 }>();
 const emit = defineEmits<{
   sort: [value: ArticleSortOrder];
@@ -27,10 +37,15 @@ const emit = defineEmits<{
   filter: [];
   report: [];
   select: [keyboard: boolean];
+  mark: [];
+  clear: [];
+  refresh: [];
+  unread: [];
 }>();
 const { t } = useI18n();
 const id = useId();
 const open = ref(false);
+const { zIndex } = useModalClose(() => close(true), undefined, () => open.value);
 const trigger = ref<HTMLButtonElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
 const position = ref({ left: '0px', top: '0px', maxHeight: 'none' });
@@ -110,7 +125,7 @@ onBeforeUnmount(() => {
     <button
       ref="trigger"
       type="button"
-      class="more-trigger overlay-icon-button"
+      class="more-trigger toolbar-button"
       :class="{ 'is-active': open || filterCount }"
       :title="t('article.list.more')"
       :aria-label="t('article.list.more')"
@@ -125,19 +140,27 @@ onBeforeUnmount(() => {
     <Teleport to="body">
       <div
         v-if="open"
+        class="list-options-backdrop overlay-scrim fixed inset-0"
+        :style="{ zIndex }"
+        aria-hidden="true"
+        @pointerdown.stop
+        @click="close(true)"
+      ></div>
+      <div
+        v-if="open"
         :id="id"
         ref="panel"
         role="dialog"
         tabindex="-1"
         :aria-labelledby="`${id}-title`"
-        class="overlay-popover fixed z-50 w-72 max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto overscroll-contain"
-        :style="position"
+        class="list-options overlay-popover fixed w-72 max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto overscroll-contain"
+        :style="{ ...position, zIndex }"
         @keydown.esc.stop.prevent="close(true)"
         @keydown.enter.stop
         @keydown.space.stop
       >
         <div
-          class="overlay-heading overlay-heading--soft flex flex-wrap items-center justify-between gap-x-2 px-3 py-2.5"
+          class="overlay-heading flex flex-wrap items-center justify-between gap-x-2 px-3 py-2.5"
         >
           <span :id="`${id}-title`" class="text-sm font-semibold">{{
             t('article.list.options')
@@ -145,10 +168,10 @@ onBeforeUnmount(() => {
         </div>
         <div class="space-y-2 px-3 pb-2">
           <fieldset class="min-w-0">
-            <legend class="mb-1 text-xs font-medium text-text-secondary">
+            <legend class="mb-1 text-xs font-semibold text-[var(--ui-muted)]">
               {{ t('article.list.sorting.label') }}
             </legend>
-            <div class="more-choices">
+            <div class="more-choices ui-segments">
               <label v-for="order in orders" :key="order" class="relative min-w-0 cursor-pointer">
                 <input
                   type="radio"
@@ -158,9 +181,10 @@ onBeforeUnmount(() => {
                   class="peer sr-only"
                   @change="emit('sort', order)"
                 />
-                <span class="more-choice">
+                <span class="more-choice ui-segment">
                   <component
                     :is="order === 'newest' ? PhSortDescending : PhSortAscending"
+                    :weight="sortOrder === order ? 'bold' : 'regular'"
                     :size="16"
                     aria-hidden="true"
                   />
@@ -170,10 +194,10 @@ onBeforeUnmount(() => {
             </div>
           </fieldset>
           <fieldset class="min-w-0">
-            <legend class="mb-1 text-xs font-medium text-text-secondary">
+            <legend class="mb-1 text-xs font-semibold text-[var(--ui-muted)]">
               {{ t('article.list.grouping.label') }}
             </legend>
-            <div class="more-choices">
+            <div class="more-choices ui-segments">
               <label v-for="mode in modes" :key="mode" class="relative min-w-0 cursor-pointer">
                 <input
                   type="radio"
@@ -183,7 +207,7 @@ onBeforeUnmount(() => {
                   class="peer sr-only"
                   @change="emit('group', mode)"
                 />
-                <span class="more-choice">
+                <span class="more-choice ui-segment">
                   {{ t(`article.list.grouping.${mode}`) }}
                 </span>
               </label>
@@ -192,6 +216,21 @@ onBeforeUnmount(() => {
           <p class="text-xs text-text-secondary">{{ t('article.list.appliesImmediately') }}</p>
         </div>
         <div class="overlay-divider border-t p-1.5">
+          <template v-if="mobile">
+            <button v-if="canFilterUnread" type="button" class="overlay-menu-item" :aria-pressed="unreadOnly" @click="close(true); emit('unread')">
+              <PhCircle :size="17" :weight="unreadOnly ? 'fill' : 'regular'" />
+              {{ t(unreadOnly ? 'setting.reading.showAllArticles' : 'setting.reading.showOnlyUnread') }}
+            </button>
+            <button type="button" class="overlay-menu-item" @click="close(true); emit('refresh')">
+              <PhArrowClockwise :size="17" /> {{ t('article.action.refresh') }}
+            </button>
+            <button type="button" class="overlay-menu-item" :disabled="markDisabled" @click="close(true); emit('mark')">
+              <PhCheckCircle :size="17" /> {{ t('article.action.markAllRead') }}
+            </button>
+            <button v-if="canClear" type="button" class="overlay-menu-item is-danger" @click="close(true); emit('clear')">
+              <PhTrash :size="17" /> {{ t('common.clearReadLater') }}
+            </button>
+          </template>
           <button
             type="button"
             class="overlay-menu-item"
@@ -200,11 +239,17 @@ onBeforeUnmount(() => {
               emit('filter');
             "
           >
-            <PhFunnel :size="16" :class="filterCount ? 'text-accent' : 'text-text-secondary'" />
+            <PhFunnel
+              :size="16"
+              :weight="filterCount ? 'fill' : 'regular'"
+              :class="filterCount ? 'text-accent' : 'text-text-secondary'"
+            />
             <span class="flex-1">{{ t('modal.filter.filter') }}</span>
-            <span v-if="filterCount" class="text-xs font-medium tabular-nums text-accent">{{
-              filterCount
-            }}</span>
+            <span
+              v-if="filterCount"
+              class="px-1 text-xs font-semibold tabular-nums text-[var(--ui-accent-text)]"
+              >{{ filterCount }}</span
+            >
             <PhCaretRight :size="14" class="text-text-secondary" />
           </button>
           <button
@@ -238,7 +283,7 @@ onBeforeUnmount(() => {
               emit('report');
             "
           >
-            <PhSparkle :size="16" class="text-accent" />
+            <PhSparkle weight="duotone" :size="16" class="text-accent" />
             <span class="flex-1">{{ t('article.report.title') }}</span>
             <PhCaretRight :size="14" class="text-text-secondary" />
           </button>
@@ -249,47 +294,47 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.more-trigger {
-  inline-size: 1.75rem;
-  min-block-size: 1.75rem;
+.list-options-backdrop {
+  display: none;
 }
-.more-trigger.is-active {
-  background: var(--overlay-hover);
-  color: var(--accent-color);
-}
+
 .more-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.5rem;
-  border-bottom: 1px solid var(--overlay-line);
+  --ui-control-height: 1.875rem;
 }
+
+.more-choices label {
+  flex: 1 1 auto;
+}
+
 .more-choice {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 2rem;
-  margin-bottom: -1px;
-  padding: 0.2rem 0.125rem;
-  border-bottom: 2px solid transparent;
-  color: var(--text-secondary);
+  height: 100%;
+  padding-inline: 0.25rem;
   font-size: 0.8125rem;
 }
-.more-choice:hover,
-.peer:checked + .more-choice {
-  color: var(--accent-color);
-}
-.peer:checked + .more-choice {
-  border-color: var(--accent-color);
-  font-weight: 600;
-}
-.peer:focus-visible + .more-choice {
-  border-radius: 0.2rem;
-  outline: 1px solid var(--accent-color);
-  outline-offset: -1px;
-}
-@media (pointer: coarse) {
-  .more-choice {
-    min-height: 2.75rem;
+
+@media (width < 768px), (pointer: coarse) {
+  .list-options-backdrop {
+    display: block;
+  }
+
+  .list-options {
+    top: auto !important;
+    left: 50% !important;
+    bottom: 0;
+    translate: -50% 0;
+    width: 100%;
+    max-width: 32rem;
+    max-height: 82dvh !important;
+    padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-radius: var(--overlay-dialog-radius) var(--overlay-dialog-radius) 0 0;
+  }
+
+  .more-choices {
+    --ui-control-height: 44px;
+  }
+
+  .overlay-menu-item {
+    min-height: 48px;
   }
 }
 </style>
