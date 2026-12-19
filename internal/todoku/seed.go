@@ -2,6 +2,7 @@
 package todoku
 
 import (
+	"encoding/json"
 	"log"
 	"os"
 	"path/filepath"
@@ -91,4 +92,75 @@ func MigrateSettings(db *database.DB, dataDir string) {
 	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
 		log.Printf("todoku: could not write migration marker: %v", err)
 	}
+}
+
+// v0.2.5 の初期設定（伊藤さん 2026-12-19、テスト中の友人の意見から）を、今の利用者にも一度だけ当てる。
+//   - 左の「メディアギャラリー」は見えなくする
+//   - AIの設定がある人は、記事右下のAIチャット欄をオンにする
+//   - 記事右上のボタン：「元の記事を見る」「ブラウザで開く」「Xに投稿」「LINEで送る」は隠す（設定で戻せる）。
+//     「この記事について話す」はボタンごと無くした
+//
+// 一度直したあとに利用者が戻した設定は変えない（印のファイル todoku_migrated_0.2.5）。
+var hiddenByDefault025 = map[string]bool{"view": true, "browser": true, "shareX": true, "shareLine": true}
+
+func MigrateSettings025(db *database.DB, dataDir string) {
+	marker := filepath.Join(dataDir, "todoku_migrated_0.2.5")
+	if _, err := os.Stat(marker); err == nil {
+		return
+	}
+	if err := db.SetSetting("image_gallery_enabled", "false"); err != nil {
+		log.Printf("todoku: could not update image_gallery_enabled: %v", err)
+		return
+	}
+	if profiles, err := db.GetAllAIProfilesWithoutKeys(); err == nil && len(profiles) > 0 {
+		if err := db.SetSetting("ai_chat_enabled", "true"); err != nil {
+			log.Printf("todoku: could not update ai_chat_enabled: %v", err)
+			return
+		}
+	}
+	if raw, _ := db.GetSetting("article_toolbar_layout"); raw != "" {
+		if updated, changed := hideToolbarButtons025(raw); changed {
+			if err := db.SetSetting("article_toolbar_layout", updated); err != nil {
+				log.Printf("todoku: could not update article_toolbar_layout: %v", err)
+				return
+			}
+		}
+	}
+	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
+		log.Printf("todoku: could not write migration marker: %v", err)
+	}
+}
+
+// hideToolbarButtons025 は、保存済みのボタンの並び（利用者が並べ替えたもの）で、
+// 初期で隠すことにしたボタンを隠し、「この記事について話す」（talk）を取り除く。
+// 並びが空（[]）なら画面側の初期値が使われるので、変えない。
+func hideToolbarButtons025(raw string) (string, bool) {
+	var items []map[string]any
+	if err := json.Unmarshal([]byte(raw), &items); err != nil || len(items) == 0 {
+		return raw, false
+	}
+	changed := false
+	out := make([]map[string]any, 0, len(items))
+	for _, item := range items {
+		id, _ := item["id"].(string)
+		if id == "talk" {
+			changed = true
+			continue
+		}
+		if hiddenByDefault025[id] {
+			if v, ok := item["visible"].(bool); !ok || v {
+				item["visible"] = false
+				changed = true
+			}
+		}
+		out = append(out, item)
+	}
+	if !changed {
+		return raw, false
+	}
+	b, err := json.Marshal(out)
+	if err != nil {
+		return raw, false
+	}
+	return string(b), true
 }

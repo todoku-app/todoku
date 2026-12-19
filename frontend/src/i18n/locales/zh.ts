@@ -239,7 +239,6 @@ const zh: TranslationMessages = {
     toolbar: {
       shareX: '分享到 X',
       shareLine: '通过 LINE 发送',
-      talk: '讨论这篇文章',
       customize: '自定义工具栏',
       preview: '工具栏预览',
       actionList: '文章操作',

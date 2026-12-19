@@ -247,7 +247,6 @@ const en: TranslationMessages = {
     toolbar: {
       shareX: 'Post to X',
       shareLine: 'Send with LINE',
-      talk: 'Talk about this article',
       customize: 'Customize Toolbar',
       preview: 'Toolbar preview',
       actionList: 'Article actions',

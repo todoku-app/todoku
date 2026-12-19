@@ -29,9 +29,10 @@ const suggested = computed(
   () => profiles.value.find((p) => p.is_default) ?? profiles.value[0]
 );
 
-function useForTranslation(profile: AIProfile, notify: boolean) {
+function useForTranslation(profile: AIProfile, notify: boolean, extra: Partial<SettingsData> = {}) {
   emit('update:settings', {
     ...props.settings,
+    ...extra,
     translation_provider: 'ai',
     ai_translation_profile_id: String(profile.id),
   });
@@ -46,10 +47,16 @@ onMounted(async () => {
 
 watch(profiles, (list) => {
   if (!knownIds) return;
+  const wasEmpty = knownIds.size === 0;
   const added = list.find((p) => !knownIds!.has(p.id));
   knownIds = new Set(list.map((p) => p.id));
+  // todoku v0.2.5：AIを初めて入れたら、記事右下のAIチャット欄もオンにする（アプリ側でも同じことをする）
+  const chat: Partial<SettingsData> =
+    added && wasEmpty && !props.settings.ai_chat_enabled ? { ai_chat_enabled: true } : {};
   if (added && !usingAI.value && !props.settings.ai_translation_profile_id) {
-    useForTranslation(added, true);
+    useForTranslation(added, true, chat);
+  } else if (chat.ai_chat_enabled) {
+    emit('update:settings', { ...props.settings, ...chat });
   }
 });
 </script>

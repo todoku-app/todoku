@@ -184,6 +184,7 @@ func main() {
 	log.Println("Database initialized successfully")
 	todoku.SeedDefaultFeeds(db, filepath.Dir(dbPath))
 	todoku.MigrateSettings(db, filepath.Dir(dbPath))
+	todoku.MigrateSettings025(db, filepath.Dir(dbPath))
 
 	// Initialize AI profile provider
 	profileProvider := ai.NewProfileProvider(db)

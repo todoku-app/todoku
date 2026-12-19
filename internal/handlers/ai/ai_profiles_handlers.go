@@ -182,6 +182,13 @@ func HandleCreateAIProfile(h *core.Handler, w http.ResponseWriter, r *http.Reque
 	invalidateTranslationProfile(h)
 	profile.APIKey = "" // Don't return API key in response
 
+	// todoku v0.2.5：AIを初めて入れた人は、記事右下のAIチャット欄を最初からオンにする
+	if all, err := h.DB.GetAllAIProfilesWithoutKeys(); err == nil && len(all) == 1 {
+		if err := h.DB.SetSetting("ai_chat_enabled", "true"); err != nil {
+			log.Printf("todoku: could not enable AI chat: %v", err)
+		}
+	}
+
 	w.WriteHeader(http.StatusCreated)
 	response.JSON(w, profile)
 }

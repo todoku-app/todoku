@@ -18,7 +18,6 @@ import {
   PhTextT,
   PhLinkSimple,
   PhArrowClockwise,
-  PhChatsCircle,
   PhXLogo,
   PhChatCircleText,
 } from '@phosphor-icons/vue';
@@ -58,7 +57,6 @@ const actionIcons: Record<ToolbarActionID, Component | string> = {
   reload: PhArrowClockwise,
   obsidian: '/assets/plugin_icons/obsidian.svg',
   notion: '/assets/plugin_icons/notion.svg',
-  talk: PhChatsCircle,
   shareX: PhXLogo,
   shareLine: PhChatCircleText,
 };

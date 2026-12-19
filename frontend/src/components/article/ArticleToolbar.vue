@@ -5,7 +5,7 @@ import { useSettings } from '@/composables/core/useSettings';
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import ArticleToolbarSettings from './ArticleToolbarSettings.vue';
 import { parseToolbarLayout, toolbarActions } from '@/utils/articleToolbar';
-import { talkAboutArticle, shareArticle } from '@/utils/todoku';
+import { shareArticle } from '@/utils/todoku';
 import {
   PhArrowLeft,
   PhX,
@@ -24,7 +24,6 @@ import {
   PhSlidersHorizontal,
   PhBookOpenText,
   PhSpinnerGap,
-  PhChatsCircle,
   PhXLogo,
   PhChatCircleText,
 } from '@phosphor-icons/vue';
@@ -41,14 +40,6 @@ async function closeToolbarSettings() {
   await nextTick();
   toolbarSettingsButton.value?.focus({ preventScroll: true });
 }
-// todoku: 記事のURLをコピーしてから、メンバーシップの掲示板を開く
-async function onTalk() {
-  const copied = await talkAboutArticle(props.article.url);
-  if (copied && window.showToast) {
-    window.showToast('記事のURLをコピーしました。掲示板に貼り付けてください', 'success');
-  }
-}
-
 
 onMounted(async () => {
   try {
@@ -341,15 +332,6 @@ async function copyTitle(article: Article) {
             class="w-[18px] h-[18px] sm:w-5 sm:h-5"
             alt="Notion"
           />
-        </button>
-        <button
-          v-if="action.id === 'talk'"
-          class="action-btn"
-          :title="t('article.toolbar.talk')"
-          :aria-label="t('article.toolbar.talk')"
-          @click="onTalk"
-        >
-          <PhChatsCircle :size="18" class="sm:w-5 sm:h-5" />
         </button>
         <button
           v-if="action.id === 'shareX'"

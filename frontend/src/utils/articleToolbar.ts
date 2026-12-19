@@ -11,13 +11,26 @@ export const toolbarActions = [
   { id: 'reload', label: 'article.action.reloadContent' },
   { id: 'obsidian', label: 'setting.plugins.obsidian.exportTo' },
   { id: 'notion', label: 'setting.plugins.notion.exportTo' },
-  { id: 'talk', label: 'article.toolbar.talk' },
   { id: 'shareX', label: 'article.toolbar.shareX' },
   { id: 'shareLine', label: 'article.toolbar.shareLine' },
 ] as const;
 
 // todoku: 最初に出すボタン。ほかは隠しておき、ツールバーの設定でいつでも戻せる
-const defaultHidden = new Set<string>(['readingMode', 'read', 'copyTitle', 'reload', 'obsidian', 'notion', 'copyLink']);
+// v0.2.5（伊藤さん 2026-12-19）：「元の記事を見る」「ブラウザで開く」「Xに投稿」「LINEで送る」も最初は隠す。
+// 「この記事について話す」（talk）はボタンごと無くした（保存済みの並びに残っていても無視される）
+const defaultHidden = new Set<string>([
+  'readingMode',
+  'read',
+  'copyTitle',
+  'reload',
+  'obsidian',
+  'notion',
+  'copyLink',
+  'view',
+  'browser',
+  'shareX',
+  'shareLine',
+]);
 
 export type ToolbarActionID = (typeof toolbarActions)[number]['id'];
 export interface ToolbarItem {

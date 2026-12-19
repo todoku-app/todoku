@@ -12,6 +12,11 @@ describe('article toolbar preferences', () => {
     // todoku: 足りないボタンは初期値で足す。readingMode は todoku では最初から隠す
     expect(layout).toContainEqual({ id: 'readingMode', visible: false });
     expect(layout).toContainEqual({ id: 'translation', visible: true });
+    // todoku v0.2.5：元の記事・ブラウザ・X・LINEも最初は隠す。「この記事について話す」は無い
+    for (const id of ['view', 'shareX', 'shareLine']) {
+      expect(layout).toContainEqual({ id, visible: false });
+    }
+    expect(parseToolbarLayout('[{"id":"talk"}]').some((item) => (item.id as string) === 'talk')).toBe(false);
   });
   it('ignores unknown IDs, duplicates, and malformed settings', () => {
     const layout = parseToolbarLayout(

@@ -56,7 +56,7 @@
   "full_text_fetch_enabled": true,
   "google_translate_endpoint": "translate.googleapis.com",
   "hover_mark_as_read": false,
-  "image_gallery_enabled": true,
+  "image_gallery_enabled": false,
   "language": "ja-JP",
   "last_global_refresh": "",
   "last_network_test": "",
