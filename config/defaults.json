@@ -159,7 +159,7 @@
   "translation_trigger_mode": "auto",
   "ui_font_family": "system",
   "ui_font_size": 16,
-  "update_check_enabled": false,
+  "update_check_enabled": true,
   "update_interval": 30,
   "window_height": "768",
   "window_maximized": "false",

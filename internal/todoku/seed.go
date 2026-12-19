@@ -131,6 +131,24 @@ func MigrateSettings025(db *database.DB, dataDir string) {
 	}
 }
 
+// MigrateSettings026 は v0.2.6 の初期値の変更を、今の利用者にも一度だけ当てる。
+//   - 起動したとき新しい版を確かめて、あれば知らせる（update_check_enabled）をオンに
+//
+// 一度当てたら印のファイルを置き、あとで利用者が戻した値は変えない。
+func MigrateSettings026(db *database.DB, dataDir string) {
+	marker := filepath.Join(dataDir, "todoku_migrated_0.2.6")
+	if _, err := os.Stat(marker); err == nil {
+		return
+	}
+	if err := db.SetSetting("update_check_enabled", "true"); err != nil {
+		log.Printf("todoku: could not update update_check_enabled: %v", err)
+		return
+	}
+	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
+		log.Printf("todoku: could not write migration marker: %v", err)
+	}
+}
+
 // hideToolbarButtons025 は、保存済みのボタンの並び（利用者が並べ替えたもの）で、
 // 初期で隠すことにしたボタンを隠し、「この記事について話す」（talk）を取り除く。
 // 並びが空（[]）なら画面側の初期値が使われるので、変えない。

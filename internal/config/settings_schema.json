@@ -27,7 +27,7 @@
     },
     "update_check_enabled": {
       "type": "bool",
-      "default": false,
+      "default": true,
       "category": "general",
       "encrypted": false,
       "frontend_key": "updateCheckEnabled"

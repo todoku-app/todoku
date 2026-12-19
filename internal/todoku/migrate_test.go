@@ -87,3 +87,26 @@ func TestMigrateSettings025WithoutAI(t *testing.T) {
 		t.Fatalf("toolbar %q", v)
 	}
 }
+
+func TestMigrateSettings026(t *testing.T) {
+	dir := t.TempDir()
+	db, err := database.NewDB(filepath.Join(dir, "rss.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Init(); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.SetSetting("update_check_enabled", "false")
+	MigrateSettings026(db, dir)
+	if v, _ := db.GetSetting("update_check_enabled"); v != "true" {
+		t.Fatalf("update check %q", v)
+	}
+	// 一度当てたら、利用者があとでオフにした値は変えない
+	_ = db.SetSetting("update_check_enabled", "false")
+	MigrateSettings026(db, dir)
+	if v, _ := db.GetSetting("update_check_enabled"); v != "false" {
+		t.Fatalf("second run changed it: %q", v)
+	}
+}
