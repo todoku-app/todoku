@@ -146,7 +146,7 @@
     },
     "translation_only_mode": {
       "type": "bool",
-      "default": false,
+      "default": true,
       "category": "translation",
       "encrypted": false,
       "frontend_key": "translationOnlyMode"
@@ -363,7 +363,7 @@
     },
     "ai_usage_limit": {
       "type": "string",
-      "default": "20000",
+      "default": "0",
       "category": "ai",
       "encrypted": false,
       "frontend_key": "aiUsageLimit"
@@ -447,7 +447,7 @@
     },
     "summary_enabled": {
       "type": "bool",
-      "default": true,
+      "default": false,
       "category": "summary",
       "encrypted": false,
       "frontend_key": "summaryEnabled"
@@ -790,7 +790,7 @@
     },
     "image_gallery_enabled": {
       "type": "bool",
-      "default": true,
+      "default": false,
       "category": "general",
       "encrypted": false,
       "frontend_key": "imageGalleryEnabled"
@@ -930,7 +930,7 @@
     },
     "auto_show_all_content": {
       "type": "bool",
-      "default": false,
+      "default": true,
       "category": "reading",
       "encrypted": false,
       "frontend_key": "autoShowAllContent"
@@ -1172,6 +1172,13 @@
       "category": "general",
       "encrypted": false,
       "frontend_key": "ticker_follow_system_theme"
+    },
+    "todoku_hide_paid_articles": {
+      "type": "bool",
+      "default": false,
+      "category": "reading",
+      "encrypted": false,
+      "frontend_key": "todoku_hide_paid_articles"
     }
   }
 }

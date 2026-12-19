@@ -236,6 +236,12 @@ const zh: TranslationMessages = {
       translatedSummary: '翻译后的摘要',
       translatingSummary: '正在翻译摘要...',
     },
+    // todoku v0.2.5：会員限定（サブスク）の記事
+    todoku: {
+      paidBadge: '会员专享',
+      paidBadgeTitle: '本文部分内容仅限付费会员',
+      paidNotice: '以下内容仅限会员。请在原网站继续阅读（付费）。',
+    },
     toolbar: {
       shareX: '分享到 X',
       shareLine: '通过 LINE 发送',
@@ -1563,6 +1569,9 @@ const zh: TranslationMessages = {
       showText: '显示文字',
       hoverMarkAsRead: '悬停标记为已读',
       hoverMarkAsReadDesc: '鼠标悬停在文章上时自动标记为已读（不适用于稍后阅读的文章）',
+      todokuHidePaidArticles: '在列表中隐藏会员专享文章',
+      todokuHidePaidArticlesDesc:
+        '隐藏中途转为付费会员内容的文章。关闭时仅显示“会员专享”标记。',
       imageGalleryEnabled: '启用多媒体库',
       imageGalleryEnabledDesc: '为图片、视频等媒体类订阅源启用多媒体瀑布流模式',
       showAdvancedSettings: '显示高级设置',

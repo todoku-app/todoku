@@ -33,6 +33,8 @@ function improvesOnFeedContent(feed: string, extracted: string): boolean {
 
 export function useFullArticle(options: Options) {
   const content = ref('');
+  // todoku v0.2.5：全文を取ったら会員限定だった（本文は冒頭だけが返ってくる）
+  const paid = ref(false);
   const loading = ref(false);
   let generation = 0;
   let controller: AbortController | null = null;
@@ -43,6 +45,7 @@ export function useFullArticle(options: Options) {
     controller?.abort();
     controller = null;
     content.value = '';
+    paid.value = false;
     loading.value = false;
     attempted = null;
   }
@@ -64,6 +67,7 @@ export function useFullArticle(options: Options) {
       if (!response.ok) throw new Error(`Full article: ${response.status}`);
       const data = await response.json();
       if (!current()) return;
+      if (data.todoku_paid === true) paid.value = true;
       if (typeof data.content !== 'string' || !data.content.trim())
         throw new Error('Empty article');
       if (automatic && !improvesOnFeedContent(options.rssContent(), data.content)) {
@@ -109,5 +113,10 @@ export function useFullArticle(options: Options) {
     reset();
     window.removeEventListener('article-content-reloaded', onReload);
   });
-  return { fullArticleContent: content, isFetchingFullArticle: loading, fetchFullArticle };
+  return {
+    fullArticleContent: content,
+    fullArticlePaid: paid,
+    isFetchingFullArticle: loading,
+    fetchFullArticle,
+  };
 }

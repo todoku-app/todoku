@@ -4,10 +4,12 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"MrRSS/internal/feed"
 	"MrRSS/internal/handlers/core"
 	"MrRSS/internal/handlers/response"
+	"MrRSS/internal/todoku/paywall"
 	"MrRSS/internal/utils/textutil"
 )
 
@@ -164,16 +166,28 @@ func HandleFetchFullArticle(h *core.Handler, w http.ResponseWriter, r *http.Requ
 	}
 
 	// Fetch full content
-	fullContent, err := h.FetchFullArticleContentContext(r.Context(), article.URL, feed)
+	fullContent, access, err := h.FetchFullArticleAccess(r.Context(), article.URL, feed)
 	if err != nil {
 		log.Printf("Error fetching full article content: %v", err)
 		response.Error(w, err, http.StatusInternalServerError)
 		return
 	}
 
-	response.JSON(w, map[string]string{
-		"content":  fullContent,
-		"feed_url": feedURL,
+	// todoku v0.2.5：会員限定かどうかを記録し、画面に知らせる（会員限定なら本文は冒頭だけ）
+	paid := access != nil && access.Paid
+	if access != nil {
+		paywall.Record(h.DB, article.ID, access.Paid, access.How)
+	} else if strings.TrimSpace(fullContent) != "" {
+		paywall.Record(h.DB, article.ID, false, "")
+	}
+	if paid && strings.TrimSpace(fullContent) == "" {
+		fullContent = article.OriginalSummary
+	}
+
+	response.JSON(w, map[string]any{
+		"content":     fullContent,
+		"feed_url":    feedURL,
+		"todoku_paid": paid,
 	})
 }
 

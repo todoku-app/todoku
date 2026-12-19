@@ -314,6 +314,12 @@ function handleImageError(event: Event) {
       >
         <span class="flex items-center gap-1.5 truncate flex-1 min-w-0 mr-2">
           <span class="font-medium text-accent">{{ article.feed_title }}</span>
+          <span
+            v-if="article.todoku_paid"
+            class="todoku-paid-badge"
+            :title="t('article.todoku.paidBadgeTitle')"
+            >{{ t('article.todoku.paidBadge') }}</span
+          >
           <template v-if="article.author && article.author !== article.feed_title">
             <span
               class="text-[11px] sm:text-[11px] text-text-secondary opacity-75 truncate max-w-[120px]"

@@ -244,6 +244,12 @@ const ja: TranslationMessages = {
       translatedSummary: '翻訳した要約',
       translatingSummary: '要約を翻訳しています...',
     },
+    // todoku v0.2.5：会員限定（サブスク）の記事
+    todoku: {
+      paidBadge: '会員限定',
+      paidBadgeTitle: '途中から会員（有料）向けになる記事です',
+      paidNotice: 'ここから先は会員限定です。続きは元の記事で（有料）',
+    },
     toolbar: {
       shareX: 'Xに投稿',
       shareLine: 'LINEで送る',
@@ -1613,6 +1619,9 @@ const ja: TranslationMessages = {
       hoverMarkAsRead: 'カーソルを合わせて既読にする',
       hoverMarkAsReadDesc:
         '記事にカーソルを合わせると自動で既読にします（あとで読む記事は対象外）',
+      todokuHidePaidArticles: '会員限定の記事を一覧から外す',
+      todokuHidePaidArticlesDesc:
+        '途中から会員（有料）向けになる記事を、一覧に出しません。オフのときは「会員限定」の印だけを付けます（Gazzetta・Corriere dello Sport などで見分けられます）',
       imageGalleryEnabled: 'メディアギャラリーを使う',
       imageGalleryEnabledDesc: 'メディア中心の媒体で、ウォーターフォール表示を使います',
       showAdvancedSettings: '詳細設定を表示',

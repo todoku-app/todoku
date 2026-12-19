@@ -367,3 +367,33 @@ select:focus {
 .line-height-fixed-32 {
   line-height: 32px !important;
 }
+
+/* todoku v0.2.5：会員限定（サブスク）の記事の印と、本文の最後の案内 */
+.todoku-paid-badge {
+  flex-shrink: 0;
+  display: inline-block;
+  border: 1px solid #d97706;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 600;
+  color: #b45309;
+  white-space: nowrap;
+}
+.dark-mode .todoku-paid-badge,
+.dark .todoku-paid-badge {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+.todoku-paid-notice {
+  margin-top: 1.25rem;
+  border-top: 1px dashed #d97706;
+  padding-top: 0.75rem;
+  font-size: 0.9em;
+  color: #b45309;
+}
+.dark-mode .todoku-paid-notice,
+.dark .todoku-paid-notice {
+  color: #fbbf24;
+}

@@ -244,6 +244,12 @@ const en: TranslationMessages = {
       translatedSummary: 'Translated summary',
       translatingSummary: 'Translating summary...',
     },
+    // todoku v0.2.5：会員限定（サブスク）の記事
+    todoku: {
+      paidBadge: 'Members only',
+      paidBadgeTitle: 'Part of this article is for paying subscribers',
+      paidNotice: 'The rest of this article is for subscribers. Continue on the original site (paid).',
+    },
     toolbar: {
       shareX: 'Post to X',
       shareLine: 'Send with LINE',
@@ -1612,6 +1618,9 @@ const en: TranslationMessages = {
       hoverMarkAsRead: 'Hover to Mark as Read',
       hoverMarkAsReadDesc:
         'Automatically mark articles as read when hovering over them (does not apply to Read Later articles)',
+      todokuHidePaidArticles: 'Hide members-only articles',
+      todokuHidePaidArticlesDesc:
+        'Hide articles that switch to subscriber-only content partway through. When off, they are only marked "Members only".',
       imageGalleryEnabled: 'Enable Multimedia Gallery',
       imageGalleryEnabledDesc: 'Enable multimedia waterfall mode for multimedia-focused feeds',
       showAdvancedSettings: 'Show Advanced Settings',

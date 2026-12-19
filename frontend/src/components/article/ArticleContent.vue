@@ -194,8 +194,12 @@ const showChatButton = computed(() => {
 const showFloatingToc = computed(() => appSettings.value.show_floating_toc);
 
 // Computed to check if full-text fetching should be shown
+// todoku v0.2.5：会員限定（サブスク）の記事。一覧で分かっていれば印が付いてくる。全文を取ったときにも分かる
+const isPaidArticle = computed(() => !!props.article?.todoku_paid || fullArticlePaid.value);
+
 const showFullTextButton = computed(() => {
   return (
+    !isPaidArticle.value &&
     appSettings.value.full_text_fetch_enabled &&
     !props.isLoadingContent &&
     props.article?.url &&
@@ -590,7 +594,7 @@ async function translateEntireArticle() {
   ]);
 }
 
-const { fullArticleContent, isFetchingFullArticle, fetchFullArticle } = useFullArticle({
+const { fullArticleContent, fullArticlePaid, isFetchingFullArticle, fetchFullArticle } = useFullArticle({
   article: () => props.article,
   rssContent: () => props.articleContent,
   enabled: () => appSettings.value.full_text_fetch_enabled,
@@ -1597,6 +1601,13 @@ onBeforeUnmount(() => {
               @force-translate="forceTranslateContent"
             />
 
+            <!-- todoku v0.2.5：会員限定の記事の印 -->
+            <p v-if="isPaidArticle" class="mb-3 -mt-1">
+              <span class="todoku-paid-badge" :title="t('article.todoku.paidBadgeTitle')">{{
+                t('article.todoku.paidBadge')
+              }}</span>
+            </p>
+
             <TranslationQueueStatus
               v-if="
                 translationEnabled &&
@@ -1650,6 +1661,11 @@ onBeforeUnmount(() => {
               :is-loading-content="isLoadingContent"
               @retry-load="handleRetryLoad"
             />
+
+            <!-- todoku v0.2.5：会員限定の記事は、媒体が無料で出している冒頭だけを出し、続きは元の記事へ案内する -->
+            <p v-if="isPaidArticle && !isLoadingContent" class="todoku-paid-notice">
+              {{ t('article.todoku.paidNotice') }}
+            </p>
 
             <!-- todoku: 何で訳したか -->
             <p

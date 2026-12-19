@@ -32,6 +32,7 @@ import (
 	"MrRSS/internal/routes"
 	"MrRSS/internal/singleinstance"
 	"MrRSS/internal/todoku"
+	"MrRSS/internal/todoku/paywall"
 	"MrRSS/internal/translation"
 	"MrRSS/internal/tray"
 	"MrRSS/internal/utils"
@@ -318,6 +319,8 @@ func main() {
 	// Expose the API to local integrations such as the mrrss-assistant skill.
 	// The listener is loopback-only and deliberately does not serve frontend assets.
 	todoku.StartYouTubePlayer()
+	// todoku v0.2.5：会員限定の記事を見分ける（会員限定の仕組みがある媒体の新しい記事を少しずつ確かめる）
+	paywall.StartChecker(bgCtx, db)
 
 	// todoku: 試験のときだけ、別の番号で開けるようにする（例 MRRSS_API_ADDR=127.0.0.1:1236）。
 	// ふだんは本家と同じ 127.0.0.1:1235。外からつながる番号は受け付けない。

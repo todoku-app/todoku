@@ -12,6 +12,7 @@ import (
 	"MrRSS/internal/handlers/core"
 	"MrRSS/internal/handlers/response"
 	"MrRSS/internal/models"
+	"MrRSS/internal/todoku/paywall"
 )
 
 // HandleArticles returns articles with filtering and pagination.
@@ -117,6 +118,7 @@ func HandleArticles(h *core.Handler, w http.ResponseWriter, r *http.Request) {
 		response.Error(w, err, http.StatusInternalServerError)
 		return
 	}
+	markPaidArticles(h, articles)
 	response.JSON(w, articles)
 }
 
@@ -258,4 +260,16 @@ func HandleImageGalleryArticles(h *core.Handler, w http.ResponseWriter, r *http.
 		return
 	}
 	response.JSON(w, articles)
+}
+
+// markPaidArticles は、会員限定と分かっている記事に印を付ける（todoku v0.2.5）。
+func markPaidArticles(h *core.Handler, articles []models.Article) {
+	ids := make([]int64, 0, len(articles))
+	for _, a := range articles {
+		ids = append(ids, a.ID)
+	}
+	paid := paywall.PaidArticles(h.DB, ids)
+	for i := range articles {
+		articles[i].TodokuPaid = paid[articles[i].ID]
+	}
 }

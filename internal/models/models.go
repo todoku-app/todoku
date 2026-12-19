@@ -76,6 +76,7 @@ type Article struct {
 	UniqueID              string    `json:"unique_id"`        // Feed-scoped provider item ID, GUID, or normalized URL identity
 	FeedItemGUID          string    `json:"-"`                // Source-supplied RSS/Atom/JSON item ID
 	FreshRSSItemID        string    `json:"freshrss_item_id"` // FreshRSS/Google Reader item ID for API operations
+	TodokuPaid            bool      `json:"todoku_paid,omitempty"` // todoku: 会員限定の記事（DBの列ではなく、一覧を返すときに入れる）
 }
 
 // DiscoveryArticle holds the stored article fields used during feed discovery.

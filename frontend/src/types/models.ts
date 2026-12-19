@@ -28,6 +28,7 @@ export interface Article {
   summary?: string; // Cached AI-generated summary
   original_summary?: string; // Summary/description provided by the RSS item
   freshrss_item_id?: string; // FreshRSS/Google Reader item ID
+  todoku_paid?: boolean; // todoku: 会員限定（サブスク）の記事
 }
 
 export interface Feed {

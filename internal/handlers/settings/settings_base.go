@@ -167,6 +167,7 @@ var AllSettings = []SettingDef{
 	{Key: "ticker_window_x", Encrypted: false},
 	{Key: "ticker_window_y", Encrypted: false},
 	{Key: "time_format", Encrypted: false},
+	{Key: "todoku_hide_paid_articles", Encrypted: false},
 	{Key: "translation_enabled", Encrypted: false},
 	{Key: "translation_only_mode", Encrypted: false},
 	{Key: "translation_provider", Encrypted: false},

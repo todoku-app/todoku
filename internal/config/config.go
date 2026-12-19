@@ -168,6 +168,7 @@ type Defaults struct {
 	TickerWindowX int                   `json:"ticker_window_x"`
 	TickerWindowY int                   `json:"ticker_window_y"`
 	TimeFormat string                   `json:"time_format"`
+	TodokuHidePaidArticles bool         `json:"todoku_hide_paid_articles"`
 	TranslationEnabled bool             `json:"translation_enabled"`
 	TranslationOnlyMode bool            `json:"translation_only_mode"`
 	TranslationProvider string          `json:"translation_provider"`
@@ -503,6 +504,8 @@ func GetString(key string) string {
 		return strconv.Itoa(defaults.TickerWindowY)
 	case "time_format":
 		return defaults.TimeFormat
+	case "todoku_hide_paid_articles":
+		return strconv.FormatBool(defaults.TodokuHidePaidArticles)
 	case "translation_enabled":
 		return strconv.FormatBool(defaults.TranslationEnabled)
 	case "translation_only_mode":

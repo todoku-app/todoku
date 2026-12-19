@@ -414,6 +414,12 @@ export const settingsSearchCatalog: Record<TabName, readonly SettingsSearchEntry
       setting: 'auto_show_all_content',
     },
     {
+      label: 'setting.reading.todokuHidePaidArticles',
+      parent: 'setting.tab.contentSettings',
+      description: 'setting.reading.todokuHidePaidArticlesDesc',
+      setting: 'todoku_hide_paid_articles',
+    },
+    {
       label: 'setting.reading.imageGalleryEnabled',
       parent: 'setting.tab.contentSettings',
       description: 'setting.reading.imageGalleryEnabledDesc',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { PhArticleNyTimes, PhImages } from '@phosphor-icons/vue';
+import { PhArticleNyTimes, PhImages, PhLockKey } from '@phosphor-icons/vue';
 import {
   SettingGroup,
   SettingWithToggle,
@@ -53,6 +53,16 @@ function updateSetting(key: keyof SettingsData, value: any) {
         />
       </SubSettingItem>
     </NestedSettingsContainer>
+
+    <!-- todoku v0.2.5：会員限定（サブスク）の記事を一覧から外す（初期値は外さない＝印だけ） -->
+    <SettingWithToggle
+      data-setting-id="setting.reading.todokuHidePaidArticles"
+      :icon="PhLockKey"
+      :title="t('setting.reading.todokuHidePaidArticles')"
+      :description="t('setting.reading.todokuHidePaidArticlesDesc')"
+      :model-value="settings.todoku_hide_paid_articles"
+      @update:model-value="updateSetting('todoku_hide_paid_articles', $event)"
+    />
 
     <SettingWithToggle
       data-setting-id="setting.reading.imageGalleryEnabled"

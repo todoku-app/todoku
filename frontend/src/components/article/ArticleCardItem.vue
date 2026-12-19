@@ -237,6 +237,12 @@ function handleImageError(event: Event) {
       <!-- Meta info -->
       <div class="card-meta">
         <span class="feed-name">{{ article.feed_title }}</span>
+        <span
+          v-if="article.todoku_paid"
+          class="todoku-paid-badge"
+          :title="t('article.todoku.paidBadgeTitle')"
+          >{{ t('article.todoku.paidBadge') }}</span
+        >
         <span class="publish-date" :title="formatArticleDateTime(article.published_at)">
           {{ formatDateWithI18n(article.published_at) }}
         </span>
