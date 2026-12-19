@@ -379,6 +379,15 @@ func main() {
 		}
 	}
 
+	// todoku v0.2.5：初めての起動（窓の大きさがまだ保存されていない）なら、画面に合わせて大きく開く。
+	// ここでは仮の大きさにしておき、起動の直後に画面の広さを見て決め直す（下の ApplicationStarted）。
+	firstLaunchWindow := todoku.IsUnsavedWindowState(restoredFromDB, windowX, windowY, windowWidth, windowHeight)
+	if firstLaunchWindow {
+		restoredFromDB = false
+		windowWidth = todoku.FirstLaunchFallbackWidth
+		windowHeight = todoku.FirstLaunchFallbackHeight
+	}
+
 	if maximized, err := db.GetSetting("window_maximized"); err == nil && maximized == "true" {
 		restoredMaximized = true
 		lastMaximized.Store(true)
@@ -421,6 +430,21 @@ func main() {
 
 	if !restoredFromDB {
 		mainWindow.Center()
+	}
+	if firstLaunchWindow && !restoredMaximized {
+		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(event *application.ApplicationEvent) {
+			screen, err := mainWindow.GetScreen()
+			if err != nil || screen == nil {
+				screen = app.Screen.GetPrimary()
+			}
+			if screen == nil {
+				return
+			}
+			w, h := todoku.FirstWindowSize(screen.WorkArea.Width, screen.WorkArea.Height)
+			log.Printf("todoku: first launch window %dx%d (work area %dx%d)", w, h, screen.WorkArea.Width, screen.WorkArea.Height)
+			mainWindow.SetSize(w, h)
+			mainWindow.Center()
+		})
 	}
 	if restoredMaximized && !startHidden {
 		mainWindow.Maximise()
