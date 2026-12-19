@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { PhDownloadSimple, PhBooks, PhImages, PhLockKey } from '@phosphor-icons/vue';
+import { PhDownloadSimple, PhBooks, PhImages, PhLockKey, PhSpeakerHigh } from '@phosphor-icons/vue';
 import {
   SettingGroup,
   SettingWithToggle,
@@ -74,6 +74,16 @@ function updateSetting(key: keyof SettingsData, value: boolean) {
       :description="t('setting.reading.relatedArticlesEnabledDesc')"
       :model-value="settings.related_articles_enabled"
       @update:model-value="updateSetting('related_articles_enabled', $event)"
+    />
+
+    <!-- todoku: 記事の読み上げ（初期値はオフ） -->
+    <SettingWithToggle
+      data-setting-id="setting.reading.todokuReadAloud"
+      :icon="PhSpeakerHigh"
+      :title="t('setting.reading.todokuReadAloud')"
+      :description="t('setting.reading.todokuReadAloudDesc')"
+      :model-value="settings.todoku_read_aloud_enabled"
+      @update:model-value="updateSetting('todoku_read_aloud_enabled', $event)"
     />
 
     <SettingWithToggle

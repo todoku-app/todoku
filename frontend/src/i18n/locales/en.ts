@@ -1674,6 +1674,8 @@ const en: TranslationMessages = {
       todokuHidePaidArticles: 'Hide members-only articles',
       todokuHidePaidArticlesDesc:
         'Hide articles that switch to subscriber-only content partway through. When off, they are only marked "Members only".',
+      todokuReadAloud: 'Read articles aloud',
+      todokuReadAloudDesc: 'Show a button that reads the article body aloud with a voice on this device. Off by default.',
       relatedArticlesEnabled: 'Show related articles',
       relatedArticlesEnabledDesc: 'Find related articles on this device as you reach the end of an article. Turn this off to skip the search.',
       imageGalleryEnabled: 'Enable Multimedia Gallery',

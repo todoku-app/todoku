@@ -157,6 +157,7 @@ export interface SettingsData {
   ticker_window_y: number;
   time_format: string;
   todoku_hide_paid_articles: boolean;
+  todoku_read_aloud_enabled: boolean;
   translation_enabled: boolean;
   translation_only_mode: boolean;
   translation_provider: string;

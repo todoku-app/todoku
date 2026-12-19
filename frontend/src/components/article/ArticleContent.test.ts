@@ -150,8 +150,18 @@ describe('reader translation recovery', () => {
     expect(header.find('button.select-text').exists()).toBe(false);
   });
 
-  it('reads only the rendered body and cancels playback when the full text replaces it', async () => {
+  it('todoku: hides read aloud unless it is turned on', async () => {
     mockTranslations(false, 'A summary', 'rss', { translation_enabled: 'false' });
+    const view = reader('<p>Body</p>', 'A summary');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(view.getComponent(ArticleTitle).props('canReadAloud')).toBe(false);
+  });
+
+  it('reads only the rendered body and cancels playback when the full text replaces it', async () => {
+    mockTranslations(false, 'A summary', 'rss', {
+      translation_enabled: 'false',
+      todoku_read_aloud_enabled: 'true',
+    });
     const engine = Object.assign(new EventTarget(), {
       getVoices: () => [{ lang: 'en-US', voiceURI: 'en', name: 'Local', localService: true }],
       speak: vi.fn(),

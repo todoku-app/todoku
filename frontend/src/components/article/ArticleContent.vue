@@ -625,8 +625,10 @@ const { fullArticleContent, fullArticlePaid, isFetchingFullArticle, fetchFullArt
   },
 });
 
+// todoku: 読み上げは初期値で隠す（元の言語の機械音声になりがちで、読者にはあまり要らない。伊藤さん 2026-12-20）
 const canReadAloud = computed(
-  () => !!displayContent.value && !props.isLoadingContent &&
+  () => appSettings.value.todoku_read_aloud_enabled === true &&
+    !!displayContent.value && !props.isLoadingContent &&
     !(translationOnlyMode.value && isTranslatingContent.value)
 );
 

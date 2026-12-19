@@ -438,6 +438,12 @@ export const settingsSearchCatalog: Record<TabName, readonly SettingsSearchEntry
       setting: 'related_articles_enabled',
     },
     {
+      label: 'setting.reading.todokuReadAloud',
+      parent: 'setting.tab.contentSettings',
+      description: 'setting.reading.todokuReadAloudDesc',
+      setting: 'todoku_read_aloud_enabled',
+    },
+    {
       label: 'setting.reading.imageGalleryEnabled',
       parent: 'setting.tab.contentSettings',
       description: 'setting.reading.imageGalleryEnabledDesc',

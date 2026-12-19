@@ -1625,6 +1625,8 @@ const zh: TranslationMessages = {
       todokuHidePaidArticles: '在列表中隐藏会员专享文章',
       todokuHidePaidArticlesDesc:
         '隐藏中途转为付费会员内容的文章。关闭时仅显示“会员专享”标记。',
+      todokuReadAloud: '朗读文章',
+      todokuReadAloudDesc: '显示使用本机语音朗读正文的按钮。默认关闭。',
       relatedArticlesEnabled: '显示相关文章',
       relatedArticlesEnabledDesc: '读到文末时，在本地查找并显示相关文章。关闭后将跳过查找。',
       imageGalleryEnabled: '启用多媒体库',

@@ -1705,6 +1705,9 @@ const ja: TranslationMessages = {
       relatedArticlesEnabledDesc:
         '記事の最後まで読んだとき、この端末の中から関連記事を探して表示します。オフにすると探しません。',
 
+      todokuReadAloud: '記事を読み上げる',
+      todokuReadAloudDesc:
+        '記事の本文を、この端末の声で読み上げるボタンを出します。元の言語の機械音声になることが多いので、初期値はオフです',
       relatedArticlesEnabled: '関連記事を表示する',
 
       relativeTimeMobile: '一覧では「○分前」、記事では正確な日時を表示します。',
