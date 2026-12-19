@@ -14,6 +14,7 @@ import (
 	"MrRSS/internal/models"
 	"MrRSS/internal/rsshub"
 	"MrRSS/internal/utils"
+	"MrRSS/internal/utils/httputil"
 
 	"github.com/antchfx/htmlquery"
 	"github.com/antchfx/xmlquery"
@@ -177,7 +178,7 @@ func (f *Fetcher) fetchAndSanitizeFeed(ctx context.Context, feedURL string, sour
 	// Add browser-like headers to avoid being blocked by Cloudflare and anti-bot protections
 	// Note: Don't set Accept-Encoding - let Go's http.Transport handle it automatically
 	// This ensures proper gzip decompression is applied
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+	req.Header.Set("User-Agent", httputil.BrowserUserAgent)
 	req.Header.Set("Accept", "application/rss+xml, application/xml, text/xml, application/atom+xml;q=0.9,*/*;q=0.8")
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9,zh-CN;q=0.8,zh;q=0.7")
 	req.Header.Set("DNT", "1")

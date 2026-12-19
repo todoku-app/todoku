@@ -54,7 +54,7 @@ func NewFetcher(db *database.DB) *Fetcher {
 	httpClient, err := httputil.CreateHTTPClientWithUserAgent(
 		"",
 		30*time.Second,
-		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+		httputil.BrowserUserAgent,
 	)
 	if err != nil {
 		// Fallback to default client if proxy setup fails
@@ -192,7 +192,7 @@ func (f *Fetcher) getHTTPClient(feed models.Feed) (*http.Client, error) {
 	client, err := httputil.CreateHTTPClientWithUserAgent(
 		proxyURL,
 		max(60*time.Second, f.retryTimeout()),
-		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+		httputil.BrowserUserAgent,
 	)
 	if err != nil {
 		return nil, err

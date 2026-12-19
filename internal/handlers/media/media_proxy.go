@@ -458,7 +458,7 @@ func HandleWebpageProxy(h *core.Handler, w http.ResponseWriter, r *http.Request)
 	}
 
 	// Set User-Agent to mimic a regular browser
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+	req.Header.Set("User-Agent", httputil.BrowserUserAgent)
 
 	// Forward some headers from the original request
 	if referer := r.Header.Get("Referer"); referer != "" {
@@ -1106,7 +1106,7 @@ func HandleWebpageResource(h *core.Handler, w http.ResponseWriter, r *http.Reque
 	}
 
 	// Set headers to mimic a browser
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+	req.Header.Set("User-Agent", httputil.BrowserUserAgent)
 	req.Header.Set("Referer", referer)
 	req.Header.Set("Accept", "*/*")
 	if value := r.Header.Get("Range"); value != "" {
@@ -1207,7 +1207,7 @@ func proxyMediaDirectly(ctx context.Context, client *http.Client, mediaURL, refe
 	}
 
 	// Set headers to bypass anti-hotlinking
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+	req.Header.Set("User-Agent", httputil.BrowserUserAgent)
 
 	// CRITICAL FIX: Use smart referer logic to handle cases where the original referer would be blocked
 	smartReferer := getSmartReferer(mediaURL, referer)

@@ -15,6 +15,12 @@ import (
 	"time"
 )
 
+// BrowserUserAgent は、媒体のサイトを読むときに名乗るブラウザ。
+// todoku v0.2.5：本家は Chrome/120（2023年）のままで、古いChromeを名乗る相手を断るサイト
+// （例：Barça Universal は Cloudflare で Chrome/129 以下に 520 を返す）で取得に失敗していた。
+// 版を上げるときに、ここの番号も新しいChromeに合わせる。
+const BrowserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+
 // InsecureSkipTLSVerifyEnv enables TLS certificate verification bypass for
 // private LAN services such as self-signed Ollama endpoints. It is intentionally
 // opt-in and environment-scoped.
@@ -233,6 +239,13 @@ func (t *UserAgentTransport) roundTripWithRetry(req *http.Request, useBrowserUA 
 		return resp, err
 	}
 
+	// todoku v0.2.5：Cloudflare が 520 などの「よく分からない失敗」を返したときも、
+	// ブラウザを名乗らないふつうの取得でもう一度だけ試す（ボット除けを破るものではない）。
+	if useBrowserUA && isCloudflareOddFailure(resp) {
+		resp.Body.Close()
+		return t.roundTripWithRetry(req, false)
+	}
+
 	if useBrowserUA && resp.StatusCode == 403 {
 		body, err := io.ReadAll(resp.Body)
 		resp.Body.Close()
@@ -263,4 +276,12 @@ func (t *UserAgentTransport) roundTripWithRetry(req *http.Request, useBrowserUA 
 	}
 
 	return resp, nil
+}
+
+// isCloudflareOddFailure は、Cloudflare が中継していて、520〜527 の「相手先との間の失敗」を返したかどうか。
+func isCloudflareOddFailure(resp *http.Response) bool {
+	if resp == nil || resp.StatusCode < 520 || resp.StatusCode > 527 {
+		return false
+	}
+	return strings.EqualFold(resp.Header.Get("Server"), "cloudflare")
 }
