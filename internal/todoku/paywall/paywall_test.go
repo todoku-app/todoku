@@ -33,8 +33,8 @@ func TestDetect(t *testing.T) {
 }
 
 func TestLead(t *testing.T) {
-	page := `<head><meta name="description" content=""><meta property="og:description" content="Il ds racconta il mercato"></head>`
-	if got := Lead(page); got != "Il ds racconta il mercato" {
+	page := `<head><meta name="description" content=""><meta property="og:description" content="L&#039;ex ds racconta il &quot;mercato&quot;"></head>`
+	if got := Lead(page); got != `L'ex ds racconta il "mercato"` {
 		t.Fatalf("got %q", got)
 	}
 }

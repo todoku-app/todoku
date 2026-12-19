@@ -23,6 +23,7 @@ package paywall
 import (
 	"context"
 	"database/sql"
+	"html"
 	"io"
 	"log"
 	"net/http"
@@ -70,7 +71,8 @@ func Detect(page, pageURL string) (paid bool, how string) {
 func Lead(page string) string {
 	for _, tag := range reMetaDescription.FindAllString(page, -1) {
 		if m := reMetaContent.FindStringSubmatch(tag); m != nil {
-			if text := strings.TrimSpace(m[1]); text != "" {
+			// 属性の中は文字参照（&#039; など）のままなので戻す。画面に出すときにもう一度だけ変換する
+			if text := strings.TrimSpace(html.UnescapeString(m[1])); text != "" {
 				return text
 			}
 		}
