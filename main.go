@@ -296,8 +296,14 @@ func main() {
 			if runtime.GOOS == "linux" {
 				return nil
 			}
+			// todoku v0.2.5：試験で別の番号（MRRSS_API_ADDR）を使うときは、ふだんのtodokuと別のアプリとして動かす
+			// （同じ名前だと、ふだんのtodokuが前に出るだけで、試験用が起動しないため）
+			uniqueID := "com.calcismo.todoku"
+			if custom := os.Getenv("MRRSS_API_ADDR"); strings.HasPrefix(custom, "127.0.0.1:") {
+				uniqueID += ".test-" + strings.TrimPrefix(custom, "127.0.0.1:")
+			}
 			return &application.SingleInstanceOptions{
-				UniqueID:      "com.calcismo.todoku",
+				UniqueID:      uniqueID,
 				EncryptionKey: encryptionKey,
 				OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
 					log.Printf("Second instance detected, bringing window to front")
