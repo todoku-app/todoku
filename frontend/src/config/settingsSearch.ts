@@ -1145,6 +1145,7 @@ export const settingsSearchCatalog: Record<TabName, readonly SettingsSearchEntry
   ],
   about: [
     { label: 'setting.about.version' },
+    { label: 'setting.about.sourceCode', literals: ['GitHub'] },
     { label: 'setting.about.reportIssue' },
     { label: 'setting.about.sponsorProject', literals: ['Ko-fi'] },
     { label: 'setting.update.checkForUpdates', hideOnMobile: true },

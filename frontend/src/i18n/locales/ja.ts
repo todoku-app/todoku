@@ -1114,6 +1114,9 @@ const ja: TranslationMessages = {
         'todokuは、オープンソースのRSSリーダー「MrRSS」（© 2026 MrRSS / DevXDojo）をもとに、カルチョイズムが日本語向けに作り直したものです。',
       description: '海外サッカーのニュースを、日本語で。',
       license: 'MrRSSと同じく、GPL-3.0ライセンスのオープンソースです。',
+      noWarranty:
+        'このアプリは無保証です。詳しくはGPL-3.0ライセンス（第15条・第16条）をご覧ください。',
+      sourceCode: 'todokuのソースコード（GitHub）',
       reportIssue: '元のMrRSS（GitHub）',
       sponsorProject: '元のMrRSSの作者を支援',
       version: 'バージョン',

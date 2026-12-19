@@ -17,6 +17,8 @@ import { openInBrowser } from '@/utils/browser';
 const { t } = useI18n();
 // todoku: 問題の報告先は元のMrRSSではないので、元のリポジトリ（GPLの出どころ）を示す
 const issuesUrl = 'https://github.com/DevXDojo/MrRSS';
+// todoku: todoku自身のソースコード（GPL-3.0で公開）
+const sourceUrl = 'https://github.com/todoku-app/todoku';
 const sponsorUrl = 'https://ko-fi.com/ch3nyang';
 
 interface UpdateInfo {
@@ -115,6 +117,19 @@ function formatBytes(bytes: number): string {
             />
             {{ checkingUpdates ? t('common.checking') : t('setting.update.checkForUpdates') }}
           </button>
+          <!-- todoku: todoku自身のソースコードへのリンク（GPL-3.0） -->
+          <a
+            :href="sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="about-action"
+            data-setting-id="setting.about.sourceCode"
+            @click.left.exact.prevent="openInBrowser(sourceUrl)"
+          >
+            <PhGithubLogo :size="16" aria-hidden="true" />
+            {{ t('setting.about.sourceCode') }}
+            <PhArrowUpRight :size="12" aria-hidden="true" />
+          </a>
           <a
             :href="issuesUrl"
             target="_blank"
@@ -216,6 +231,7 @@ function formatBytes(bytes: number): string {
     <footer class="about-footer">
       <p>{{ t('setting.about.copyright') }}</p>
       <p>{{ t('setting.about.license') }}</p>
+      <p>{{ t('setting.about.noWarranty') }}</p>
     </footer>
   </section>
 </template>
