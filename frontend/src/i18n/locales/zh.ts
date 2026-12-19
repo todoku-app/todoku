@@ -240,7 +240,7 @@ const zh: TranslationMessages = {
     todoku: {
       paidBadge: '会员专享',
       paidBadgeTitle: '本文部分内容仅限付费会员',
-      paidNotice: '以下内容仅限会员。请在原网站继续阅读（付费）。',
+      paidNotice: '以下内容仅限会员。',
     },
     toolbar: {
       shareX: '分享到 X',

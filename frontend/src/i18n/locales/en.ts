@@ -248,7 +248,7 @@ const en: TranslationMessages = {
     todoku: {
       paidBadge: 'Members only',
       paidBadgeTitle: 'Part of this article is for paying subscribers',
-      paidNotice: 'The rest of this article is for subscribers. Continue on the original site (paid).',
+      paidNotice: 'The rest of this article is for subscribers.',
     },
     toolbar: {
       shareX: 'Post to X',

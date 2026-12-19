@@ -248,7 +248,7 @@ const ja: TranslationMessages = {
     todoku: {
       paidBadge: '会員限定',
       paidBadgeTitle: '途中から会員（有料）向けになる記事です',
-      paidNotice: 'ここから先は会員限定です。続きは元の記事で（有料）',
+      paidNotice: 'ここから先は会員限定です',
     },
     toolbar: {
       shareX: 'Xに投稿',
