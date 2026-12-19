@@ -1175,7 +1175,7 @@
     },
     "todoku_hide_paid_articles": {
       "type": "bool",
-      "default": false,
+      "default": true,
       "category": "reading",
       "encrypted": false,
       "frontend_key": "todoku_hide_paid_articles"

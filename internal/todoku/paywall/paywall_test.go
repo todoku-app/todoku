@@ -71,6 +71,8 @@ func TestHideAndRestorePaidArticles(t *testing.T) {
 	a, b, c := ids["https://www.gazzetta.it/a"], ids["https://www.gazzetta.it/b"], ids["https://www.gazzetta.it/c"]
 	// c は利用者が自分で非表示にした会員限定の記事
 	_ = db.SetArticleHidden(c, true)
+	// 「外さない（印だけ）」にした人
+	_ = db.SetSetting("todoku_hide_paid_articles", "false")
 
 	Record(db, a, true, "jsonld")
 	Record(db, b, false, "")
@@ -83,7 +85,7 @@ func TestHideAndRestorePaidArticles(t *testing.T) {
 		_ = db.QueryRow(`SELECT is_hidden FROM articles WHERE id = ?`, id).Scan(&h)
 		return h
 	}
-	// 初期値（外さない）：印だけで、一覧からは外さない
+	// オフ：印だけで、一覧からは外さない
 	if hidden(a) || hidden(b) {
 		t.Fatal("must not hide by default")
 	}
@@ -99,5 +101,20 @@ func TestHideAndRestorePaidArticles(t *testing.T) {
 	}
 	if !hidden(c) {
 		t.Fatal("article hidden by the reader must stay hidden")
+	}
+}
+
+func TestHidePaidArticlesIsOnByDefault(t *testing.T) {
+	dir := t.TempDir()
+	db, err := database.NewDB(filepath.Join(dir, "rss.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Init(); err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := db.GetSetting("todoku_hide_paid_articles"); v != "true" {
+		t.Fatalf("default %q", v)
 	}
 }

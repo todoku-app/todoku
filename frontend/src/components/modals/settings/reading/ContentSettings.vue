@@ -54,7 +54,7 @@ function updateSetting(key: keyof SettingsData, value: any) {
       </SubSettingItem>
     </NestedSettingsContainer>
 
-    <!-- todoku v0.2.5：会員限定（サブスク）の記事を一覧から外す（初期値は外さない＝印だけ） -->
+    <!-- todoku v0.2.5：会員限定（サブスク）の記事を一覧から外す（初期値はオン＝外す。オフなら印だけ） -->
     <SettingWithToggle
       data-setting-id="setting.reading.todokuHidePaidArticles"
       :icon="PhLockKey"

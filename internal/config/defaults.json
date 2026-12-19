@@ -149,7 +149,7 @@
   "ticker_window_x": -10000,
   "ticker_window_y": -10000,
   "time_format": "locale",
-  "todoku_hide_paid_articles": false,
+  "todoku_hide_paid_articles": true,
   "translation_enabled": true,
   "translation_only_mode": true,
   "translation_provider": "google",
