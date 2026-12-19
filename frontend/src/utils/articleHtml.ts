@@ -51,6 +51,7 @@ export function sanitizeArticleHTML(html: string | null | undefined, featuredVid
     .querySelectorAll('img')
     .forEach((img) => img.setAttribute('referrerpolicy', 'no-referrer'));
   removeReadMoreLinks(fragment);
+  removeLoadingNotices(fragment);
   const template = document.createElement('template');
   template.content.append(fragment);
   return template.innerHTML;
@@ -118,5 +119,25 @@ function removeReadMoreLinks(root: DocumentFragment): void {
       parent.remove();
       parent = next;
     }
+  });
+}
+
+// todoku v0.2.5：同じURLに次の記事を積み上げるページ（Mundo Deportivo など）の「読み込み中」の札と
+// コメント欄のボタンを出さない。新しく取る本文はアプリ側で取り除くが、前の版で保存した本文にも残っているため。
+const loadingNoticeSelector = '#infinite-loading, .infinite-loading, .c-detail__comments';
+const loadingNoticePhrases = new Set([
+  'cargando siguiente contenido',
+  'cargando más contenido',
+  'mostrar comentarios',
+  'loading next article',
+  'loading next story',
+]);
+
+function removeLoadingNotices(root: DocumentFragment): void {
+  root.querySelectorAll(loadingNoticeSelector).forEach((el) => el.remove());
+  root.querySelectorAll('p, div, span, button').forEach((el) => {
+    if (el.children.length > 0) return;
+    const text = (el.textContent || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.…]+$/u, '');
+    if (loadingNoticePhrases.has(text)) el.remove();
   });
 }

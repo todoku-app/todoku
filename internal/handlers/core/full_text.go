@@ -92,6 +92,7 @@ func (h *Handler) FetchFullArticleContentContext(ctx context.Context, articleURL
 		matcher, _ := cascadia.Compile(options.RemoveSelector)
 		doc.FindMatcher(matcher).Remove()
 	}
+	keepFirstStackedArticle(doc)
 	normalizeArticleImages(doc, base)
 	if strings.TrimSpace(options.ContentSelector) != "" {
 		matcher, _ := cascadia.Compile(options.ContentSelector)
@@ -108,7 +109,7 @@ func (h *Handler) FetchFullArticleContentContext(ctx context.Context, articleURL
 			fragment, _ := goquery.OuterHtml(selection)
 			fragments.WriteString(fragment)
 		})
-		content := textutil.PrepareArticleContent(fragments.String(), base.String())
+		content := textutil.PrepareArticleContent(removePageNoise(fragments.String()), base.String())
 		if content == "" {
 			return "", fmt.Errorf("content selector produced empty content")
 		}
@@ -137,6 +138,7 @@ func (h *Handler) FetchFullArticleContentContext(ctx context.Context, articleURL
 			content = `<p><img src="` + html.EscapeString(imageURL.String()) + `" alt=""></p>` + content
 		}
 	}
+	content = removePageNoise(content)
 	content = textutil.PrepareArticleContent(content, base.String())
 	if strings.TrimSpace(content) == "" {
 		return "", fmt.Errorf("no readable article content")

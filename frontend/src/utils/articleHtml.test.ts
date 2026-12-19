@@ -88,3 +88,13 @@ describe('read-more links', () => {
     expect(html).toContain('la entrevista con Flick');
   });
 });
+
+describe('loading notices of stacked pages', () => {
+  it('removes "Cargando siguiente contenido..." saved by older versions', () => {
+    const html = sanitizeArticleHTML(
+      '<p>Texto del artículo.</p><p> Mostrar comentarios </p><p id="infinite-loading">Cargando siguiente contenido...\n</p>'
+    );
+    expect(html).toContain('Texto del artículo.');
+    expect(html).not.toMatch(/Cargando siguiente|Mostrar comentarios/);
+  });
+});
