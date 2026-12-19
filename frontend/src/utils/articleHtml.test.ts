@@ -67,3 +67,24 @@ describe('article HTML rendering boundary', () => {
     expect(body.content.textContent).toBe('Keep this');
   });
 });
+
+// todoku v0.2.5：配信に入っている「続きを読む」を出さない
+describe('read-more links', () => {
+  it('removes standalone read-more links and their empty paragraphs', () => {
+    const html = sanitizeArticleHTML(
+      '<p>Texto.</p><p><a href="https://as.com/x" target="_blank">Seguir leyendo</a></p><img src="https://img.example/a.jpg">' +
+        '<p><a href="https://www.mundodeportivo.com/y">Leer más</a></p>' +
+        '<p>Testo <a href="https://x.it">Continua a leggere »</a></p>' +
+        '<p><a class="more-link" href="https://w.example/z">Continue reading <span>Title</span></a></p>'
+    );
+    expect(html).not.toMatch(/Seguir leyendo|Leer más|Continua a leggere|Continue reading/);
+    expect(html).toContain('<p>Texto.</p>');
+    expect(html).toContain('Testo');
+    expect(html).toContain('<img');
+    expect(html).not.toContain('<p></p>');
+  });
+  it('keeps ordinary links', () => {
+    const html = sanitizeArticleHTML('<p>Lee <a href="https://as.com/a">la entrevista con Flick</a> aquí.</p>');
+    expect(html).toContain('la entrevista con Flick');
+  });
+});
