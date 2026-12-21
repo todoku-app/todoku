@@ -1065,6 +1065,7 @@ const zh: TranslationMessages = {
         usingAI: '翻译使用的 AI：{name}（{model}）',
         fallback: '翻译失败时，该段会自动改用 Google 翻译。',
         usingGoogle: '翻译：Google 翻译（未使用 AI）',
+        improve: '改善翻译（免费，5 分钟）',
         useThis: '使用「{name}」翻译',
         switched: '已改用「{name}」翻译',
       },

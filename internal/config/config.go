@@ -171,6 +171,7 @@ type Defaults struct {
 	TimeFormat string                   `json:"time_format"`
 	TodokuHidePaidArticles bool         `json:"todoku_hide_paid_articles"`
 	TodokuReadAloudEnabled bool         `json:"todoku_read_aloud_enabled"`
+	TodokuTranslationBanner string      `json:"todoku_translation_banner"`
 	TranslationEnabled bool             `json:"translation_enabled"`
 	TranslationOnlyMode bool            `json:"translation_only_mode"`
 	TranslationProvider string          `json:"translation_provider"`
@@ -512,6 +513,8 @@ func GetString(key string) string {
 		return strconv.FormatBool(defaults.TodokuHidePaidArticles)
 	case "todoku_read_aloud_enabled":
 		return strconv.FormatBool(defaults.TodokuReadAloudEnabled)
+	case "todoku_translation_banner":
+		return defaults.TodokuTranslationBanner
 	case "translation_enabled":
 		return strconv.FormatBool(defaults.TranslationEnabled)
 	case "translation_only_mode":

@@ -158,6 +158,7 @@ export interface SettingsData {
   time_format: string;
   todoku_hide_paid_articles: boolean;
   todoku_read_aloud_enabled: boolean;
+  todoku_translation_banner: string;
   translation_enabled: boolean;
   translation_only_mode: boolean;
   translation_provider: string;

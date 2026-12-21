@@ -10,6 +10,8 @@ import EditFeedModal from './components/modals/feed/EditFeedModal.vue';
 import SettingsModal from './components/modals/SettingsModal.vue';
 import DiscoverFeedsModal from './components/modals/discovery/DiscoverFeedsModal.vue';
 import ClubPickerModal from './components/modals/todoku/ClubPickerModal.vue';
+import TranslationSetupModal from './components/modals/todoku/TranslationSetupModal.vue';
+import TodokuTranslationBanner from './components/common/TodokuTranslationBanner.vue';
 import UpdateAvailableDialog from './components/modals/update/UpdateAvailableDialog.vue';
 import ContextMenu from './components/common/ContextMenu.vue';
 import ConfirmDialog from './components/modals/common/ConfirmDialog.vue';
@@ -337,6 +339,12 @@ async function checkClubPicker() {
     // 窓口が無いときは何もしない
   }
 }
+// todoku v0.2.8：「翻訳を良くする（無料・5分）」の画面（右下の案内と、設定の「AI」から開く）
+const showTranslationSetup = ref(false);
+window.addEventListener('show-translation-setup', () => {
+  showSettings.value = false;
+  showTranslationSetup.value = true;
+});
 function onClubPickerClosed(added: number) {
   showClubPicker.value = false;
   if (added > 0) {
@@ -494,6 +502,16 @@ function onFeedUpdated(): void {
       class="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto"
     />
     <ClubPickerModal v-if="showClubPicker" @close="onClubPickerClosed" />
+    <TodokuTranslationBanner
+      v-if="!mobileControls"
+      :paused="showSettings || showClubPicker || showTranslationSetup"
+      @open="showTranslationSetup = true"
+    />
+    <TranslationSetupModal
+      v-if="showTranslationSetup"
+      @close="showTranslationSetup = false"
+      @switched="store.fetchArticles()"
+    />
     <AddFeedModal v-if="showAddFeed" @close="showAddFeed = false" @added="onFeedAdded" />
     <EditFeedModal
       v-if="showEditFeed && feedToEdit"

@@ -1149,6 +1149,7 @@ const ja: TranslationMessages = {
         usingAI: '翻訳に使っているAI：{name}（{model}）',
         fallback: 'うまく訳せないときは、その文だけ自動でGoogle翻訳に切り替わります。',
         usingGoogle: '翻訳：Google翻訳（AIは使っていません）',
+        improve: '翻訳を良くする（無料・5分）',
         useThis: '「{name}」で翻訳する',
         switched: '翻訳に「{name}」を使うようにしました',
       },

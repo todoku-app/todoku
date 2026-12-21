@@ -1094,6 +1094,7 @@ const en: TranslationMessages = {
         usingAI: 'Translating with: {name} ({model})',
         fallback: 'If a translation fails, that text switches to Google Translate automatically.',
         usingGoogle: 'Translation: Google Translate (no AI)',
+        improve: 'Improve translation (free, 5 min)',
         useThis: 'Translate with "{name}"',
         switched: 'Now translating with "{name}"',
       },

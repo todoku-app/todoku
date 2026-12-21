@@ -1193,6 +1193,13 @@
       "category": "reading",
       "encrypted": false,
       "frontend_key": "todoku_read_aloud_enabled"
+    },
+    "todoku_translation_banner": {
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "encrypted": false,
+      "frontend_key": "todoku_translation_banner"
     }
   }
 }

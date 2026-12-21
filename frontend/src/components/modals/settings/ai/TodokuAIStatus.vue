@@ -39,6 +39,11 @@ function useForTranslation(profile: AIProfile, notify: boolean, extra: Partial<S
   if (notify) window.showToast(t('setting.ai.todokuStatus.switched', { name: profile.name }), 'success');
 }
 
+// todoku v0.2.8：APIキーを貼るだけの「翻訳を良くする」画面を開く
+function openTranslationSetup() {
+  window.dispatchEvent(new CustomEvent('show-translation-setup'));
+}
+
 let knownIds: Set<number> | null = null;
 onMounted(async () => {
   await fetchProfiles();
@@ -81,6 +86,15 @@ watch(profiles, (list) => {
       </template>
       <template v-else>
         <p class="font-medium">{{ t('setting.ai.todokuStatus.usingGoogle') }}</p>
+        <button
+          v-if="!suggested"
+          type="button"
+          class="mt-2 rounded bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent/80"
+          data-test="open-translation-setup"
+          @click="openTranslationSetup"
+        >
+          {{ t('setting.ai.todokuStatus.improve') }}
+        </button>
         <button
           v-if="suggested"
           type="button"
