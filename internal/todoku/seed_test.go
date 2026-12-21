@@ -42,8 +42,8 @@ func TestClubSetsLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(sets) != 6 {
-		t.Fatalf("want 6 clubs, got %d", len(sets))
+	if len(sets) != 5 { // コモは v0.2.7 で外した（伊藤さん 2026-12-21）
+		t.Fatalf("want 5 clubs, got %d", len(sets))
 	}
 	for _, c := range sets {
 		if c.ID == "" || c.Name == "" || len(c.Feeds) == 0 {
@@ -53,11 +53,11 @@ func TestClubSetsLoad(t *testing.T) {
 }
 
 func TestDefaultFeedsHaveNoCalcismoCategory(t *testing.T) {
-	if len(defaultFeeds) != 10 {
-		t.Fatalf("基本セットは10媒体（セリエA・移籍8、動画2）: %d", len(defaultFeeds))
+	if len(defaultFeeds) != 13 {
+		t.Fatalf("基本セットは13媒体（セリエA・移籍6、読み物5、動画2）: %d", len(defaultFeeds))
 	}
 	for _, f := range defaultFeeds {
-		if f.Category != SerieACategory && f.Category != VideoCategory {
+		if f.Category != SerieACategory && f.Category != VideoCategory && f.Category != ReadingCategory {
 			t.Errorf("想定外のカテゴリ: %s %s", f.Title, f.Category)
 		}
 	}

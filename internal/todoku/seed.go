@@ -15,16 +15,24 @@ import (
 const SerieACategory = "セリエA・移籍"
 const VideoCategory = "動画"
 
+// 読み物（伊藤さん決定 2026-12-21）：長文の分析・コラム・クラブ経営など、開いたときに驚きがあるもの
+const ReadingCategory = "読み物"
+
 var defaultFeeds = []models.Feed{
 	// todoku v0.2.4：「カルチョイズム・伊藤」（カルチョイズムと伊藤のnote）は初期では入れない（伊藤さん 2026-12-15）
-	{Title: "Gazzetta 移籍", URL: "https://www.gazzetta.it/dynamic-feed/rss/section/Calciomercato.xml", Category: SerieACategory},
+	// todoku v0.2.7：Gazzetta 移籍は会員限定がほとんどで、初期設定では一覧から消えるので外す。
+	// DiMarzio Caffè は更新が止まっているので外す（伊藤さん 2026-12-21。登録済みの人のものは消さない）
 	{Title: "CdS 移籍", URL: "https://www.corrieredellosport.it/rss/calcio/calcio-mercato", Category: SerieACategory},
 	{Title: "TMW 主要", URL: "https://www.tuttomercatoweb.com/rss/?s=pp", Category: SerieACategory},
 	{Title: "TMW 独占", URL: "https://www.tuttomercatoweb.com/rss/?s=esclusiva", Category: SerieACategory},
 	{Title: "TMW 公式", URL: "https://www.tuttomercatoweb.com/rss/?s=ufficiale", Category: SerieACategory},
 	{Title: "ANSA", URL: "https://www.ansa.it/sito/notizie/sport/calcio/calcio_rss.xml", Category: SerieACategory},
 	{Title: "DiMarzio 移籍", URL: "https://www.gianlucadimarzio.com/rss/?section=2", Category: SerieACategory},
-	{Title: "DiMarzio Caffè", URL: "https://www.gianlucadimarzio.com/rss/?section=51", Category: SerieACategory},
+	{Title: "l'Ultimo Uomo", URL: "https://www.ultimouomo.com/feed", Category: ReadingCategory},
+	{Title: "Rivista Undici", URL: "https://www.rivistaundici.com/feed/", Category: ReadingCategory},
+	{Title: "Sportellate", URL: "https://www.sportellate.it/feed/", Category: ReadingCategory},
+	{Title: "Contrasti", URL: "https://www.rivistacontrasti.it/feed/", Category: ReadingCategory},
+	{Title: "Calcio e Finanza", URL: "https://www.calcioefinanza.it/feed/", Category: ReadingCategory},
 	{Title: "セリエA公式", URL: "https://www.youtube.com/feeds/videos.xml?channel_id=UCBJeMCIeLQos7wacox4hmLQ", Category: VideoCategory},
 	{Title: "Gazzetta 動画", URL: "https://www.youtube.com/feeds/videos.xml?channel_id=UCTqO84FIYftBhoKByK54l7A", Category: VideoCategory},
 }
