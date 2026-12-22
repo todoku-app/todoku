@@ -1200,6 +1200,13 @@
       "category": "general",
       "encrypted": false,
       "frontend_key": "todoku_translation_banner"
+    },
+    "todoku_translation_ai_order": {
+      "type": "string",
+      "default": "",
+      "category": "ai",
+      "encrypted": false,
+      "frontend_key": "todoku_translation_ai_order"
     }
   }
 }

@@ -170,6 +170,7 @@ var AllSettings = []SettingDef{
 	{Key: "time_format", Encrypted: false},
 	{Key: "todoku_hide_paid_articles", Encrypted: false},
 	{Key: "todoku_read_aloud_enabled", Encrypted: false},
+	{Key: "todoku_translation_ai_order", Encrypted: false},
 	{Key: "todoku_translation_banner", Encrypted: false},
 	{Key: "translation_enabled", Encrypted: false},
 	{Key: "translation_only_mode", Encrypted: false},

@@ -7,14 +7,8 @@ import TodokuAIStatus from './TodokuAIStatus.vue';
 const profiles = [
   { id: 1, name: 'ChatGPT', model: 'gpt-6-luna', is_default: true },
   { id: 2, name: 'Claude', model: 'claude-haiku-5-5', is_default: false },
+  { id: 3, name: 'Gemini', model: 'gemini-3.5-flash-lite', is_default: false },
 ];
-
-const BaseSelect = {
-  props: ['modelValue', 'options'],
-  emits: ['update:modelValue'],
-  template:
-    '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select>',
-};
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -30,30 +24,52 @@ async function mountWith(settings: Record<string, unknown>) {
     props: { settings: settings as any },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'ja', messages: { ja } })],
-      stubs: { BaseSelect, SettingGroup: { template: '<div><slot /></div>' } },
+      stubs: { SettingGroup: { template: '<div><slot /></div>' } },
     },
   });
   await flushPromises();
   return w;
 }
+const lastUpdate = (w: any) => w.emitted('update:settings')!.at(-1)![0];
 
-it('lets you pick the AI for translation right here', async () => {
-  const w = await mountWith({ translation_provider: 'ai', ai_translation_profile_id: '1' });
-  const select = w.get('[data-test=translation-choice] select');
-  expect((select.element as HTMLSelectElement).value).toBe('1');
-  expect(select.text()).toContain('Google翻訳（AIを使わない）');
-  await select.setValue('2');
-  const updated = w.emitted('update:settings')!.at(-1)![0] as any;
-  expect(updated).toMatchObject({ translation_provider: 'ai', ai_translation_profile_id: '2' });
+it('shows the order with Google Translate fixed at the end', async () => {
+  const w = await mountWith({
+    translation_provider: 'ai',
+    ai_translation_profile_id: '1',
+    todoku_translation_ai_order: '1,2',
+  });
+  const items = w.findAll('[data-test=order-item]').map((i) => i.text());
+  expect(items[0]).toContain('ChatGPT');
+  expect(items[1]).toContain('Claude');
+  expect(w.get('[data-test=order-google]').text()).toContain('Google翻訳');
+  expect(w.get('[data-test=add]').text()).toContain('Gemini');
 });
 
-it('can switch back to Google Translate, and shows Google when not using AI', async () => {
-  const w = await mountWith({ translation_provider: 'ai', ai_translation_profile_id: '2' });
-  await w.get('[data-test=translation-choice] select').setValue('google');
-  expect((w.emitted('update:settings')!.at(-1)![0] as any).translation_provider).toBe('google');
+it('moves Claude up, which also makes it the translation AI', async () => {
+  const w = await mountWith({
+    translation_provider: 'ai',
+    ai_translation_profile_id: '1',
+    todoku_translation_ai_order: '1,2',
+  });
+  await w.findAll('[data-test=move-up]')[1].trigger('click');
+  expect(lastUpdate(w)).toMatchObject({
+    translation_provider: 'ai',
+    ai_translation_profile_id: '2',
+    todoku_translation_ai_order: '2,1',
+  });
+});
 
-  const g = await mountWith({ translation_provider: 'google', ai_translation_profile_id: '2' });
-  expect((g.get('[data-test=translation-choice] select').element as HTMLSelectElement).value).toBe(
-    'google'
-  );
+it('adds an unused AI at the end', async () => {
+  const w = await mountWith({ translation_provider: 'ai', ai_translation_profile_id: '1' });
+  await w.get('[data-test=add]').trigger('click');
+  expect(lastUpdate(w)).toMatchObject({ todoku_translation_ai_order: '1,2' });
+});
+
+it('removing the last AI goes back to Google Translate', async () => {
+  const w = await mountWith({ translation_provider: 'ai', ai_translation_profile_id: '1' });
+  await w.get('[data-test=remove]').trigger('click');
+  expect(lastUpdate(w)).toMatchObject({
+    translation_provider: 'google',
+    todoku_translation_ai_order: '',
+  });
 });

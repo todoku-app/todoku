@@ -152,6 +152,7 @@
   "time_format": "locale",
   "todoku_hide_paid_articles": true,
   "todoku_read_aloud_enabled": false,
+  "todoku_translation_ai_order": "",
   "todoku_translation_banner": "",
   "translation_enabled": true,
   "translation_only_mode": true,

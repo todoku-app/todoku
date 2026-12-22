@@ -6,10 +6,11 @@ import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { PhTranslate } from '@phosphor-icons/vue';
 import { SettingGroup } from '@/components/settings';
-import BaseSelect from '@/components/common/BaseSelect.vue';
 import { useAIProfiles } from '@/composables/ai/useAIProfiles';
 import type { SettingsData } from '@/types/settings';
 import type { AIProfile } from '@/types/aiProfile';
+import { PhArrowDown, PhArrowUp } from '@phosphor-icons/vue';
+import { effectiveOrder, moveInOrder, settingsForOrder } from '@/utils/todokuAIOrder';
 
 const props = defineProps<{ settings: SettingsData }>();
 const emit = defineEmits<{ 'update:settings': [settings: SettingsData] }>();
@@ -28,25 +29,27 @@ const translationProfile = computed<AIProfile | undefined>(() => {
 });
 const suggested = computed(() => profiles.value.find((p) => p.is_default) ?? profiles.value[0]);
 
-// todoku v0.2.9：翻訳に使うAIを、この枠で直接選ぶ（「コンテンツ」の翻訳の設定と同じ値）
-const GOOGLE = 'google';
-const choiceOptions = computed(() => [
-  ...profiles.value.map((p) => ({ value: String(p.id), label: `${p.name}（${p.model}）` })),
-  { value: GOOGLE, label: t('setting.ai.todokuStatus.googleOption') },
-]);
-const choice = computed(() =>
-  translationProfile.value ? String(translationProfile.value.id) : GOOGLE
+// todoku v0.3.0：翻訳に使うAIの順番（上から順に使い、だめなら次へ、最後はGoogle翻訳）
+const order = computed(() => effectiveOrder(props.settings, profiles.value));
+const orderedProfiles = computed(() =>
+  order.value
+    .map((id) => profiles.value.find((p) => p.id === id))
+    .filter((p): p is AIProfile => !!p)
 );
-function choose(value: string | number) {
-  const v = String(value);
-  if (v === choice.value) return;
-  if (v === GOOGLE) {
-    emit('update:settings', { ...props.settings, translation_provider: 'google' });
-    window.showToast(t('setting.ai.todokuStatus.switchedGoogle'), 'success');
-    return;
-  }
-  const profile = profiles.value.find((p) => String(p.id) === v);
-  if (profile) useForTranslation(profile, true);
+const unusedProfiles = computed(() => profiles.value.filter((p) => !order.value.includes(p.id)));
+function saveOrder(ids: number[]) {
+  emit('update:settings', { ...props.settings, ...settingsForOrder(ids) });
+}
+function move(index: number, delta: -1 | 1) {
+  saveOrder(moveInOrder(order.value, index, delta));
+}
+function removeFromOrder(id: number) {
+  const next = order.value.filter((x) => x !== id);
+  saveOrder(next);
+  if (next.length === 0) window.showToast(t('setting.ai.todokuStatus.switchedGoogle'), 'success');
+}
+function addToOrder(id: number) {
+  saveOrder([...order.value, id]);
 }
 
 function useForTranslation(profile: AIProfile, notify: boolean, extra: Partial<SettingsData> = {}) {
@@ -117,18 +120,75 @@ watch(profiles, (list) => {
           {{ t('setting.ai.todokuStatus.improve') }}
         </button>
       </template>
-      <div
-        v-if="profiles.length > 0"
-        class="mt-2 flex flex-wrap items-center gap-2"
-        data-test="translation-choice"
-      >
-        <span class="text-xs text-text-secondary">{{ t('setting.ai.todokuStatus.choose') }}</span>
-        <BaseSelect
-          :model-value="choice"
-          :options="choiceOptions"
-          width="w-56 sm:w-72"
-          @update:model-value="choose"
-        />
+      <div v-if="profiles.length > 0" class="mt-3" data-test="translation-order">
+        <p class="text-xs font-medium">{{ t('setting.ai.todokuStatus.orderTitle') }}</p>
+        <p class="mt-0.5 text-xs text-text-secondary">
+          {{ t('setting.ai.todokuStatus.orderHelp') }}
+        </p>
+        <ol class="mt-2 space-y-1">
+          <li
+            v-for="(profile, index) in orderedProfiles"
+            :key="profile.id"
+            class="flex items-center gap-2 rounded border border-border px-2 py-1.5"
+            data-test="order-item"
+          >
+            <span class="w-5 text-center text-xs font-semibold text-accent">{{ index + 1 }}</span>
+            <span class="min-w-0 flex-1 truncate">
+              {{ profile.name }}
+              <span class="text-xs text-text-secondary">（{{ profile.model }}）</span>
+            </span>
+            <button
+              type="button"
+              class="rounded p-1 hover:bg-bg-tertiary disabled:opacity-30"
+              :disabled="index === 0"
+              :aria-label="t('setting.ai.todokuStatus.moveUp')"
+              data-test="move-up"
+              @click="move(index, -1)"
+            >
+              <PhArrowUp :size="14" />
+            </button>
+            <button
+              type="button"
+              class="rounded p-1 hover:bg-bg-tertiary disabled:opacity-30"
+              :disabled="index === orderedProfiles.length - 1"
+              :aria-label="t('setting.ai.todokuStatus.moveDown')"
+              data-test="move-down"
+              @click="move(index, 1)"
+            >
+              <PhArrowDown :size="14" />
+            </button>
+            <button
+              type="button"
+              class="rounded px-2 py-0.5 text-xs text-text-secondary hover:bg-bg-tertiary"
+              data-test="remove"
+              @click="removeFromOrder(profile.id)"
+            >
+              {{ t('setting.ai.todokuStatus.remove') }}
+            </button>
+          </li>
+          <li
+            class="flex items-center gap-2 rounded border border-dashed border-border px-2 py-1.5 text-text-secondary"
+            data-test="order-google"
+          >
+            <span class="w-5 text-center text-xs">{{ orderedProfiles.length + 1 }}</span>
+            <span class="flex-1 text-xs">{{ t('setting.ai.todokuStatus.lastGoogle') }}</span>
+          </li>
+        </ol>
+        <div v-if="unusedProfiles.length" class="mt-2">
+          <p class="text-xs text-text-secondary">{{ t('setting.ai.todokuStatus.unused') }}</p>
+          <div class="mt-1 flex flex-wrap gap-2">
+            <button
+              v-for="profile in unusedProfiles"
+              :key="profile.id"
+              type="button"
+              class="rounded-md border border-border px-2 py-1 text-xs hover:bg-bg-tertiary"
+              data-test="add"
+              @click="addToOrder(profile.id)"
+            >
+              ＋ {{ profile.name }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </SettingGroup>

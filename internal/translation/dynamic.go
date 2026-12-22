@@ -27,6 +27,9 @@ type DynamicTranslator struct {
 	mu                 sync.RWMutex
 	cachedProvider     Provider
 	cachedProviderName string
+	// todoku v0.3.0：翻訳のAIの順番（2つ以上のときだけ）
+	cachedChain []*aiProvider
+	chainLoaded bool
 }
 
 // NewDynamicTranslator creates a new dynamic translator that uses the given settings provider.
@@ -68,6 +71,11 @@ func (t *DynamicTranslator) LookupCachedTranslation(ctx context.Context, text, t
 	if t.cache == nil {
 		return "", false, nil
 	}
+	if _, isAI := provider.(*aiProvider); isAI {
+		if chain := t.getChain(); len(chain) >= 2 {
+			return t.lookupChainCache(ctx, chain, text, targetLang)
+		}
+	}
 	// todoku: 英語が混ざった古い訳は、無かったことにして訳し直す。どの担当の訳かも記録する
 	cached, engine, found, err := t.lookupCache(provider, text, targetLang)
 	if found {
@@ -93,6 +101,13 @@ func (t *DynamicTranslator) TranslateContext(ctx context.Context, text, targetLa
 		if converted, handled, err := convertChineseScript(text, targetLang); handled {
 			RecordEngine(ctx, EngineGoogle)
 			return converted, err
+		}
+	}
+
+	// todoku v0.3.0：AIが2つ以上並んでいれば、順番に回す
+	if _, isAI := provider.(*aiProvider); isAI {
+		if chain := t.getChain(); len(chain) >= 2 {
+			return t.translateChain(ctx, chain, text, targetLang)
 		}
 	}
 
@@ -211,6 +226,8 @@ func (t *DynamicTranslator) InvalidateCache() {
 	defer t.mu.Unlock()
 	t.cachedProvider = nil
 	t.cachedProviderName = ""
+	t.cachedChain = nil
+	t.chainLoaded = false
 }
 
 // SetProfileProvider sets the AI profile provider for translation
@@ -221,4 +238,6 @@ func (t *DynamicTranslator) SetProfileProvider(profileProvider *ai.ProfileProvid
 	// Clear cache to force re-creation with new profile
 	t.cachedProvider = nil
 	t.cachedProviderName = ""
+	t.cachedChain = nil
+	t.chainLoaded = false
 }

@@ -55,14 +55,68 @@ func (t *DynamicTranslator) TranslateArticleBatch(ctx context.Context, article B
 	if !ok {
 		return nil, false, ErrBatchUnavailable
 	}
+	// todoku v0.3.0：AIが2つ以上並んでいれば、順番に回す
+	if chain := t.getChain(); len(chain) >= 2 {
+		return t.translateBatchChain(ctx, chain, article, texts, target, force, cacheOnly, usage)
+	}
+	return t.translateBatchWith(ctx, selected.translator, article, texts, target, force, cacheOnly, usage, nil)
+}
 
+// translateBatchChain asks each AI in order for the paragraphs still missing.
+func (t *DynamicTranslator) translateBatchChain(ctx context.Context, chain []*aiProvider, article BatchContext, texts []string, target string, force, cacheOnly bool, usage *ai.UsageTracker) ([]BatchResult, bool, error) {
+	var results []BatchResult
+	if cacheOnly {
+		for _, p := range chain {
+			res, complete, _ := t.translateBatchWith(ctx, p.translator, article, texts, target, force, true, usage, results)
+			if res != nil {
+				results = res
+			}
+			if complete {
+				return results, true, nil
+			}
+		}
+		return results, false, nil
+	}
+	var lastErr error = errAllAICooling
+	for _, p := range chain {
+		if translationRest.resting(p) {
+			continue
+		}
+		res, complete, err := t.translateBatchWith(ctx, p.translator, article, texts, target, force, false, usage, results)
+		if res != nil {
+			results = res
+		}
+		if ctx.Err() != nil {
+			return results, false, ctx.Err()
+		}
+		if err == nil && complete {
+			translationRest.ok(p)
+			return results, true, nil
+		}
+		if errors.Is(err, ErrBatchUsageLimit) {
+			return results, false, err
+		}
+		if err == nil {
+			err = errBatchIncomplete
+		}
+		translationRest.failed(p, err)
+		lastErr = err
+	}
+	return results, false, lastErr
+}
+
+// translateBatchWith translates with one AI. Paragraphs already done in prior are kept.
+func (t *DynamicTranslator) translateBatchWith(ctx context.Context, trans *AITranslator, article BatchContext, texts []string, target string, force, cacheOnly bool, usage *ai.UsageTracker, prior []BatchResult) ([]BatchResult, bool, error) {
 	contextJSON, _ := json.Marshal(article)
-	trans := selected.translator
 	cacheProvider := "ai:article:" + hashText(trans.Endpoint+"\x00"+trans.Model+"\x00"+trans.SystemPrompt+"\x00"+trans.CustomHeaders)
 	results := make([]BatchResult, len(texts))
+	copy(results, prior)
 	var missing []numberedTranslation
 	cacheKeys := make(map[int]string)
 	for i, text := range texts {
+		if results[i].Text != "" || results[i].Skipped {
+			continue
+		}
 		if !force && !GetLanguageDetector().ShouldTranslateFullText(text, target) {
 			results[i] = BatchResult{Text: text, Skipped: true}
 			continue
