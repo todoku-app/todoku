@@ -79,3 +79,10 @@ it('shows no technical words on the screen', () => {
     expect(text).not.toContain(word);
   expect(text).toContain('APIキー（AIを使うための鍵）');
 });
+
+it('has detailed steps for beginners that say the defaults are fine and no card is needed', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  const steps = mountModal().get('[data-test=detailed-steps]').text();
+  expect(steps).toContain('出てきたまま');
+  expect(steps).toContain('カードの登録');
+});

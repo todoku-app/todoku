@@ -41,7 +41,7 @@ export function explainSetupError(code: string | undefined): string {
     case 'authentication_failed':
     case 'configuration_invalid':
     case 'provider_rejected_request':
-      return 'APIキーが正しくないようです。Googleのページでコピーし直して、もう一度貼ってください（途中で切れていないか、前後に余計な文字が入っていないか）。';
+      return 'APIキーが正しくないようです。Googleのページでコピーし直して、もう一度貼ってください（途中で切れていないか、前後に余計な文字が入っていないか）。作ったばかりのAPIキーは、使えるまで1分ほどかかることがあります。1分待ってから、もう一度「試す」を押してみてください。';
     case 'rate_limited':
     case 'usage_limit_reached':
       return 'Geminiの無料枠の回数を使い切っているようです。少し時間をおいてから、もう一度試してください（1日分は日本時間の夕方5時ごろに戻ります）。';

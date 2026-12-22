@@ -141,6 +141,41 @@ async function tryIt() {
         >
           Googleのページを開く
         </button>
+        <details class="mt-3 rounded border border-border p-3 text-sm" data-test="detailed-steps">
+          <summary class="cursor-pointer font-medium">くわしい手順（初めての方へ）</summary>
+          <ol class="mt-2 list-decimal space-y-1.5 pl-5 leading-relaxed text-text-secondary">
+            <li>
+              上の「Googleのページを開く」を押すと、ブラウザで「Google AI
+              Studio」というGoogleのページが開きます。
+            </li>
+            <li>ふだんGmailなどで使っているGoogleのアカウントでログインします。</li>
+            <li>
+              初めてのときは、利用規約の確認が出ます。読んで同意すると、最初のAPIキーが自動で作られることがあります。一覧にAPIキーがもう出ていれば、それを使えば大丈夫です（5へ）。
+            </li>
+            <li>
+              一覧に何もなければ「APIキーを作成」（英語の画面なら「Create API
+              key」）を押します。キーの名前やプロジェクトを聞かれたら、<strong>出てきたまま（初めから入っているもの）で大丈夫です</strong>。名前は自分が見分けるためのもので、翻訳には関係しません。分かりやすくしたい人は「todoku」と入れてもかまいません。
+            </li>
+            <li>APIキーの横にある「コピー」のボタンを押します（長い英数字の文字列です）。</li>
+            <li>todokuに戻り、下の②に貼って、③「試す」を押します。</li>
+          </ol>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-text-secondary">
+            <li>
+              <strong>カードの登録や支払いの設定は要りません</strong
+              >。そうした案内が出ても、何も入れずに閉じて、無料のまま進めてください。
+            </li>
+            <li>
+              英語の画面で分かりにくいときは、ブラウザの翻訳（右クリック
+              →「日本語に翻訳」）を使うと読みやすくなります。
+            </li>
+            <li>
+              作ったばかりのAPIキーは、使えるようになるまで1分ほどかかることがあります。「正しくない」と出たら、1分待ってからもう一度「試す」を押してください。
+            </li>
+            <li>
+              APIキーはパスワードと同じです。人に見せたり、AIとのチャットに貼ったりしないでください。見られてしまったら、同じページで消して作り直せます。
+            </li>
+          </ul>
+        </details>
       </section>
 
       <section>
@@ -150,7 +185,7 @@ async function tryIt() {
             v-model="apiKey"
             :type="showKey ? 'text' : 'password'"
             class="input-field min-w-0 flex-1"
-            placeholder="AIza で始まる文字列"
+            placeholder="コピーしたAPIキーを貼る"
             autocomplete="off"
             spellcheck="false"
             aria-label="APIキー"
