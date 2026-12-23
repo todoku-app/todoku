@@ -186,7 +186,7 @@ func (t *AITranslator) translateNumbered(ctx context.Context, article json.RawMe
 	if t.SystemPrompt != "" && t.SystemPrompt != defaultTranslationPrompt {
 		system += " Apply these preferences to the wording, preserving the requested response format: " + t.SystemPrompt
 	}
-	prompt := fmt.Sprintf("Translate the numbered segments into %s. %s Use the article fields only as context. Return only a JSON object {\"segments\":[{\"id\":0,\"text\":\"translation\"}]} with every supplied ID exactly once. Do not merge or omit segments.\n%s", getLanguageName(target), translationQualityRules, input)
+	prompt := fmt.Sprintf("Translate the numbered segments into %s. %s Use the article fields only as context. Return only a JSON object {\"segments\":[{\"id\":0,\"text\":\"translation\"}]} with every supplied ID exactly once. Each text is the final translation only, with no comments or explanations. Do not merge or omit segments.\n%s", getLanguageName(target), translationQualityRules, input)
 	result, err := t.client.RequestWithConfigContext(ai.WithUsageTracking(ctx, usage), ai.RequestConfig{
 		Model: t.Model, SystemPrompt: system, UserPrompt: prompt, Temperature: 0.2, MaxTokens: 3200, Fast: true, // todoku: 翻訳は考える処理を最小にして速く
 	})
@@ -232,7 +232,7 @@ var translationMarker = regexp.MustCompile(`⟦\d+⟧|⟪\d+|\d+⟫`)
 
 // ValidTranslatedSegment checks that the reader can restore its inline elements.
 func ValidTranslatedSegment(source, translated string) bool {
-	if strings.TrimSpace(translated) == "" {
+	if strings.TrimSpace(translated) == "" || LooksLikeAICommentary(source, translated) {
 		return false
 	}
 	markers := func(text string) map[string]int {

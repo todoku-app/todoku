@@ -35,3 +35,18 @@ func TestDecodeFeedBodyPrefersXMLDeclarationEncoding(t *testing.T) {
 		t.Fatalf("parsed title = %q, want %q", parsed.Title, "创业邦")
 	}
 }
+
+// todoku v0.3.3：Mundo Deportivo のように、宣言も charset も無い UTF-8 のフィードを化けさせない
+func TestDecodeFeedBodyDefaultsToUTF8WithoutCharset(t *testing.T) {
+	body := []byte(`<rss><channel><item><title>El Barça es fútbol total</title><dc:creator>Sergi Solé Rodríguez</dc:creator></item></channel></rss>`)
+	decoded, err := decodeFeedBody(body, "application/xml")
+	if err != nil || !strings.Contains(decoded, "El Barça es fútbol total") || !strings.Contains(decoded, "Solé") {
+		t.Fatalf("got %q, %v", decoded, err)
+	}
+	// 本当に Latin-1 で、UTF-8 として正しくない並びのフィードは、これまでどおり判定に回す
+	latin1 := []byte("<rss><channel><title>Bar\xe7a</title></channel></rss>")
+	decoded, _ = decodeFeedBody(latin1, "application/xml")
+	if !strings.Contains(decoded, "Barça") {
+		t.Fatalf("latin1 feed: %q", decoded)
+	}
+}

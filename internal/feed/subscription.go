@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"MrRSS/internal/models"
 	"MrRSS/internal/rsshub"
@@ -134,6 +135,13 @@ func decodeFeedBody(body []byte, contentType string) (string, error) {
 			}
 			return normalizeDecodedXMLEncoding(string(decoded)), nil
 		}
+	}
+
+	// todoku v0.3.3：XMLの宣言にも Content-Type にも文字コードが書かれていないときは、XMLの決まり（UTF-8）に従う。
+	// 書かれていないのにHTMLの判定に回すと Windows-1252 とみなされ、Mundo Deportivo の
+	// 「Barça」が「BarÃ§a」に化けていた。UTF-8として正しくない並びのときだけ、これまでどおり判定に回す。
+	if !strings.Contains(strings.ToLower(contentType), "charset=") && utf8.Valid(body) {
+		return normalizeDecodedXMLEncoding(strings.TrimPrefix(string(body), "\ufeff")), nil
 	}
 
 	reader, err := htmlcharset.NewReader(bytes.NewReader(body), contentType)

@@ -93,6 +93,9 @@ func (t *AITranslator) Translate(text, targetLang string) (string, error) {
 
 const defaultTranslationPrompt = "You are a translator. Translate the given text accurately. Output ONLY the translated text, nothing else."
 
+// todoku v0.3.3：独り言（考え直し・原文の説明）を書かないよう、毎回はっきり伝える
+const todokuNoCommentaryRule = "Give one final translation only. Do not think aloud, explain, comment, correct yourself, offer alternatives or quote the source."
+
 // TranslateContext allows abandoned reader work to cancel its AI request.
 func (t *AITranslator) TranslateContext(ctx context.Context, text, targetLang string) (string, error) {
 	if text == "" {
@@ -106,7 +109,7 @@ func (t *AITranslator) TranslateContext(ctx context.Context, text, targetLang st
 	if systemPrompt == "" {
 		systemPrompt = defaultTranslationPrompt
 	}
-	userPrompt := fmt.Sprintf("Translate to %s. %s\n\n%s", langName, translationQualityRules, text)
+	userPrompt := fmt.Sprintf("Translate to %s. %s %s\n\n%s", langName, translationQualityRules, todokuNoCommentaryRule, text)
 
 	// Use the universal client which handles format detection automatically
 	result, err := t.client.RequestWithConfigContext(ctx, ai.RequestConfig{
@@ -125,6 +128,10 @@ func (t *AITranslator) TranslateContext(ctx context.Context, text, targetLang st
 	// 1) remove model thinking blocks if they leaked into main content
 	// Preserve quotations from the original text.
 	translated := ai.RemoveThinkingTags(result.Content)
+	// todoku v0.3.3：AIの独り言が混ざった訳は使わず、次のAI（最後はGoogle翻訳）へ回す
+	if LooksLikeAICommentary(text, translated) {
+		return "", ErrAICommentary
+	}
 	return translated, nil
 }
 
