@@ -1917,7 +1917,7 @@ const ja: TranslationMessages = {
       installingUpdate: 'アップデートをインストール中...',
       latestVersion: '最新バージョン',
       noInstallerAvailable:
-        'お使いの環境用のインストーラーがありません。次のページから手動でダウンロードしてください：',
+        'todokuは自動では入れ替えません。「GitHubで見る」を押すと新しい版のページが開くので、Macは「todoku-mac.zip」、Windowsは「todoku-windows-setup.exe」をダウンロードしてください。',
       notNow: '今はしない',
       updateCheckEnabled: '起動時にアップデートを確認',
       updateCheckEnabledDesc: '新しいバージョンがあるとき、自動でお知らせを表示します',

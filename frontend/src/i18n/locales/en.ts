@@ -1834,7 +1834,7 @@ const en: TranslationMessages = {
       installingUpdate: 'Installing update...',
       latestVersion: 'Latest version',
       noInstallerAvailable:
-        'No installer available for your platform. Please download manually from',
+        'todoku does not update itself. Click “View on GitHub” to open the new release, then download todoku-mac.zip (Mac) or todoku-windows-setup.exe (Windows).',
       notNow: 'Not Now',
       updateCheckEnabled: 'Check for Updates on Startup',
       updateCheckEnabledDesc: 'Show an update prompt automatically when a new version is available',

@@ -11,6 +11,7 @@ interface UpdateInfo {
   current_version: string;
   latest_version: string;
   download_url?: string;
+  release_url?: string;
   error?: string;
 }
 
@@ -95,8 +96,12 @@ const downloadErrorMessage = computed(() => {
   }
 });
 
+// todoku v0.3.2：本家MrRSSのページ（DevXDojo/MrRSS）ではなく、todokuの公開版のページを開く。
+// アプリの裏側が返すページ（release_url）が todoku のものならそれを、違えば todoku の最新版のページ。
+const TODOKU_RELEASES = 'https://github.com/todoku-app/todoku/releases/latest';
 function openReleasePage() {
-  openInBrowser('https://github.com/DevXDojo/MrRSS/releases/latest');
+  const url = props.updateInfo.release_url || '';
+  openInBrowser(url.startsWith('https://github.com/todoku-app/todoku/') ? url : TODOKU_RELEASES);
 }
 </script>
 

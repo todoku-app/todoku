@@ -1779,7 +1779,8 @@ const zh: TranslationMessages = {
       installFailed: '安装失败',
       installingUpdate: '正在安装更新...',
       latestVersion: '最新版本',
-      noInstallerAvailable: '没有适用于您平台的安装程序。请手动从以下地址下载',
+      noInstallerAvailable:
+        'todoku 不会自动更新。点击“在 GitHub 上查看”打开新版本页面，Mac 请下载 todoku-mac.zip，Windows 请下载 todoku-windows-setup.exe。',
       notNow: '暂不更新',
       updateCheckEnabled: '启动时检查更新',
       updateCheckEnabledDesc: '发现新版本时自动显示更新提示',
