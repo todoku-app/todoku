@@ -22,7 +22,6 @@
         { "title": "MN 独占", "url": "https://www.milannews.it/rss/?section=22" },
         { "title": "MN 論説", "url": "https://www.milannews.it/rss/?section=51" },
         { "title": "MilanLive", "url": "https://www.milanlive.it/feed/" },
-        { "title": "Pianeta Milan", "url": "https://www.pianetamilan.it/feed" },
         { "title": "ミラン公式", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCKcx1uK38H4AOkmfv4ywlrg" }
       ]
     },
