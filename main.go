@@ -28,6 +28,7 @@ import (
 	"MrRSS/internal/desktopapi"
 	"MrRSS/internal/feed"
 	handlers "MrRSS/internal/handlers/core"
+	translationhandlers "MrRSS/internal/handlers/translation"
 	"MrRSS/internal/network"
 	"MrRSS/internal/routes"
 	"MrRSS/internal/singleinstance"
@@ -191,6 +192,9 @@ func main() {
 	todoku.MigrateData033(db, filepath.Dir(dbPath))
 	todoku.MigrateData034(db, filepath.Dir(dbPath))
 	todoku.MigrateData036(db, filepath.Dir(dbPath))
+	if err := translationhandlers.InitTodokuPretranslate(db); err != nil {
+		log.Printf("todoku: pretranslate init: %v", err)
+	}
 
 	// Initialize AI profile provider
 	profileProvider := ai.NewProfileProvider(db)
@@ -202,6 +206,8 @@ func main() {
 	defer bgCancel()
 	h := handlers.NewHandler(db, fetcher, translator, profileProvider)
 	h.BackgroundContext = bgCtx
+	// todoku v0.3.7：新しく登録した媒体の見出しを、先に日本語にしておく
+	go translationhandlers.RunTodokuPretranslate(bgCtx, h)
 	h.Advertisements = advertisement.New(bundledAds)
 	h.SetStartupOnBoot = func(enabled bool) error {
 		if enabled {
