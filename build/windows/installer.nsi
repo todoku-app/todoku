@@ -9,8 +9,8 @@ Unicode true
 ; All paths in this script are relative to the script directory.
 
 !define APP_NAME "todoku"
-!define APP_VERSION "0.3.4"
-!define APP_VERSION_NUMERIC "0.3.4.0"  ; NSIS requires X.X.X.X format
+!define APP_VERSION "0.3.5"
+!define APP_VERSION_NUMERIC "0.3.5.0"  ; NSIS requires X.X.X.X format
 !define APP_PUBLISHER "calcismo"
 !define APP_URL "https://github.com/todoku-app/todoku"
 !define APP_DESCRIPTION "todoku - overseas football news in Japanese (based on MrRSS)"
@@ -110,6 +110,16 @@ Section "MainSection" SEC01
 
     ; Create uninstaller
     WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+    ; todoku v0.3.5: アプリの中からの更新（/S /MRRSS_PID=...）のときは、入れ終わったら todoku を開き直す。
+    ; 管理者のまま開かないよう、エクスプローラーに開いてもらう。
+    IfSilent 0 skipRelaunch
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/MRRSS_PID=" $1
+    IfErrors skipRelaunch
+    Exec '"$WINDIR\explorer.exe" "$INSTDIR\${APP_EXE}"'
+    skipRelaunch:
 SectionEnd
 
 ; Uninstaller Section

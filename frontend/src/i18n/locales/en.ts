@@ -66,7 +66,8 @@ const en: TranslationMessages = {
       markAllReadConfirmMessage: 'Are you sure you want to mark all articles as read?',
       markAllReadConfirmTitle: 'Mark All as Read',
       markListReadConfirmMessage: 'Mark all articles in this list as read?',
-      markFilteredReadConfirmMessage: 'Mark the {count} articles matching the current list as read?',
+      markFilteredReadConfirmMessage:
+        'Mark the {count} articles matching the current list as read?',
       markAboveReadConfirmMessage:
         'Are you sure you want to mark all articles above this one as read?',
       markAboveReadConfirmTitle: 'Mark Above as Read',
@@ -127,12 +128,15 @@ const en: TranslationMessages = {
       choose: 'Choose a voice',
       online: 'Online voices',
       externalVoice: 'Use another speech engine?',
-      externalWarning: 'Online voices and some Windows speech adapters may send article text to their provider. Continue only if you trust this engine. Stopping playback restores automatic local voice selection.',
+      externalWarning:
+        'Online voices and some Windows speech adapters may send article text to their provider. Continue only if you trust this engine. Stopping playback restores automatic local voice selection.',
       auto: 'Match language',
       empty: 'There is no text to read aloud.',
       unsupported: 'This browser or app does not support speech synthesis.',
-      noVoices: 'No local voice is available. Install a speech voice in your system settings and try again.',
-      failed: 'Could not read aloud. Check your system speech settings or try a different local voice.',
+      noVoices:
+        'No local voice is available. Install a speech voice in your system settings and try again.',
+      failed:
+        'Could not read aloud. Check your system speech settings or try a different local voice.',
     },
     audioPlayer: {
       audioPlaybackError:
@@ -556,7 +560,8 @@ const en: TranslationMessages = {
       discoverFeeds: 'Discover Feeds',
       discovering: 'Discovering feeds...',
       discoveryFailed: 'Discovery failed',
-      discoveryLongRunningWarning: "Discovering new sources can take a while when you have many subscriptions.",
+      discoveryLongRunningWarning:
+        'Discovering new sources can take a while when you have many subscriptions.',
       fetchingFriendPage: 'Fetching friend links page',
       fetchingHomepage: 'Fetching homepage',
       foundFeeds: 'Found {count} feeds',
@@ -598,7 +603,8 @@ const en: TranslationMessages = {
         'Enter the exact website origin (scheme and host). Used for feed and article requests to that origin only. Stored encrypted on this device.',
 
       contentOptions: 'Full-text extraction',
-      contentOptionsStandaloneHelp: 'Leave the selectors empty for automatic extraction. Fetch the article again after saving.',
+      contentOptionsStandaloneHelp:
+        'Leave the selectors empty for automatic extraction. Fetch the article again after saving.',
       contentOptionsHelp:
         'Applies to this subscription. Leave selectors empty for automatic extraction. Save these settings separately, then fetch the article again.',
       contentSelector: 'Content CSS selector',
@@ -655,7 +661,8 @@ const en: TranslationMessages = {
       feedRefreshStarted: 'Feed refresh started',
       feedRefreshFailed: 'Failed to reload feed',
       reloadFeed: 'Reload Feed',
-      reloadFeedConfirm: 'Refreshing {name} this way also marks its existing visible articles as unread.',
+      reloadFeedConfirm:
+        'Refreshing {name} this way also marks its existing visible articles as unread.',
       reloadingFeed: 'Reloading Feed...',
       feedsDeletedSuccess: 'Feeds deleted successfully',
       batchFailed: 'Could not apply changes. Your selection is saved. Try again.',
@@ -908,23 +915,24 @@ const en: TranslationMessages = {
   setting: {
     helpFor: 'About {title}',
     ticker: {
-      resizeHint: "Drag either edge to resize; width is saved automatically.",
-      previewHint: "Preview the ticker with the selected palette and font size.",
-      onlyUnreadHint: "Limit scrolling headlines to articles you have not read.",
-      appearanceHint: "Choose one of the built-in text and background palettes.",
-      speedHint: "Scrolling distance per second; higher values move headlines faster.",
-      fontSizeHint: "Adjust the size of the scrolling headline text.",
-      widthHint: "Set the floating ticker width within the selected screen’s work area.",
-      displayHint: "Choose the screen where the ticker appears.",
-      openArticleHint: "Choose where a headline opens when clicked. Middle-click opens a browser.",
-      sourcesRetryHint: "Retry loading your local subscription list.",
+      resizeHint: 'Drag either edge to resize; width is saved automatically.',
+      previewHint: 'Preview the ticker with the selected palette and font size.',
+      onlyUnreadHint: 'Limit scrolling headlines to articles you have not read.',
+      appearanceHint: 'Choose one of the built-in text and background palettes.',
+      speedHint: 'Scrolling distance per second; higher values move headlines faster.',
+      fontSizeHint: 'Adjust the size of the scrolling headline text.',
+      widthHint: 'Set the floating ticker width within the selected screen’s work area.',
+      displayHint: 'Choose the screen where the ticker appears.',
+      openArticleHint: 'Choose where a headline opens when clicked. Middle-click opens a browser.',
+      sourcesRetryHint: 'Retry loading your local subscription list.',
       retry: 'Retry',
       title: 'Desktop news ticker',
       description: 'Enable to show the options below. Hover over the ticker to reveal controls.',
       open: 'Open ticker',
       enabled: 'Enable ticker',
       disabled: 'Ticker is off',
-      enabledHint: 'When enabled, the ticker opens with MrRSS. Turning it off leaves the main window open.',
+      enabledHint:
+        'When enabled, the ticker opens with MrRSS. Turning it off leaves the main window open.',
       disable: 'Turn off ticker',
       toggleVisibility: 'Show or hide the news ticker',
       newOnResume: '{count} new headline | {count} new headlines',
@@ -979,7 +987,8 @@ const en: TranslationMessages = {
         floating: 'Drag the left icon to move the ticker. Drag either edge to resize it.',
         top: 'Align the ticker to the top of the screen’s work area.',
         bottom: 'Align the ticker to the bottom of the screen’s work area.',
-        reserved: 'Maximized windows leave room for the ticker at the bottom of the selected display.',
+        reserved:
+          'Maximized windows leave room for the ticker at the bottom of the selected display.',
         desktop: 'Keep the ticker behind app windows and visible when you press Win+D.',
       },
       width: 'Floating width',
@@ -987,9 +996,11 @@ const en: TranslationMessages = {
       currentDisplay: 'Current display',
       primaryDisplay: 'Primary',
       onlyUnread: 'Only unread articles',
-      localRefreshHint: 'Reads local articles every minute. Feed updates follow your main app settings.',
+      localRefreshHint:
+        'Reads local articles every minute. Feed updates follow your main app settings.',
       pauseOnHover: 'Pause on hover',
-      pauseOnHoverHint: 'Hold a headline still while choosing what to read. Hold the right mouse button over the headlines to scroll faster.',
+      pauseOnHoverHint:
+        'Hold a headline still while choosing what to read. Hold the right mouse button over the headlines to scroll faster.',
       showSource: 'Show source',
       showSourceHint: 'A small source label before each headline.',
       showTime: 'Show publication time',
@@ -1099,7 +1110,8 @@ const en: TranslationMessages = {
         useThis: 'Translate with "{name}"',
         switched: 'Now translating with "{name}"',
         orderTitle: 'Translation AI order',
-        orderHelp: 'Used from the top. If one fails (no credit, rate limit, offline), the next AI is tried. If all fail, Google Translate is used.',
+        orderHelp:
+          'Used from the top. If one fails (no credit, rate limit, offline), the next AI is tried. If all fail, Google Translate is used.',
         moveUp: 'Move up',
         moveDown: 'Move down',
         remove: 'Remove',
@@ -1150,11 +1162,12 @@ const en: TranslationMessages = {
       aiUsageCounting: "Uses the service's token count when available and estimates the rest.",
       aiUsageLimitPlaceholder: '0',
       responsePreferences: 'Chat response preferences',
-      responsePreferencesDesc: "Applies to all chat models and existing conversations. Leave blank for defaults.",
+      responsePreferencesDesc:
+        'Applies to all chat models and existing conversations. Leave blank for defaults.',
       responsePreferencesPlaceholder:
         'For example: answer in Chinese, keep it concise, and avoid repetition.',
       quickPrompts: 'Custom Chat Prompts',
-      quickPromptsDesc: "Shows shortcuts in AI chat. Press Enter or select Add to save.",
+      quickPromptsDesc: 'Shows shortcuts in AI chat. Press Enter or select Add to save.',
       quickPromptPlaceholder: 'Enter a question or instruction',
       quickPromptsHint: 'Press Enter or Add to save a prompt. Duplicate prompts are ignored.',
       removeQuickPrompt: 'Remove prompt',
@@ -1170,10 +1183,10 @@ const en: TranslationMessages = {
       connectionSuccess: 'Connection',
       isBeta:
         'This feature is still in beta and may be unstable or have issues. Please use with caution.',
-      isDanger: "AI services may charge per token.",
+      isDanger: 'AI services may charge per token.',
       responseTime: 'Response Time',
       setUsageLimit: 'Set Usage Limit',
-      setUsageLimitDesc: "Enter 0 for unlimited usage.",
+      setUsageLimitDesc: 'Enter 0 for unlimited usage.',
       testAIConfig: 'Test Configuration',
       testing: 'Testing...',
       tokens: 'tokens',
@@ -1253,7 +1266,8 @@ const en: TranslationMessages = {
       googleTranslateEndpoint: 'Google Translate Endpoint',
       googleTranslateEndpointAlternate: 'Alternate (clients5.google.com)',
       googleTranslateEndpointDefault: 'Default (translate.googleapis.com)',
-      googleTranslateEndpointDesc: "If rate-limited, uses the same proxy to try the backup endpoint.",
+      googleTranslateEndpointDesc:
+        'If rate-limited, uses the same proxy to try the backup endpoint.',
       localAlgorithm: 'Local Algorithm',
       noSummaryAvailable: 'Summary not available',
       regenerateSummary: 'Regenerate',
@@ -1286,9 +1300,10 @@ const en: TranslationMessages = {
       translationAutomatic: 'Automatic',
       translationManual: 'On demand',
       translationKeepOriginalTitles: 'Keep original titles',
-      translationKeepOriginalTitlesDesc: 'Skip title translation while continuing to translate article text.',
+      translationKeepOriginalTitlesDesc:
+        'Skip title translation while continuing to translate article text.',
       translationOnlyMode: 'Show translations only',
-      translationOnlyModeDesc: "Hides source text for translated titles or paragraphs.",
+      translationOnlyModeDesc: 'Hides source text for translated titles or paragraphs.',
       translationProvider: 'Translation Provider',
       translationProviderDesc: 'Choose the translation service to use',
       translationSkippedAlreadyTarget: 'Translation skipped',
@@ -1302,7 +1317,7 @@ const en: TranslationMessages = {
     translation: {
       custom: {
         bodyTemplate: 'Request Body Template',
-        bodyTemplateDesc: "Supports the text, source_lang, and target_lang placeholders.",
+        bodyTemplateDesc: 'Supports the text, source_lang, and target_lang placeholders.',
         bodyTemplatePlaceholder: 'Enter request body template',
         endpoint: 'API Endpoint',
         endpointDesc: 'The API endpoint URL for the translation service',
@@ -1310,11 +1325,11 @@ const en: TranslationMessages = {
         headers: 'HTTP Headers',
         headersDesc: 'Custom HTTP headers',
         langMapping: 'Language Code Mapping',
-        langMappingDesc: "Maps MrRSS language codes to codes used by the service.",
+        langMappingDesc: 'Maps MrRSS language codes to codes used by the service.',
         method: 'HTTP Method',
         methodDesc: 'HTTP method for the API request',
         responsePath: 'Response Path',
-        responsePathDesc: "Enter the JSON path to the result, such as data.translatedText.",
+        responsePathDesc: 'Enter the JSON path to the result, such as data.translatedText.',
         responsePathPlaceholder: 'data',
         template: 'Preset Templates',
         templateDesc: 'Load preset configuration for common services',
@@ -1324,7 +1339,8 @@ const en: TranslationMessages = {
       },
     },
     typography: {
-      sample: 'A soft breeze turns the pages of a book. Light filters through the leaves, tracing shadows across the paper.',
+      sample:
+        'A soft breeze turns the pages of a book. Light filters through the leaves, tracing shadows across the paper.',
       layoutMode: 'Article List Layout',
       layoutModeDesc: 'Choose the layout style for the article list',
       layoutModeNormal: 'Normal',
@@ -1353,8 +1369,8 @@ const en: TranslationMessages = {
       cssApplied: 'Custom CSS is active',
       cssDeleteFailed: 'Failed to delete CSS file',
       cssDeleted: 'CSS file deleted successfully',
-      cssDesc: "Custom CSS can change both articles and the app interface.",
-      cssGuide: "CSS guide",
+      cssDesc: 'Custom CSS can change both articles and the app interface.',
+      cssGuide: 'CSS guide',
       cssUpload: 'Upload CSS',
       cssUploadFailed: 'Failed to upload CSS file',
       cssUploaded: 'CSS file uploaded successfully',
@@ -1370,12 +1386,14 @@ const en: TranslationMessages = {
     database: {
       dataDirectory: 'Data directory',
       backup: 'Back up database',
-      backupDesc: 'Save subscriptions, articles and settings in one .db file. Choose a private folder, synced drive or mounted WebDAV share. You may need to re-enter passwords and keys on another device.',
+      backupDesc:
+        'Save subscriptions, articles and settings in one .db file. Choose a private folder, synced drive or mounted WebDAV share. You may need to re-enter passwords and keys on another device.',
       chooseBackupFolder: 'Choose folder and back up',
       backingUp: 'Backing up…',
       backupSaved: 'Backup saved as {name}',
       backupFailed: 'Backup failed. Check folder permissions and available space, then try again.',
-      directoryDescription: "Choose an empty folder. Data is copied after a full restart, and the original folder is kept.",
+      directoryDescription:
+        'Choose an empty folder. Data is copied after a full restart, and the original folder is kept.',
       directoryCurrent: 'Current location:',
       directoryDestination: 'New empty folder',
       directoryBrowse: 'Browse…',
@@ -1414,7 +1432,8 @@ const en: TranslationMessages = {
       mediaCacheCleanup: 'Clean Media Cache',
       mediaCacheCleanupDesc: 'Remove old cached media files',
       mediaCacheEnabled: 'Enable Media Cache',
-      mediaCacheEnabledDesc: "Caches media locally to reduce loading failures caused by hotlink protection.",
+      mediaCacheEnabledDesc:
+        'Caches media locally to reduce loading failures caused by hotlink protection.',
       mediaCacheMaxAge: 'Max Cache Age',
       mediaCacheMaxAgeDesc: 'Delete cached media older than this many days',
       mediaCacheMaxSize: 'Max Media Cache Size',
@@ -1506,8 +1525,9 @@ const en: TranslationMessages = {
       proxyUsernameDesc: 'Username for proxy authentication',
       proxyUsernamePlaceholder: 'username',
       socks5Proxy: 'SOCKS5',
-      systemProxyInfo: "Uses your system proxy by default. Enable this to set a separate proxy.",
-      tunModeInfo: "If your proxy app is running and requests still fail, check TUN or Enhanced mode.",
+      systemProxyInfo: 'Uses your system proxy by default. Enable this to set a separate proxy.',
+      tunModeInfo:
+        'If your proxy app is running and requests still fail, check TUN or Enhanced mode.',
       tunModeInfoTitle: 'Can not connect to the Internet?',
       useCustomProxy: 'Use Custom Proxy',
       useGlobalProxy: 'Use Global Proxy',
@@ -1520,13 +1540,14 @@ const en: TranslationMessages = {
       reDetectNetwork: 'Re-detect',
     },
     freshrss: {
-      autoSyncInterval: "Background sync interval",
-      autoSyncIntervalDesc: "Enter 0 to disable scheduled sync. Changes take effect within 30 seconds.",
+      autoSyncInterval: 'Background sync interval',
+      autoSyncIntervalDesc:
+        'Enter 0 to disable scheduled sync. Changes take effect within 30 seconds.',
       syncOnStartup: 'Sync shortly after startup',
       integration: '{name} Integration',
       integrationDesc: 'Configure and sync {name} independently using its Google Reader API.',
       apiPassword: 'Google Reader Password',
-      apiPasswordDesc: "Use the Google Reader API password from your server.",
+      apiPasswordDesc: 'Use the Google Reader API password from your server.',
       apiPasswordPlaceholder: 'Enter your Google Reader password',
       daysAgo: '{count} days ago',
       disableConfirm:
@@ -1550,7 +1571,7 @@ const en: TranslationMessages = {
       provider: 'Provider',
       providerDesc:
         'FreshRSS and Miniflux both use the Google Reader sync protocol. Disable sync before changing provider.',
-      serverUrlDesc: "Enter the server root URL, including any deployment subpath.",
+      serverUrlDesc: 'Enter the server root URL, including any deployment subpath.',
       serverUrlPlaceholder: 'https://freshrss.example.com',
       sync: 'Sync Now',
       syncedFeed: 'Synced from server',
@@ -1569,7 +1590,8 @@ const en: TranslationMessages = {
         integration: 'SiYuan integration',
         description: 'Clip articles as Markdown documents to a SiYuan notebook.',
         setup: 'Set up SiYuan',
-        instructions: "Keep SiYuan and the target notebook open. Copy the token from Settings → Authentication. Images stay linked to their sources.",
+        instructions:
+          'Keep SiYuan and the target notebook open. Copy the token from Settings → Authentication. Images stay linked to their sources.',
         endpoint: 'SiYuan address',
         endpointDesc:
           'The default connects to SiYuan on the machine running MrRSS. In server mode, use an address reachable from the server.',
@@ -1600,7 +1622,7 @@ const en: TranslationMessages = {
         setupHint: 'Create an internal integration and grant it access to the target page.',
         integrationDescription: 'Export articles directly to Notion',
         pageId: 'Note Page ID',
-        pageIdDesc: "Saved articles become subpages of this page.",
+        pageIdDesc: 'Saved articles become subpages of this page.',
         pageIdPlaceholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
         setupInstructions: 'To set up Notion integration:',
         step1: 'Go to notion.so/my-integrations and create a new integration',
@@ -1655,23 +1677,23 @@ const en: TranslationMessages = {
       dateTimePreview: 'Preview: {value}',
       relativeTime: 'Relative article times',
       relativeTimeMobile: 'Show relative times in the list and exact dates and times in articles.',
-      relativeTimeDesc: "Hover over a relative date to see the exact time.",
+      relativeTimeDesc: 'Hover over a relative date to see the exact time.',
       scrollMarkAsRead: 'Mark articles as read while scrolling',
-      scrollMarkAsReadDesc: "Marks unread articles as read as they scroll out of view.",
+      scrollMarkAsReadDesc: 'Marks unread articles as read as they scroll out of view.',
       autoMarkRead: 'Automatically mark old articles as read',
       autoMarkReadAfter: 'Unread age limit',
       autoMarkReadCustom: 'Custom',
       autoMarkReadCustomDays: 'Custom number of days',
       autoMarkReadCustomDaysDesc: 'Choose how long ordinary unread articles are kept.',
       autoMarkReadDaysOption: '{count} day | {count} days',
-      autoMarkReadDesc: "Marks older articles as read. Favorites and Read Later are excluded.",
+      autoMarkReadDesc: 'Marks older articles as read. Favorites and Read Later are excluded.',
       autoShowAllContent: 'Auto Show All Content',
       autoShowAllContentDesc:
         'Automatically display the full content of all articles when viewed as rendered content (may increase loading time)',
       defaultViewMode: 'Article View Mode',
       defaultViewModeDesc: 'Choose how articles should be displayed',
       confirmMarkAsRead: 'Confirm Bulk Mark as Read',
-      confirmMarkAsReadDesc: "Confirm before marking all, newer, or older articles as read.",
+      confirmMarkAsReadDesc: 'Confirm before marking all, newer, or older articles as read.',
       rememberArticlePosition: 'Remember article position',
       rememberArticlePositionDesc: 'Return to the last reading position when reopening an article',
       hideAdvancedSettings: 'Hide Advanced Settings',
@@ -1687,16 +1709,19 @@ const en: TranslationMessages = {
       todokuHidePaidArticlesDesc:
         'Hide articles that switch to subscriber-only content partway through. When off, they are only marked "Members only".',
       todokuReadAloud: 'Read articles aloud',
-      todokuReadAloudDesc: 'Show a button that reads the article body aloud with a voice on this device. Off by default.',
+      todokuReadAloudDesc:
+        'Show a button that reads the article body aloud with a voice on this device. Off by default.',
       relatedArticlesEnabled: 'Show related articles',
-      relatedArticlesEnabledDesc: 'Find related articles on this device as you reach the end of an article. Turn this off to skip the search.',
+      relatedArticlesEnabledDesc:
+        'Find related articles on this device as you reach the end of an article. Turn this off to skip the search.',
       imageGalleryEnabled: 'Enable Multimedia Gallery',
       imageGalleryEnabledDesc: 'Enable multimedia waterfall mode for multimedia-focused feeds',
       showAdvancedSettings: 'Show Advanced Settings',
       showArticlePreviewImages: 'Show Preview Images',
       showArticlePreviewImagesDesc: 'Display preview images in the article list',
       showFloatingToc: 'Keep the contents visible',
-      showFloatingTocDesc: 'Dock the article contents beside the text when the reading pane is wide enough.',
+      showFloatingTocDesc:
+        'Dock the article contents beside the text when the reading pane is wide enough.',
       showUnreadCounts: 'Show Unread Counts',
       showUnreadCountsDesc:
         'Display unread article counts in the activity bar, categories, and feeds',
@@ -1720,7 +1745,7 @@ const en: TranslationMessages = {
       endpoint: 'RSSHub Endpoint',
       endpointDesc: 'Your RSSHub server address',
       feed: 'RSSHub Feed',
-      notSuggestOfficial: "Use a public instance or host your own. The example uses rsshub.app.",
+      notSuggestOfficial: 'Use a public instance or host your own. The example uses rsshub.app.',
       optional: 'Optional',
       testConnection: 'Test Connection',
       testConnectionDesc: 'Verify RSSHub endpoint and credentials',
@@ -1820,7 +1845,21 @@ const en: TranslationMessages = {
       autoUpdateIntervalDesc: 'Interval for automatic update checks',
       checkForUpdates: 'Check for Updates',
       currentVersion: 'Current version',
-      downloadVerificationFailed: 'The update could not be verified against the official release. Please retry or download it manually.',
+      installTranslocated:
+        'todoku is running straight from Downloads, so it cannot replace itself. Quit todoku, move it to the Applications folder in Finder, and reopen it; next time you can update here. For now, use View on GitHub.',
+      installNotWritable:
+        'todoku cannot write to the folder it is in, so it could not be replaced. You can keep using this version; get the new one from View on GitHub.',
+      installNotApp:
+        'todoku cannot replace itself where it is installed. Get the new version from View on GitHub.',
+      installVerifyFailed:
+        'The downloaded file did not check out as a genuine todoku, so the update was stopped. You can keep using this version.',
+      installFailedHelp:
+        'The update could not be installed. You can keep using this version, or get the new one from View on GitHub.',
+      installingRestart: 'Installing… todoku will reopen when done',
+      inAppHelp:
+        'Update now downloads the new version, checks it, replaces todoku and reopens it (about a minute).',
+      downloadVerificationFailed:
+        'The update could not be verified against the official release. Please retry or download it manually.',
       downloadFailedHelp:
         'The automatic download did not finish. Check your network or proxy and retry, or download the update manually.',
       downloadManually: 'Open the release page',

@@ -1154,7 +1154,8 @@ const ja: TranslationMessages = {
         useThis: '「{name}」で翻訳する',
         switched: '翻訳に「{name}」を使うようにしました',
         orderTitle: '翻訳に使うAIの順番',
-        orderHelp: '上から順に使います。うまく訳せない（残高切れ・回数の上限・つながらないなど）ときは次のAIへ。全部だめなときはGoogle翻訳になります。',
+        orderHelp:
+          '上から順に使います。うまく訳せない（残高切れ・回数の上限・つながらないなど）ときは次のAIへ。全部だめなときはGoogle翻訳になります。',
         moveUp: '上へ',
         moveDown: '下へ',
         remove: '外す',
@@ -1900,6 +1901,19 @@ const ja: TranslationMessages = {
       autoUpdateIntervalDesc: 'アップデートを自動で確認する間隔',
       checkForUpdates: 'アップデートを確認',
       currentVersion: '現在のバージョン',
+      installTranslocated:
+        'todoku が「ダウンロード」などから直接開かれているため、アプリの中では入れ替えられません。todoku を終了し、Finderで todoku を「アプリケーション」フォルダに移してから開き直すと、次からはここで更新できます。今回は「GitHubで見る」から入れ替えてください。',
+      installNotWritable:
+        'todoku が置いてあるフォルダに書き込めないため、入れ替えられませんでした。今の版のまま使えます。「GitHubで見る」から新しい版を入れてください。',
+      installNotApp:
+        'この置き方では、アプリの中で入れ替えられません。「GitHubで見る」から新しい版を入れてください。',
+      installVerifyFailed:
+        '取ってきたファイルを確かめたところ、正しい todoku ではありませんでした。安全のため中止しました。今の版のまま使えます。',
+      installFailedHelp:
+        '入れ替えに失敗しました。今の版のまま使えます。「GitHubで見る」から新しい版を入れることもできます。',
+      installingRestart: '入れ替えています…（終わると todoku が開き直します）',
+      inAppHelp:
+        '「今すぐアップデート」を押すと、新しい版を取ってきて確かめ、入れ替えて開き直します（1分ほど）。',
       downloadVerificationFailed:
         '公式リリースと照合できませんでした。もう一度試すか、手動でダウンロードしてください。',
       downloadFailedHelp:
@@ -1917,7 +1931,7 @@ const ja: TranslationMessages = {
       installingUpdate: 'アップデートをインストール中...',
       latestVersion: '最新バージョン',
       noInstallerAvailable:
-        'todokuは自動では入れ替えません。「GitHubで見る」を押すと新しい版のページが開くので、Macは「todoku-mac.zip」、Windowsは「todoku-windows-setup.exe」をダウンロードしてください。',
+        'この機械では、アプリの中で入れ替えられません。「GitHubで見る」を押すと新しい版のページが開くので、Macは「todoku-mac.zip」、Windowsは「todoku-windows-setup.exe」をダウンロードしてください。',
       notNow: '今はしない',
       updateCheckEnabled: '起動時にアップデートを確認',
       updateCheckEnabledDesc: '新しいバージョンがあるとき、自動でお知らせを表示します',

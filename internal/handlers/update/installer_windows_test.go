@@ -24,7 +24,7 @@ func TestWindowsInstallerHandoff(t *testing.T) {
 	called := false
 	launch := func(_ windows.Handle, verb, file, args, _ *uint16, _ int32) error {
 		called = true
-		if windows.UTF16PtrToString(verb) != "runas" || windows.UTF16PtrToString(file) != path || windows.UTF16PtrToString(args) != fmt.Sprintf("/MRRSS_PID=%d", os.Getpid()) {
+		if windows.UTF16PtrToString(verb) != "runas" || windows.UTF16PtrToString(file) != path || windows.UTF16PtrToString(args) != fmt.Sprintf("/S /MRRSS_PID=%d", os.Getpid()) {
 			t.Error("invalid installer arguments")
 		}
 		if err := os.WriteFile(path, []byte("changed"), 0600); err == nil {

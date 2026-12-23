@@ -10,7 +10,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -37,10 +36,6 @@ import (
 func HandleInstallUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		response.Error(w, nil, http.StatusMethodNotAllowed)
-		return
-	}
-	if todokuUpdatesDisabled {
-		response.Error(w, nil, http.StatusForbidden)
 		return
 	}
 	if !authorizeUpdate(h, w, r) {
@@ -115,11 +110,18 @@ func HandleInstallUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request
 		// Portable mode: extract and replace executable
 		if err := installPortableUpdate(cleanPath, platform); err != nil {
 			log.Printf("Error installing portable update: %v", err)
-			response.Error(w, err, http.StatusInternalServerError)
+			writeInstallError(w, "install_failed")
 			return
 		}
 		cleanupUpdateDownload(cleanPath)
-		// No need to launch installer, just need to restart the app
+		// todoku v0.3.5：入れ替えた todoku.exe を、終わったあとに開き直す
+		if platform == "windows" {
+			if exe, err := os.Executable(); err == nil {
+				if err := relaunchWindowsAfterExit(exe); err != nil {
+					log.Printf("todoku: portable relaunch failed: %v", err)
+				}
+			}
+		}
 	} else {
 		// Regular installer mode
 		switch platform {
@@ -133,19 +135,35 @@ func HandleInstallUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request
 			response.Error(w, fmt.Errorf("installed AppImage path is unavailable; please install the update manually"), http.StatusBadRequest)
 			return
 		case "darwin":
-			// Open the DMG file - validate file extension
-			if !strings.HasSuffix(strings.ToLower(cleanPath), ".dmg") {
-				response.Error(w, fmt.Errorf("invalid file type for macOS"), http.StatusBadRequest)
+			// todoku v0.3.5：todoku-mac.zip の中の新しい .app で、今の todoku.app を入れ替えて開き直す
+			if filepath.Base(cleanPath) != todokuMacAsset {
+				writeInstallError(w, "install_verify_failed")
 				return
 			}
-			cmd := exec.Command("open", cleanPath)
-			if err := cmd.Start(); err != nil {
-				response.Error(w, fmt.Errorf("failed to open installer: %w", err), http.StatusInternalServerError)
+			bundle, err := currentMacAppBundle()
+			if err != nil {
+				writeInstallError(w, "install_not_app")
 				return
 			}
-			go func() { _ = cmd.Wait() }()
-			// Keep the verified disk image available if the user reopens MrRSS
-			// without replacing the installed app.
+			backup, err := installMacAppUpdate(r.Context(), cleanPath, bundle)
+			if err != nil {
+				log.Printf("todoku: mac update failed: %v", err)
+				code := "install_failed"
+				if me, ok := err.(*macInstallError); ok {
+					code = me.code
+				}
+				writeInstallError(w, code)
+				return
+			}
+			cleanupUpdateDownload(cleanPath)
+			log.Printf("todoku: replaced %s; old app moved to %s", bundle, backup)
+			exeName := macPlistValue(filepath.Join(bundle, "Contents", "Info.plist"), "CFBundleExecutable")
+			if err := relaunchMacAfterExit(bundle, backup, exeName); err != nil {
+				log.Printf("todoku: relaunch failed: %v", err)
+				response.JSON(w, map[string]interface{}{"success": true, "restart": false, "message": "Update installed. Please reopen todoku."})
+				quitAfterUpdate(h)
+				return
+			}
 		default:
 			response.Error(w, fmt.Errorf("unsupported platform"), http.StatusBadRequest)
 			return
@@ -158,6 +176,13 @@ func HandleInstallUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request
 	})
 
 	quitAfterUpdate(h)
+}
+
+// writeInstallError は、入れ替えに失敗した理由（画面で日本語にする）を返す。古い版のまま使える。
+func writeInstallError(w http.ResponseWriter, code string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusInternalServerError)
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": false, "error_code": code})
 }
 
 // Allow the HTTP response to return before closing the webview. The desktop

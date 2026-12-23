@@ -20,7 +20,9 @@ func startWindowsInstaller(ctx context.Context, path, digest string) error {
 type shellExecute func(windows.Handle, *uint16, *uint16, *uint16, *uint16, int32) error
 
 func launchInstaller(ctx context.Context, path, digest string, launch shellExecute) error {
-	if !strings.HasSuffix(strings.ToLower(filepath.Base(path)), "-windows-"+runtime.GOARCH+"-installer.exe") {
+	// todoku：公開版の名前は todoku-windows-setup.exe（本家の名前も受け付ける）
+	base := strings.ToLower(filepath.Base(path))
+	if base != todokuWindowsSetupAsset && !strings.HasSuffix(base, "-windows-"+runtime.GOARCH+"-installer.exe") {
 		return fmt.Errorf("wrong Windows installer type")
 	}
 	file, err := windows.UTF16PtrFromString(path)
@@ -37,6 +39,8 @@ func launchInstaller(ctx context.Context, path, digest string, launch shellExecu
 		return err
 	}
 	verb, _ := windows.UTF16PtrFromString("runas")
-	args, _ := windows.UTF16PtrFromString(fmt.Sprintf("/MRRSS_PID=%d", os.Getpid()))
+	// todoku v0.3.5：/S で画面を出さずに入れ、終わったら入れた todoku を開き直す（installer.nsi）。
+	// 「このアプリがデバイスに変更を加えることを許可しますか」は、これまでどおり出る
+	args, _ := windows.UTF16PtrFromString(fmt.Sprintf("/S /MRRSS_PID=%d", os.Getpid()))
 	return launch(0, verb, file, args, nil, windows.SW_SHOWNORMAL)
 }

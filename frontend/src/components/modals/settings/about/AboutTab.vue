@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { updateErrorMessage } from '@/utils/todokuUpdateMessages';
 import { mobileControls } from '@/composables/ui/useReaderLayout';
 import { useI18n } from 'vue-i18n';
 import { ref, onMounted, onBeforeUnmount } from 'vue';
@@ -177,7 +178,9 @@ function formatBytes(bytes: number): string {
             </template>
           </p>
         </div>
-        <template v-if="!mobileControls && updateInfo?.has_update && !updateInfo.error && !checkingUpdates">
+        <template
+          v-if="!mobileControls && updateInfo?.has_update && !updateInfo.error && !checkingUpdates"
+        >
           <button
             v-if="updateInfo.download_url"
             type="button"
@@ -199,7 +202,7 @@ function formatBytes(bytes: number): string {
             />
             <PhDownloadSimple v-else :size="16" aria-hidden="true" />
             <span v-if="downloadingUpdate">{{ t('common.action.downloading') }}</span>
-            <span v-else-if="installingUpdate">{{ t('setting.update.installingUpdate') }}</span>
+            <span v-else-if="installingUpdate">{{ t('setting.update.installingRestart') }}</span>
             <span v-else>{{ t('modal.update.downloadUpdate') }}</span>
           </button>
           <div v-if="downloadingUpdate" class="about-download-progress">
@@ -210,7 +213,7 @@ function formatBytes(bytes: number): string {
             <span v-else>{{ formatBytes(downloadBytesWritten) }}</span>
           </div>
           <p v-if="downloadErrorCode" class="about-download-progress" role="alert">
-            {{ t('setting.update.downloadFailedHelp') }}
+            {{ updateErrorMessage(t, downloadErrorCode) }}
           </p>
           <button
             v-if="!updateInfo.download_url || downloadErrorCode"

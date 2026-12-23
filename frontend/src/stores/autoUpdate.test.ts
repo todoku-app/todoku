@@ -27,39 +27,20 @@ it('skips the desktop update service after a mobile refresh', async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it('authorizes both automatic download and installation through the native capability', async () => {
+// todoku: 取得のあとに黙って取ってきて入れ替えることはしない（auto_update が true でも）。
+// 入れ替えは「アップデートがあります」の画面で、本人が「今すぐアップデート」を押したときだけ
+it('never downloads or installs in the background', async () => {
   setActivePinia(createPinia());
-  vi.useFakeTimers();
-  const fetchMock = vi.fn(
-    async (url: string, _options?: RequestInit) =>
-      new Response(
-        JSON.stringify(
-          url === '/api/check-updates'
-            ? {
-                has_update: true,
-                download_url: 'https://github.com/DevXDojo/MrRSS/releases/download/v9/MrRSS.exe',
-                asset_name: 'MrRSS.exe',
-              }
-            : { success: true, file_path: 'verified-download' }
-        )
-      )
-  );
+  const fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
   await useAppStore().checkForAppUpdates();
-  await vi.advanceTimersByTimeAsync(1000);
-  for (const url of ['/api/download-update', '/api/install-update']) {
-    const call = fetchMock.mock.calls.find(([request]) => request === url);
-    expect(call?.[1]?.headers).toEqual({
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer desktop-test-token',
-    });
-  }
-  expect(Call.ByName).toHaveBeenCalledWith(
-    'MrRSS/internal/desktopapi.DesktopCapabilities.UpdateAuthorization'
-  );
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(Call.ByName).not.toHaveBeenCalled();
 });
 
-it('rejects missing native capabilities before an update request is made', async () => {
-  vi.mocked(Call.ByName).mockResolvedValueOnce('');
-  await expect(updateRequestHeaders()).rejects.toThrow('Desktop update capability unavailable');
+it('authorizes the user-started update through the native capability', async () => {
+  expect(await updateRequestHeaders()).toEqual({
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer desktop-test-token',
+  });
 });

@@ -21,7 +21,8 @@ import (
 
 // isNetworkError checks if the error is related to network connectivity issues
 // (e.g., timeout, connection refused, DNS failure) which often indicates firewall/blocking
-// todokuUpdatesDisabled は、本家の自動アップデートを止めるための印
+// todokuUpdatesDisabled は、本家MrRSSの更新を見ないための印（todoku の公開版だけを見る）。
+// v0.3.5 から、todoku の公開版はアプリの中で入れ替えられる（todoku_update_check.go）
 const todokuUpdatesDisabled = true
 
 func isNetworkError(err error) bool {

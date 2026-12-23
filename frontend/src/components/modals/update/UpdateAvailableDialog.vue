@@ -5,6 +5,7 @@ import { PhDownloadSimple, PhCircleNotch, PhGear } from '@phosphor-icons/vue';
 import BaseModal from '@/components/common/BaseModal.vue';
 import ModalFooter from '@/components/common/ModalFooter.vue';
 import { openInBrowser } from '@/utils/browser';
+import { updateErrorMessage } from '@/utils/todokuUpdateMessages';
 
 interface UpdateInfo {
   has_update: boolean;
@@ -12,6 +13,7 @@ interface UpdateInfo {
   latest_version: string;
   download_url?: string;
   release_url?: string;
+  install_blocked?: string;
   error?: string;
 }
 
@@ -57,7 +59,7 @@ const updateButtonText = computed(() => {
   if (props.downloadingUpdate) {
     return t('common.action.downloading');
   } else if (props.installingUpdate) {
-    return t('setting.update.installingUpdate');
+    return t('setting.update.installingRestart');
   } else {
     return t('setting.update.updateNow');
   }
@@ -79,22 +81,7 @@ const downloadSizeLabel = computed(() => {
   return formatBytes(props.downloadBytesWritten);
 });
 
-const downloadErrorMessage = computed(() => {
-  switch (props.downloadErrorCode) {
-    case 'download_verification_failed':
-      return t('setting.update.downloadVerificationFailed');
-    case 'download_proxy_error':
-      return t('setting.update.downloadProxyError');
-    case 'download_timeout':
-      return t('setting.update.downloadTimeout');
-    case 'download_network_error':
-      return t('setting.update.downloadNetworkError');
-    case 'download_server_error':
-      return t('setting.update.downloadServerError');
-    default:
-      return t('setting.update.downloadFailedHelp');
-  }
-});
+const downloadErrorMessage = computed(() => updateErrorMessage(t, props.downloadErrorCode));
 
 // todoku v0.3.2：本家MrRSSのページ（DevXDojo/MrRSS）ではなく、todokuの公開版のページを開く。
 // アプリの裏側が返すページ（release_url）が todoku のものならそれを、違えば todoku の最新版のページ。
@@ -167,8 +154,23 @@ function openReleasePage() {
           {{ t('setting.update.downloadManually') }}
         </button>
       </div>
-      <p v-if="!updateInfo.download_url" class="text-text-secondary text-xs mt-4">
-        {{ t('setting.update.noInstallerAvailable') }}
+      <p
+        v-if="!updateInfo.download_url"
+        class="text-text-secondary text-xs mt-4"
+        data-testid="update-manual-note"
+      >
+        {{
+          updateInfo.install_blocked
+            ? updateErrorMessage(t, updateInfo.install_blocked)
+            : t('setting.update.noInstallerAvailable')
+        }}
+      </p>
+      <p
+        v-else-if="!busy && !props.downloadErrorCode"
+        class="text-text-secondary text-xs mt-4"
+        data-testid="update-inapp-note"
+      >
+        {{ t('setting.update.inAppHelp') }}
       </p>
     </div>
 

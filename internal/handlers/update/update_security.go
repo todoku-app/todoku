@@ -33,13 +33,16 @@ func authorizeUpdate(h *core.Handler, w http.ResponseWriter, r *http.Request) bo
 	return true
 }
 
+// todoku v0.3.5：更新のファイルを取ってよいのは、todoku の公開版（github.com/todoku-app/todoku）だけ
+const officialOwner, officialRepo = "todoku-app", "todoku"
+
 func parseOfficialAsset(raw, assetName string) (string, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host != "github.com" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.RawPath != "" || u.EscapedPath() != u.Path || strings.ContainsAny(u.Path, "\\\x00") {
 		return "", fmt.Errorf("invalid download URL")
 	}
 	parts := strings.Split(strings.TrimPrefix(u.Path, "/"), "/")
-	if len(parts) != 6 || parts[0] != "DevXDojo" || parts[1] != "MrRSS" || parts[2] != "releases" || parts[3] != "download" || parts[5] != assetName {
+	if len(parts) != 6 || parts[0] != officialOwner || parts[1] != officialRepo || parts[2] != "releases" || parts[3] != "download" || parts[5] != assetName {
 		return "", fmt.Errorf("invalid official release asset")
 	}
 	for _, part := range parts {
@@ -59,12 +62,12 @@ func officialAssetDigest(ctx context.Context, client *http.Client, raw, name str
 	}
 	metadataClient := *client
 	metadataClient.CheckRedirect = func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.github.com/repos/DevXDojo/MrRSS/releases/tags/"+url.PathEscape(tag), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.github.com/repos/"+officialOwner+"/"+officialRepo+"/releases/tags/"+url.PathEscape(tag), nil)
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "MrRSS-Updater")
+	req.Header.Set("User-Agent", "todoku-Updater")
 	resp, err := metadataClient.Do(req)
 	if err != nil {
 		return "", err

@@ -116,6 +116,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # todoku v0.3.5：ファイルごとの SHA-256 の一覧も載せる（アプリはGitHubの照合値で確かめる。これは人が確かめる用）
+          (cd dist && sha256sum todoku-* > checksums.txt && cat checksums.txt)
           gh release create "${GITHUB_REF_NAME}" dist/* \
             --repo "${GITHUB_REPOSITORY}" --draft \
             --title "todoku ${GITHUB_REF_NAME}" \

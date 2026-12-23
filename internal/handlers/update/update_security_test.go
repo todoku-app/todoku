@@ -22,13 +22,13 @@ import (
 )
 
 func TestOfficialAssetRejectsTraversal(t *testing.T) {
-	base := "https://github.com/DevXDojo/MrRSS/releases/download/"
+	base := "https://github.com/todoku-app/todoku/releases/download/"
 	for _, raw := range []string{
 		base + "../../../../attacker/repo/releases/download/v1/app.zip",
 		base + "v1/%2e%2e/app.zip", base + "v1%2f..%2fapp.zip",
 		base + "v1/app.zip?redirect=evil", base + "v1/app.zip#fragment",
-		"https://github.com.evil/DevXDojo/MrRSS/releases/download/v1/app.zip",
-		"https://github.com:443/DevXDojo/MrRSS/releases/download/v1/app.zip",
+		"https://github.com.evil/todoku-app/todoku/releases/download/v1/app.zip",
+		"https://github.com:443/todoku-app/todoku/releases/download/v1/app.zip",
 		base + "v1/other.zip",
 	} {
 		if _, err := parseOfficialAsset(raw, "app.zip"); err == nil {
@@ -58,12 +58,12 @@ type securityTransport func(*http.Request) (*http.Response, error)
 func (f securityTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestOfficialMetadataAndDigest(t *testing.T) {
-	assetURL := "https://github.com/DevXDojo/MrRSS/releases/download/v1/app.zip"
+	assetURL := "https://github.com/todoku-app/todoku/releases/download/v1/app.zip"
 	sum := sha256.Sum256([]byte("official binary"))
 	digest := hex.EncodeToString(sum[:])
 	for _, remoteDigest := range []string{"sha256:" + digest, "", "sha256:bad"} {
 		client := &http.Client{Transport: securityTransport(func(r *http.Request) (*http.Response, error) {
-			if r.URL.Host != "api.github.com" || r.URL.Path != "/repos/DevXDojo/MrRSS/releases/tags/v1" {
+			if r.URL.Host != "api.github.com" || r.URL.Path != "/repos/todoku-app/todoku/releases/tags/v1" {
 				t.Fatal("wrong metadata origin")
 			}
 			body := fmt.Sprintf(`{"tag_name":"v1","assets":[{"name":"app.zip","browser_download_url":%q,"digest":%q}]}`, assetURL, remoteDigest)

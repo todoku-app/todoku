@@ -34,6 +34,8 @@ export interface UpdateInfo {
   download_url: string;
   asset_name: string;
   is_portable: boolean;
+  install_blocked?: string; // todoku v0.3.5：アプリの中で入れ替えられない理由
+  release_url?: string;
   error?: string;
 }
 

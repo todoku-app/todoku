@@ -51,7 +51,7 @@ func TestHandleDownloadUpdate_InvalidAssetName(t *testing.T) {
 	if todokuUpdatesDisabled {
 		t.Skip("todoku: 自動アップデートを止めているため、更新の取り込みは403で断る（TestTodokuUpdatesDisabled）")
 	}
-	body := bytes.NewReader([]byte(`{"download_url":"https://github.com/DevXDojo/MrRSS/releases/download/v1/app.zip","asset_name":"../secret"}`))
+	body := bytes.NewReader([]byte(`{"download_url":"https://github.com/todoku-app/todoku/releases/download/v1/app.zip","asset_name":"../secret"}`))
 	req := httptest.NewRequest(http.MethodPost, "/update/download", body)
 	rr := httptest.NewRecorder()
 

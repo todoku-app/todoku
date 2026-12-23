@@ -17,6 +17,8 @@ import { parseArticleGroupBy, type ArticleGroupBy } from '@/utils/articleGroupin
 import { clearArticleContentCache } from '@/utils/articleContentCache';
 import { updateRequestHeaders } from '@/utils/updateAuthorization';
 
+const TODOKU_NO_BACKGROUND_UPDATES = true;
+
 export function preserveSelectedArticle<T extends { id: number }>(
   freshArticles: T[],
   previousArticles: T[],
@@ -919,7 +921,9 @@ export const useAppStore = defineStore('app', () => {
   }
 
   async function checkForAppUpdates(): Promise<void> {
-    if (mobileControls.value) return;
+    // todoku: 更新のお知らせは、起動時の「アップデートがあります」の画面だけで出す。
+    // 取得のたびの英語のお知らせや、黙っての自動入れ替えはしない
+    if (TODOKU_NO_BACKGROUND_UPDATES || mobileControls.value) return;
     try {
       const res = await fetch('/api/check-updates');
       if (res.ok) {

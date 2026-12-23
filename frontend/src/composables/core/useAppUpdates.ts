@@ -185,9 +185,11 @@ export function useAppUpdates() {
       });
 
       if (!installRes.ok) {
-        const errorText = await installRes.text();
-        console.error('Install error:', errorText);
-        throw new Error('INSTALL_ERROR: ' + errorText);
+        // todoku v0.3.5：入れ替えられなかった理由（install_*）を画面に出す。今の版のまま使える
+        const errorData = await installRes.json().catch(() => ({}));
+        const errorCode = String(errorData.error_code || 'install_failed');
+        console.error('Install error:', errorCode);
+        throw new Error(`INSTALL_ERROR:${errorCode}`);
       }
 
       const installData = (await installRes.json()) as InstallResponse;
@@ -212,11 +214,14 @@ export function useAppUpdates() {
         downloadErrorCode.value = errorCode;
         window.showToast(downloadErrorMessage(errorCode), 'error');
       } else if (errorMessage.includes('INSTALL_ERROR')) {
+        const errorCode = errorMessage.split(':')[1] || 'install_failed';
+        downloadErrorCode.value = errorCode.startsWith('install_') ? errorCode : 'install_failed';
         window.showToast(t('setting.update.installFailed'), 'error');
       } else if (failedDuringDownload) {
         downloadErrorCode.value = 'download_network_error';
         window.showToast(downloadErrorMessage(downloadErrorCode.value), 'error');
       } else {
+        downloadErrorCode.value = 'install_failed';
         window.showToast(t('setting.update.installFailed'), 'error');
       }
     }

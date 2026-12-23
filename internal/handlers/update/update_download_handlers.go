@@ -33,10 +33,6 @@ func HandleDownloadUpdate(h *core.Handler, w http.ResponseWriter, r *http.Reques
 		response.Error(w, nil, http.StatusMethodNotAllowed)
 		return
 	}
-	if todokuUpdatesDisabled {
-		response.Error(w, nil, http.StatusForbidden)
-		return
-	}
 	if !authorizeUpdate(h, w, r) {
 		return
 	}
@@ -52,6 +48,10 @@ func HandleDownloadUpdate(h *core.Handler, w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if !todokuAssetAllowed(req.AssetName) {
+		response.Error(w, fmt.Errorf("invalid asset name"), http.StatusBadRequest)
+		return
+	}
 	if _, err := parseOfficialAsset(req.DownloadURL, req.AssetName); err != nil {
 		log.Printf("Invalid update download URL")
 		response.Error(w, fmt.Errorf("invalid download URL"), http.StatusBadRequest)
