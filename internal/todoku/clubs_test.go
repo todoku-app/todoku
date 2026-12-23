@@ -125,3 +125,27 @@ func TestRepairData034(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+// v0.3.6：保存済みの見出しの訳から「**…**」を一度だけ取る。元の見出しにあるものは残す
+func TestRepairData036(t *testing.T) {
+	_, db := clubServer(t)
+	res, _ := db.Exec(`INSERT INTO feeds (title, url) VALUES ('X', 'https://example.com/rss')`)
+	fid, _ := res.LastInsertId()
+	ins := func(uid, title, tr string) {
+		if _, err := db.Exec(`INSERT INTO articles (feed_id, title, url, unique_id, translated_title) VALUES (?, ?, ?, ?, ?)`, fid, title, "https://example.com/"+uid, uid, tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ins("a", "Chivu: nessuna scusa", "**キヴ監督「言い訳はしない」**")
+	ins("b", "Lautaro **gol**", "ラウタロ **ゴール**")
+	ins("c", "Juve 3-0", "ユーヴェ 3-0")
+	if n, err := repairData036(db); err != nil || n != 1 {
+		t.Fatalf("fixed %d, err %v", n, err)
+	}
+	var a, b string
+	_ = db.QueryRow(`SELECT translated_title FROM articles WHERE unique_id='a'`).Scan(&a)
+	_ = db.QueryRow(`SELECT translated_title FROM articles WHERE unique_id='b'`).Scan(&b)
+	if a != "キヴ監督「言い訳はしない」" || b != "ラウタロ **ゴール**" {
+		t.Fatalf("a=%q b=%q", a, b)
+	}
+}

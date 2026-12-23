@@ -98,3 +98,24 @@ func FixMojibake(s string) string {
 	}
 	return b.String()
 }
+
+var markdownHeading = regexp.MustCompile(`(?m)^#{1,6}\s+`)
+
+// StripMarkdownDecoration は、訳にAIが付けた飾りの記号（**強調**・__強調__・行頭の # 見出し）を取る
+// （todoku v0.3.6。Claude Haiku が見出しの訳を「**…**」で囲むことがあった）。
+// 元の文に同じ記号があるときは、そのまま残す。
+func StripMarkdownDecoration(source, translated string) string {
+	out := translated
+	for _, mark := range []string{"**", "__"} {
+		if strings.Contains(out, mark) && !strings.Contains(source, mark) {
+			out = strings.ReplaceAll(out, mark, "")
+		}
+	}
+	if !markdownHeading.MatchString(source) {
+		out = markdownHeading.ReplaceAllString(out, "")
+	}
+	if out != translated {
+		out = strings.TrimSpace(out)
+	}
+	return out
+}

@@ -132,7 +132,8 @@ func (t *AITranslator) TranslateContext(ctx context.Context, text, targetLang st
 	if LooksLikeAICommentary(text, translated) {
 		return "", ErrAICommentary
 	}
-	return translated, nil
+	// todoku v0.3.6：「**…**」などの飾りの記号を取る
+	return StripMarkdownDecoration(text, translated), nil
 }
 
 // getLanguageName converts a language code to a human-readable name.

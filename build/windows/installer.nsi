@@ -9,8 +9,8 @@ Unicode true
 ; All paths in this script are relative to the script directory.
 
 !define APP_NAME "todoku"
-!define APP_VERSION "0.3.5"
-!define APP_VERSION_NUMERIC "0.3.5.0"  ; NSIS requires X.X.X.X format
+!define APP_VERSION "0.3.6"
+!define APP_VERSION_NUMERIC "0.3.6.0"  ; NSIS requires X.X.X.X format
 !define APP_PUBLISHER "calcismo"
 !define APP_URL "https://github.com/todoku-app/todoku"
 !define APP_DESCRIPTION "todoku - overseas football news in Japanese (based on MrRSS)"

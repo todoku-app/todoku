@@ -154,6 +154,7 @@ func (t *DynamicTranslator) translateBatchWith(ctx context.Context, trans *AITra
 		retry := make([]numberedTranslation, 0, len(missing))
 		for _, segment := range missing {
 			text, ok := valid[segment.ID]
+			text = StripMarkdownDecoration(segment.Text, text) // todoku v0.3.6
 			if !ok || !ValidTranslatedSegment(segment.Text, text) {
 				retry = append(retry, segment)
 				continue

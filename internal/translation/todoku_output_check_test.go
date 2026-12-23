@@ -88,3 +88,20 @@ func TestFixMojibakeMixedText(t *testing.T) {
 		}
 	}
 }
+
+func TestStripMarkdownDecoration(t *testing.T) {
+	cases := []struct{ src, in, want string }{
+		{"Chivu: \"Nessuna scusa\"", "**キヴ監督「言い訳はしない」**", "キヴ監督「言い訳はしない」"},
+		{"Inter batte il Milan", "**インテル**がミランに勝利", "インテルがミランに勝利"},
+		{"Titolo", "# 見出し", "見出し"},
+		{"Usa __init__ in Python", "Pythonで __init__ を使う", "Pythonで __init__ を使う"},
+		{"Lautaro **gol**", "ラウタロ **ゴール**", "ラウタロ **ゴール**"},
+		{"Juve 3-0", "ユーヴェ 3-0 #FCJuve", "ユーヴェ 3-0 #FCJuve"},
+		{"Normale", "ふつうの訳", "ふつうの訳"},
+	}
+	for _, c := range cases {
+		if got := StripMarkdownDecoration(c.src, c.in); got != c.want {
+			t.Errorf("StripMarkdownDecoration(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
