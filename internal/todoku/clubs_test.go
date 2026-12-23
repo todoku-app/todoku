@@ -92,3 +92,36 @@ func TestClubSetsAreNotAddedTwice(t *testing.T) {
 		t.Fatalf("feeds %d then %d", len(first), len(second))
 	}
 }
+
+// v0.3.4：保存済みの見出しの「&egrave;」「<p>」を一度だけ文字に戻す。ふつうの見出しは触らない
+func TestRepairData034(t *testing.T) {
+	_, db := clubServer(t)
+	res, err := db.Exec(`INSERT INTO feeds (title, url) VALUES ('CdS', 'https://example.com/rss')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fid, _ := res.LastInsertId()
+	ins := func(uid, title, tr string) {
+		if _, err := db.Exec(`INSERT INTO articles (feed_id, title, url, unique_id, translated_title) VALUES (?, ?, ?, ?, ?)`, fid, title, "https://example.com/"+uid, uid, tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ins("a", "Gittens alla Roma? La chiave &egrave; Kon&eacute;", "ギッテンス")
+	ins("b", "<p>Licina, il progetto &egrave; chiaro</p>", "<p>リチーナ</p>")
+	ins("c", "Barça ¿Qué pasó? AT&T", "バルサ")
+	n, err := repairData034(db)
+	if err != nil || n != 2 {
+		t.Fatalf("fixed %d, err %v", n, err)
+	}
+	got := map[string][2]string{}
+	q, _ := db.Query(`SELECT unique_id, title, translated_title FROM articles`)
+	for q.Next() {
+		var u, ti, tr string
+		_ = q.Scan(&u, &ti, &tr)
+		got[u] = [2]string{ti, tr}
+	}
+	q.Close()
+	if got["a"][0] != "Gittens alla Roma? La chiave è Koné" || got["b"] != [2]string{"Licina, il progetto è chiaro", "リチーナ"} || got["c"][0] != "Barça ¿Qué pasó? AT&T" {
+		t.Fatalf("got %+v", got)
+	}
+}

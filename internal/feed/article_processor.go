@@ -95,6 +95,8 @@ func (f *Fetcher) processArticles(feed models.Feed, items []*gofeed.Item) []*Art
 			// Fallback to generating from the processed content
 			title = generateTitleFromContent(content)
 		}
+		// todoku: 見出しに紛れた「&egrave;」「<p>」を文字に戻す
+		title = CleanFeedText(title)
 
 		// IMPORTANT: Translation should NOT be done here during feed refresh!
 		// Translation is an expensive operation that should only happen on-demand:
@@ -106,7 +108,7 @@ func (f *Fetcher) processArticles(feed models.Feed, items []*gofeed.Item) []*Art
 		// Extract author information
 		author := ""
 		if item.Author != nil {
-			author = item.Author.Name
+			author = CleanFeedText(item.Author.Name)
 		}
 
 		// XPath and email parsers also populate GUID, but their generated IDs
