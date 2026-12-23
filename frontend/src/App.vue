@@ -9,7 +9,6 @@ import AddFeedModal from './components/modals/feed/AddFeedModal.vue';
 import EditFeedModal from './components/modals/feed/EditFeedModal.vue';
 import SettingsModal from './components/modals/SettingsModal.vue';
 import DiscoverFeedsModal from './components/modals/discovery/DiscoverFeedsModal.vue';
-import ClubPickerModal from './components/modals/todoku/ClubPickerModal.vue';
 import TranslationSetupModal from './components/modals/todoku/TranslationSetupModal.vue';
 import TodokuTranslationBanner from './components/common/TodokuTranslationBanner.vue';
 import UpdateAvailableDialog from './components/modals/update/UpdateAvailableDialog.vue';
@@ -108,7 +107,10 @@ const detail = ref<InstanceType<typeof ArticleDetail> | null>(null);
 const list = ref<InstanceType<typeof ArticleList> | null>(null);
 const reading = computed(() => singlePane.value && !!detail.value?.article);
 useMobileBackButton(
-  () => Number(reading.value) + Number(drawerOpen.value) + Number(singlePane.value && !!list.value?.searching),
+  () =>
+    Number(reading.value) +
+    Number(drawerOpen.value) +
+    Number(singlePane.value && !!list.value?.searching),
   () => {
     if (drawerOpen.value) drawerOpen.value = false;
     else if (reading.value) detail.value?.close();
@@ -139,8 +141,13 @@ const {
 
 const { contextMenu, openContextMenu, handleContextMenuAction } = useContextMenu();
 
-const { sidebarWidth, articleListWidth, startResizeArticleList, stopResizeArticleList, setCompactMode } =
-  useResizablePanels();
+const {
+  sidebarWidth,
+  articleListWidth,
+  startResizeArticleList,
+  stopResizeArticleList,
+  setCompactMode,
+} = useResizablePanels();
 watch([layout, isImageGalleryMode], () => stopResizeArticleList());
 
 // Use app updates composable
@@ -180,9 +187,9 @@ const { shortcuts, shortcutsEnabled } = useKeyboardShortcuts({
   },
   onToggleTicker: System.IsDesktop()
     ? () => {
-        void Call.ByName('MrRSS/internal/desktopapi.DesktopCapabilities.ToggleTickerVisibility').catch(
-          () => window.showToast(t('setting.ticker.openFailed'), 'error')
-        );
+        void Call.ByName(
+          'MrRSS/internal/desktopapi.DesktopCapabilities.ToggleTickerVisibility'
+        ).catch(() => window.showToast(t('setting.ticker.openFailed'), 'error'));
       }
     : undefined,
 });
@@ -190,7 +197,6 @@ const { shortcuts, shortcutsEnabled } = useKeyboardShortcuts({
 onMounted(async () => {
   // Install global notification handlers
   installGlobalHandlers();
-  void checkClubPicker();
   advertisements.start();
 
   // Initialize theme system immediately (lightweight)
@@ -324,38 +330,14 @@ onMounted(async () => {
 });
 
 // Listen for events from Sidebar (moved outside onMounted to ensure proper capture)
-// todoku: 好きなクラブを選ぶ画面（初回と、設定から選び直すとき）
-const showClubPicker = ref(false);
-window.addEventListener('show-club-picker', () => {
-  showSettings.value = false;
-  showClubPicker.value = true;
-});
-async function checkClubPicker() {
-  try {
-    const res = await fetch('/api/todoku/clubs');
-    const data = await res.json();
-    if (!data.picked) showClubPicker.value = true;
-  } catch {
-    // 窓口が無いときは何もしない
-  }
-}
+// todoku v0.3.4：初めて開いたときの「好きなクラブを選んでください」の画面は無くした（伊藤さん 2026-12-23。
+// クラブの登録はプロンプトに一本化。AIは /api/todoku/clubs の定番セットを、見落とし防止の候補として読む）
 // todoku v0.2.8：「翻訳を良くする（無料・5分）」の画面（右下の案内と、設定の「AI」から開く）
 const showTranslationSetup = ref(false);
 window.addEventListener('show-translation-setup', () => {
   showSettings.value = false;
   showTranslationSetup.value = true;
 });
-function onClubPickerClosed(added: number) {
-  showClubPicker.value = false;
-  if (added > 0) {
-    void store.fetchFeeds();
-    setTimeout(() => {
-      void store.fetchFeeds();
-      void store.fetchArticles();
-      void store.fetchUnreadCounts();
-    }, 8000);
-  }
-}
 window.addEventListener('show-add-feed', () => {
   showAddFeed.value = true;
 });
@@ -449,7 +431,11 @@ function onFeedUpdated(): void {
 
     <!-- Show ImageGalleryView when in image gallery mode -->
     <template v-if="isImageGalleryMode">
-      <ImageGalleryView :inert="drawerOpen" :is-sidebar-open="sidebarOpen" @toggle-sidebar="toggleSidebar" />
+      <ImageGalleryView
+        :inert="drawerOpen"
+        :is-sidebar-open="sidebarOpen"
+        @toggle-sidebar="toggleSidebar"
+      />
     </template>
 
     <!-- Show ArticleList and ArticleDetail when not in image gallery mode -->
@@ -501,10 +487,9 @@ function onFeedUpdated(): void {
       popup
       class="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto"
     />
-    <ClubPickerModal v-if="showClubPicker" @close="onClubPickerClosed" />
     <TodokuTranslationBanner
       v-if="!mobileControls"
-      :paused="showSettings || showClubPicker || showTranslationSetup"
+      :paused="showSettings || showTranslationSetup"
       @open="showTranslationSetup = true"
     />
     <TranslationSetupModal

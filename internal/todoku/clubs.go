@@ -53,11 +53,20 @@ type clubView struct {
 	Name     string `json:"name"`
 	Selected bool   `json:"selected"`
 	Count    int    `json:"count"`
+	// todoku v0.3.4：セットの媒体（AIがプロンプトから、見落とし防止の候補として読む）。
+	// category は、登録したときに入るカテゴリ（クラブ名）
+	Feeds []clubFeedView `json:"feeds"`
+}
+
+type clubFeedView struct {
+	Title    string `json:"title"`
+	URL      string `json:"url"`
+	Category string `json:"category"`
 }
 
 // RegisterClubRoutes は、クラブ選びの窓口を足す。
 //
-//	GET  /api/todoku/clubs        一覧と、選び済みかどうか
+//	GET  /api/todoku/clubs        一覧と、選び済みかどうかと、各クラブの媒体（名前・RSS・カテゴリ）
 //	POST /api/todoku/clubs        {"ids":["inter",...]} 選んだクラブのセットを登録（空なら「選ばない」）
 func RegisterClubRoutes(mux *http.ServeMux, h *core.Handler) {
 	mux.HandleFunc("/api/todoku/clubs", func(w http.ResponseWriter, r *http.Request) {
@@ -93,7 +102,11 @@ func handleGetClubs(h *core.Handler, w http.ResponseWriter) {
 	selected := selectedClubs(h)
 	views := make([]clubView, 0, len(sets))
 	for _, c := range sets {
-		views = append(views, clubView{ID: c.ID, Name: c.Name, Selected: selected[c.ID], Count: len(c.Feeds)})
+		v := clubView{ID: c.ID, Name: c.Name, Selected: selected[c.ID], Count: len(c.Feeds)}
+		for _, f := range c.Feeds {
+			v.Feeds = append(v.Feeds, clubFeedView{Title: f.Title, URL: f.URL, Category: c.Name})
+		}
+		views = append(views, v)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{"clubs": views, "picked": picked == "true"})

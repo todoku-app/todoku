@@ -18,7 +18,6 @@ import {
   PhPencil,
   PhPlus,
   PhRss,
-  PhSoccerBall,
   PhSortAscending,
   PhTag,
   PhTrash,
@@ -195,7 +194,13 @@ const hold = useTouchHold('[data-feed-id]', (row) => {
   else handleFeedClick(feed);
   return true;
 });
-useModalClose(() => { selectedFeeds.value = []; }, undefined, () => mobileControls.value && !!selectedCount.value);
+useModalClose(
+  () => {
+    selectedFeeds.value = [];
+  },
+  undefined,
+  () => mobileControls.value && !!selectedCount.value
+);
 
 function showFeedAction(action: 'edit' | 'delete') {
   const feed = details.value;
@@ -221,20 +226,36 @@ type BatchChange =
   | { action: 'add-tags'; tags: number[] }
   | { action: 'delete' | 'image' | 'list' };
 
-const categories = computed(() => [...new Set(store.feeds
-  .filter(feed => !feed.is_freshrss_source && feed.category && !/ \(FreshRSS(?: \d+)?\)$/.test(feed.category))
-  .map(feed => feed.category))].sort((a, b) => a.localeCompare(b)));
+const categories = computed(() =>
+  [
+    ...new Set(
+      store.feeds
+        .filter(
+          (feed) =>
+            !feed.is_freshrss_source &&
+            feed.category &&
+            !/ \(FreshRSS(?: \d+)?\)$/.test(feed.category)
+        )
+        .map((feed) => feed.category)
+    ),
+  ].sort((a, b) => a.localeCompare(b))
+);
 
 async function runBatch(change: BatchChange) {
   if (savingBatch.value || !selectedCount.value) return;
   const ids = [...selectedFeeds.value];
   const { action } = change;
   const messages = {
-    delete: 'deleteMultipleFeeds', image: 'setImageMode', list: 'unsetImageMode',
+    delete: 'deleteMultipleFeeds',
+    image: 'setImageMode',
+    list: 'unsetImageMode',
   };
   const success = {
-    delete: 'feedsDeletedSuccess', image: 'imageModeSetSuccess', list: 'imageModeUnsetSuccess',
-    move: 'feedsMovedSuccess', 'add-tags': 'tagsAddedSuccess',
+    delete: 'feedsDeletedSuccess',
+    image: 'imageModeSetSuccess',
+    list: 'imageModeUnsetSuccess',
+    move: 'feedsMovedSuccess',
+    'add-tags': 'tagsAddedSuccess',
   };
   savingBatch.value = true;
   try {
@@ -256,7 +277,7 @@ async function runBatch(change: BatchChange) {
     if (!res.ok) throw new Error(String(res.status));
     batchPicker.value = null;
     const applied = new Set(ids);
-    selectedFeeds.value = selectedFeeds.value.filter(id => !applied.has(id));
+    selectedFeeds.value = selectedFeeds.value.filter((id) => !applied.has(id));
     await store.fetchFeeds();
     window.showToast(t(`modal.feed.${success[action]}`), 'success');
   } catch {
@@ -267,13 +288,15 @@ async function runBatch(change: BatchChange) {
 }
 
 // todoku: クラブを選ぶ画面を開く（App.vue が受け取る）
-function openClubPicker() {
-  window.dispatchEvent(new CustomEvent('show-club-picker'));
-}
 </script>
 
 <template>
-  <SettingGroup primary @hide="selectedFeeds = []" data-setting-id="modal.feed.manageFeeds" :title="t('modal.feed.manageFeeds')">
+  <SettingGroup
+    primary
+    @hide="selectedFeeds = []"
+    data-setting-id="modal.feed.manageFeeds"
+    :title="t('modal.feed.manageFeeds')"
+  >
     <template #actions>
       <ButtonControl
         data-setting-id="setting.feed.addFeed"
@@ -290,14 +313,6 @@ function openClubPicker() {
         type="secondary"
         class="text-xs"
         @click="emit('manage-tags')"
-      />
-      <!-- todoku: 好きなクラブを選び直す -->
-      <ButtonControl
-        label="クラブを選ぶ"
-        :icon="PhSoccerBall"
-        type="secondary"
-        class="text-xs"
-        @click="openClubPicker"
       />
     </template>
 
@@ -326,14 +341,19 @@ function openClubPicker() {
             @change="toggleSelectAll"
           />
           <span>{{ t('common.search.selectAll') }}</span>
-          <span class="text-xs" :class="selectedCount ? 'font-medium text-accent' : 'text-text-secondary'">
+          <span
+            class="text-xs"
+            :class="selectedCount ? 'font-medium text-accent' : 'text-text-secondary'"
+          >
             {{
               t('common.search.totalAndSelected', { total: totalFeeds, selected: selectedCount })
             }}
           </span>
         </label>
 
-        <div class="feed-tools flex w-full min-w-0 flex-wrap items-center gap-1 sm:ml-auto sm:w-auto">
+        <div
+          class="feed-tools flex w-full min-w-0 flex-wrap items-center gap-1 sm:ml-auto sm:w-auto"
+        >
           <button
             v-if="selectedCount"
             type="button"
@@ -426,7 +446,10 @@ function openClubPicker() {
         </button>
       </div>
 
-      <div class="feed-management-scroll max-h-[32rem] overflow-auto scroll-smooth motion-reduce:scroll-auto" data-testid="feed-list">
+      <div
+        class="feed-management-scroll max-h-[32rem] overflow-auto scroll-smooth motion-reduce:scroll-auto"
+        data-testid="feed-list"
+      >
         <template v-if="isInitialLoading">
           <div class="feed-table">
             <div
@@ -469,11 +492,7 @@ function openClubPicker() {
               {{ t('modal.feed.loadFailedDesc') }}
             </p>
           </div>
-          <button
-            type="button"
-            class="btn-secondary ml-auto text-xs"
-            @click="store.fetchFeeds()"
-          >
+          <button type="button" class="btn-secondary ml-auto text-xs" @click="store.fetchFeeds()">
             <PhArrowClockwise :size="16" />
             {{ t('modal.feed.retry') }}
           </button>
@@ -618,7 +637,9 @@ function openClubPicker() {
                 :title="String(feed.articles_per_month ?? 0)"
                 data-testid="feed-frequency"
               >
-                <span class="feed-field-label">{{ t('sidebar.sort.frequency') }}</span>{{ feed.articles_per_month ?? 0 }}
+                <span class="feed-field-label">{{ t('sidebar.sort.frequency') }}</span>{{
+                  feed.articles_per_month ?? 0
+                }}
               </div>
 
               <div
@@ -653,9 +674,13 @@ function openClubPicker() {
               >
                 {{ getFriendlyErrorMessage(feed.last_error || '') }}
               </p>
-              <button v-if="!selectedCount" class="feed-detail-button setting-icon-action md:hidden"
-                type="button" :aria-label="t('article.list.more') + ' · ' + feed.title"
-                @click.stop="details = feed">
+              <button
+                v-if="!selectedCount"
+                class="feed-detail-button setting-icon-action md:hidden"
+                type="button"
+                :aria-label="t('article.list.more') + ' · ' + feed.title"
+                @click.stop="details = feed"
+              >
                 <PhDotsThree weight="bold" :size="20" />
               </button>
               <div class="flex items-center justify-end gap-0.5" data-testid="feed-actions">
@@ -706,17 +731,33 @@ function openClubPicker() {
   </SettingGroup>
 
   <Teleport to="body">
-    <BaseModal v-if="details" :title="details.title" size="md" close-on-click-outside @close="details = undefined">
+    <BaseModal
+      v-if="details"
+      :title="details.title"
+      size="md"
+      close-on-click-outside
+      @close="details = undefined"
+    >
       <div class="px-4 py-3 text-sm text-text-secondary">
         <p class="wrap-anywhere">{{ getFeedSourceTitle(details) }}</p>
-        <p class="mt-3">{{ t('sidebar.sort.latest') }} · {{ details.latest_article_time ? formatRelativeTime(details.latest_article_time, locale, t) : '—' }}</p>
+        <p class="mt-3">
+          {{ t('sidebar.sort.latest') }} ·
+          {{
+            details.latest_article_time
+              ? formatRelativeTime(details.latest_article_time, locale, t)
+              : '—'
+          }}
+        </p>
         <p>{{ t('sidebar.sort.frequency') }} · {{ details.articles_per_month ?? 0 }}</p>
         <p v-if="details.is_freshrss_source" class="mt-3">{{ t('setting.freshrss.feedLocked') }}</p>
         <div v-else class="mt-4 flex gap-2">
           <button class="overlay-button overlay-secondary flex-1" @click="showFeedAction('edit')">
             <PhPencil :size="17" /> {{ t('common.edit') }}
           </button>
-          <button class="overlay-button overlay-ghost flex-1 text-[var(--overlay-danger)]" @click="showFeedAction('delete')">
+          <button
+            class="overlay-button overlay-ghost flex-1 text-[var(--overlay-danger)]"
+            @click="showFeedAction('delete')"
+          >
             <PhTrash :size="17" /> {{ t('common.delete') }}
           </button>
         </div>
@@ -858,11 +899,16 @@ function openClubPicker() {
 }
 
 @media (width >= 768px) {
-  .feed-detail-button { display: none; }
+  .feed-detail-button {
+    display: none;
+  }
 }
 
 @media (width < 768px) {
-  .feed-management-scroll { max-height: none; overflow: visible; }
+  .feed-management-scroll {
+    max-height: none;
+    overflow: visible;
+  }
   .feed-management-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -880,7 +926,10 @@ function openClubPicker() {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  .feed-sort { grid-area: 2 / 2; max-width: 10rem; }
+  .feed-sort {
+    grid-area: 2 / 2;
+    max-width: 10rem;
+  }
   .feed-sort :deep(.select-trigger) {
     border: 0;
     background: transparent;
@@ -888,20 +937,44 @@ function openClubPicker() {
     padding: 0;
     color: var(--ui-accent-text);
   }
-  .feed-sort :deep(.select-text) { text-align: end; font-size: 0.8125rem; }
-  .feed-search input { background: var(--overlay-inset); border-color: transparent; box-shadow: none; }
-  .feed-management-toolbar:not(.feed-management-toolbar-selected) label { grid-area: 2 / 1; }
-  .feed-management-toolbar:not(.feed-management-toolbar-selected) label span:last-child { display: none; }
-  .feed-management-toolbar-selected { grid-template-columns: 1fr; }
-  .feed-management-toolbar-selected label { grid-column: 1 / -1; }
-  .feed-sort .select-container { flex: 1; min-width: 0; }
-  .feed-management-toolbar label { min-height: 44px; flex-wrap: wrap; }
-  .feed-management-toolbar input[type=checkbox], .feed-entry-check {
+  .feed-sort :deep(.select-text) {
+    text-align: end;
+    font-size: 0.8125rem;
+  }
+  .feed-search input {
+    background: var(--overlay-inset);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .feed-management-toolbar:not(.feed-management-toolbar-selected) label {
+    grid-area: 2 / 1;
+  }
+  .feed-management-toolbar:not(.feed-management-toolbar-selected) label span:last-child {
+    display: none;
+  }
+  .feed-management-toolbar-selected {
+    grid-template-columns: 1fr;
+  }
+  .feed-management-toolbar-selected label {
+    grid-column: 1 / -1;
+  }
+  .feed-sort .select-container {
+    flex: 1;
+    min-width: 0;
+  }
+  .feed-management-toolbar label {
+    min-height: 44px;
+    flex-wrap: wrap;
+  }
+  .feed-management-toolbar input[type='checkbox'],
+  .feed-entry-check {
     width: 21px;
     height: 21px;
   }
   .feed-management-toolbar:not(.feed-management-toolbar-selected) .feed-tools > :deep(button),
-  .feed-management-toolbar-selected :is(.feed-sort, .feed-search) { display: none; }
+  .feed-management-toolbar-selected :is(.feed-sort, .feed-search) {
+    display: none;
+  }
   .feed-management-toolbar-selected {
     position: sticky;
     top: -0.875rem;
@@ -911,23 +984,56 @@ function openClubPicker() {
     display: flex;
     justify-content: space-between;
   }
-  .feed-management-toolbar-selected .feed-tools > :deep(button) { padding-inline: 0.5rem; }
-  .feed-table-header, [data-testid='feed-actions'], [data-testid='feed-latest'], [data-testid='feed-frequency'] { display: none; }
+  .feed-management-toolbar-selected .feed-tools > :deep(button) {
+    padding-inline: 0.5rem;
+  }
+  .feed-table-header,
+  [data-testid='feed-actions'],
+  [data-testid='feed-latest'],
+  [data-testid='feed-frequency'] {
+    display: none;
+  }
   .feed-entry {
     grid-template-columns: 24px minmax(0, 1fr) auto auto;
     gap: 0.125rem 0.625rem;
     padding: 0.875rem 0.5rem 0.875rem 0.875rem;
   }
-  .feed-entry input.feed-entry-check { display: none; grid-area: 1 / 1; }
-  .feed-entry-avatar { grid-area: 1 / 1; }
-  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry-avatar { display: none; }
-  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry input.feed-entry-check { display: flex; }
-  .feed-entry-name { grid-area: 1 / 2; }
-  .feed-entry-name [data-testid="feed-title"] { white-space: normal; overflow-wrap: anywhere; font-size: 0.9375rem; }
-  [data-testid='feed-category'] { grid-area: 2 / 2; }
-  [data-testid='feed-category']:not(:has(svg)) { display: none; }
-  [data-testid='feed-status'] { grid-area: 1 / 3; padding: 0; }
-  [data-testid='feed-status']:has(span) { display: none; }
-  .feed-detail-button { grid-area: 1 / 4 / 3; }
+  .feed-entry input.feed-entry-check {
+    display: none;
+    grid-area: 1 / 1;
+  }
+  .feed-entry-avatar {
+    grid-area: 1 / 1;
+  }
+  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry-avatar {
+    display: none;
+  }
+  .feed-management-toolbar-selected ~ .feed-management-scroll .feed-entry input.feed-entry-check {
+    display: flex;
+  }
+  .feed-entry-name {
+    grid-area: 1 / 2;
+  }
+  .feed-entry-name [data-testid='feed-title'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+  }
+  [data-testid='feed-category'] {
+    grid-area: 2 / 2;
+  }
+  [data-testid='feed-category']:not(:has(svg)) {
+    display: none;
+  }
+  [data-testid='feed-status'] {
+    grid-area: 1 / 3;
+    padding: 0;
+  }
+  [data-testid='feed-status']:has(span) {
+    display: none;
+  }
+  .feed-detail-button {
+    grid-area: 1 / 4 / 3;
+  }
 }
 </style>

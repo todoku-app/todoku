@@ -30,7 +30,7 @@ func MigrateData033(db *database.DB, dataDir string) {
 
 func repairData033(db *database.DB) (fixedText, clearedTitles, clearedCache int, err error) {
 	type row struct {
-		id                         int64
+		id                                  int64
 		title, author, translation, summary string
 	}
 	var rows []row
