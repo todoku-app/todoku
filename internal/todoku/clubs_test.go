@@ -107,7 +107,7 @@ func TestRepairData034(t *testing.T) {
 		}
 	}
 	ins("a", "Gittens alla Roma? La chiave &egrave; Kon&eacute;", "ギッテンス")
-	ins("b", "<p>Licina, il progetto &egrave; chiaro</p>", "<p>リチーナ</p>")
+	ins("b", "<p>Licina, il progetto &egrave; chiaro &ldquo;Juve&rdquo;&hellip;</p><br/><strong>x</strong>", "<p>リチーナ</p>")
 	ins("c", "Barça ¿Qué pasó? AT&T", "バルサ")
 	n, err := repairData034(db)
 	if err != nil || n != 2 {
@@ -121,7 +121,7 @@ func TestRepairData034(t *testing.T) {
 		got[u] = [2]string{ti, tr}
 	}
 	q.Close()
-	if got["a"][0] != "Gittens alla Roma? La chiave è Koné" || got["b"] != [2]string{"Licina, il progetto è chiaro", "リチーナ"} || got["c"][0] != "Barça ¿Qué pasó? AT&T" {
+	if got["a"][0] != "Gittens alla Roma? La chiave è Koné" || got["b"] != [2]string{"Licina, il progetto è chiaro “Juve”… x", ""} || got["c"][0] != "Barça ¿Qué pasó? AT&T" {
 		t.Fatalf("got %+v", got)
 	}
 }

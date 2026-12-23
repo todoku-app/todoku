@@ -11,6 +11,7 @@ import (
 
 // MigrateData034 は、保存済みの見出し・書いた人・見出しの訳に紛れた「&egrave;」「&#39;」「<p>」を、
 // 一度だけ文字に戻す（印 todoku_migrated_0.3.4）。CdS・Tuttosport・DiMarzio など。
+// タグや文字参照が入ったまま訳された見出しの訳と保存した訳は、消して訳し直す。
 func MigrateData034(db *database.DB, dataDir string) {
 	marker := filepath.Join(dataDir, "todoku_migrated_0.3.4")
 	if _, err := os.Stat(marker); err == nil {
@@ -51,7 +52,11 @@ func repairData034(db *database.DB) (int, error) {
 	q.Close()
 	fixed := 0
 	for _, r := range rows {
-		t, a, tr := feed.CleanFeedText(r.title), feed.CleanFeedText(r.author), feed.CleanFeedText(r.translation)
+		t, a, tr := feed.CleanFeedText(r.title), feed.CleanFeedText(r.author), r.translation
+		// タグや文字参照が入ったまま訳された見出しは消して、次に開いたとき訳し直す
+		if feed.CleanFeedText(tr) != tr {
+			tr = ""
+		}
 		if t == r.title && a == r.author && tr == r.translation {
 			continue
 		}
@@ -59,6 +64,11 @@ func repairData034(db *database.DB) (int, error) {
 			return fixed, err
 		}
 		fixed++
+	}
+	// 同じく、タグや文字参照の入った保存済みの訳も消す
+	if _, err := db.Exec(`DELETE FROM translation_cache WHERE translated_text GLOB '*&[a-zA-Z#]*;*' OR translated_text GLOB '*<[a-zA-Z/]*>*'
+		OR source_text GLOB '*&[a-zA-Z#]*;*' OR source_text GLOB '*<[a-zA-Z/]*>*'`); err != nil {
+		return fixed, err
 	}
 	return fixed, nil
 }
