@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"MrRSS/internal/database"
 	"MrRSS/internal/models"
@@ -151,6 +152,29 @@ func MigrateSettings026(db *database.DB, dataDir string) {
 	if err := db.SetSetting("update_check_enabled", "true"); err != nil {
 		log.Printf("todoku: could not update update_check_enabled: %v", err)
 		return
+	}
+	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
+		log.Printf("todoku: could not write migration marker: %v", err)
+	}
+}
+
+// ChatQuickPrompts031 は、AIチャットに最初から並べる質問ボタン（伊藤さん 2026-12-23）。
+// 設定の初期値（settings_schema.json の ai_chat_quick_prompts）と同じ。
+var ChatQuickPrompts031 = []string{"これまでの経緯は？", "出てくる人物について教えて", "ほかの媒体は何て言ってる？", "チームにとってどういう意味？"}
+
+// MigrateSettings031 は、質問ボタンが空の今の利用者にも、一度だけ入れる。
+// 自分でボタンを決めている人は変えない。あとで消した人にも、もう入れない（印 todoku_migrated_0.3.1）。
+func MigrateSettings031(db *database.DB, dataDir string) {
+	marker := filepath.Join(dataDir, "todoku_migrated_0.3.1")
+	if _, err := os.Stat(marker); err == nil {
+		return
+	}
+	if raw, _ := db.GetSetting("ai_chat_quick_prompts"); strings.TrimSpace(raw) == "" || strings.TrimSpace(raw) == "[]" {
+		data, _ := json.Marshal(ChatQuickPrompts031)
+		if err := db.SetSetting("ai_chat_quick_prompts", string(data)); err != nil {
+			log.Printf("todoku: could not update ai_chat_quick_prompts: %v", err)
+			return
+		}
 	}
 	if err := os.WriteFile(marker, []byte("1\n"), 0600); err != nil {
 		log.Printf("todoku: could not write migration marker: %v", err)

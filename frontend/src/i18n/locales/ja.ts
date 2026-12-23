@@ -184,7 +184,7 @@ const ja: TranslationMessages = {
       selectProfile: 'AIプロファイルを選択',
       summarySuggestions: '要約',
       questionSuggestions: 'おすすめの質問',
-      customSuggestions: 'マイプロンプト',
+      customSuggestions: 'よく聞かれる質問',
       promptConciseSummary: 'この記事を1文で要約してください。',
       promptKeyPoints: 'この記事の要点を挙げてください。',
       promptDetailedSummary: 'この記事を詳しく要約してください。',

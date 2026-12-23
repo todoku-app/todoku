@@ -110,3 +110,33 @@ func TestMigrateSettings026(t *testing.T) {
 		t.Fatalf("second run changed it: %q", v)
 	}
 }
+
+func TestMigrateSettings031FillsEmptyQuickPromptsOnce(t *testing.T) {
+	dir := t.TempDir()
+	db, err := database.NewDB(filepath.Join(dir, "rss.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Init(); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.SetSetting("ai_chat_quick_prompts", "[]")
+	MigrateSettings031(db, dir)
+	if v, _ := db.GetSetting("ai_chat_quick_prompts"); v != `["これまでの経緯は？","出てくる人物について教えて","ほかの媒体は何て言ってる？","チームにとってどういう意味？"]` {
+		t.Fatalf("got %q", v)
+	}
+	// 一度入れたら、あとで消した人にはもう入れない
+	_ = db.SetSetting("ai_chat_quick_prompts", "[]")
+	MigrateSettings031(db, dir)
+	if v, _ := db.GetSetting("ai_chat_quick_prompts"); v != "[]" {
+		t.Fatalf("second run changed it: %q", v)
+	}
+	// 自分で決めている人は変えない
+	dir2 := t.TempDir()
+	_ = db.SetSetting("ai_chat_quick_prompts", `["自分の質問"]`)
+	MigrateSettings031(db, dir2)
+	if v, _ := db.GetSetting("ai_chat_quick_prompts"); v != `["自分の質問"]` {
+		t.Fatalf("overwrote own prompts: %q", v)
+	}
+}

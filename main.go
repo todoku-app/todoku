@@ -187,6 +187,7 @@ func main() {
 	todoku.MigrateSettings(db, filepath.Dir(dbPath))
 	todoku.MigrateSettings025(db, filepath.Dir(dbPath))
 	todoku.MigrateSettings026(db, filepath.Dir(dbPath))
+	todoku.MigrateSettings031(db, filepath.Dir(dbPath))
 
 	// Initialize AI profile provider
 	profileProvider := ai.NewProfileProvider(db)

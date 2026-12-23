@@ -154,10 +154,14 @@ async function stopGeneration() {
   }
 }
 
-const { zIndex, isTop } = useModalClose(() => {
-  if (showSessions.value) showSessions.value = false;
-  else closePanel();
-}, LARGE_MODAL_Z_INDEX, () => compact.value);
+const { zIndex, isTop } = useModalClose(
+  () => {
+    if (showSessions.value) showSessions.value = false;
+    else closePanel();
+  },
+  LARGE_MODAL_Z_INDEX,
+  () => compact.value
+);
 
 function closePanel() {
   disposed = true;
@@ -851,6 +855,26 @@ const currentSessionTitle = computed(() => {
           <div v-if="messages.length === 0" class="space-y-4 py-2 text-sm">
             <p class="text-center text-text-secondary">{{ t('article.chat.aiChatWelcome') }}</p>
 
+            <!-- todoku v0.3.1：自分で決めた質問（初期は「これまでの経緯は？」など4つ）を、いちばん上に -->
+            <section v-if="customPrompts.length > 0" class="space-y-2">
+              <h3 class="text-xs font-semibold tracking-wide text-text-secondary">
+                {{ t('article.chat.customSuggestions') }}
+              </h3>
+              <div class="chat-prompt-list">
+                <button
+                  v-for="prompt in customPrompts"
+                  :key="prompt"
+                  type="button"
+                  class="overlay-menu-item chat-prompt"
+                  :disabled="isLoading || showSessions || articleMismatch"
+                  @click="sendSuggestedPrompt(prompt)"
+                >
+                  <PhPaperPlaneRight :size="14" class="mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>{{ prompt }}</span>
+                </button>
+              </div>
+            </section>
+
             <section class="space-y-2">
               <h3 class="text-xs font-semibold tracking-wide text-text-secondary">
                 {{ t('article.chat.summarySuggestions') }}
@@ -877,25 +901,6 @@ const currentSessionTitle = computed(() => {
               <div class="chat-prompt-list">
                 <button
                   v-for="prompt in questionPrompts"
-                  :key="prompt"
-                  type="button"
-                  class="overlay-menu-item chat-prompt"
-                  :disabled="isLoading || showSessions || articleMismatch"
-                  @click="sendSuggestedPrompt(prompt)"
-                >
-                  <PhPaperPlaneRight :size="14" class="mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{{ prompt }}</span>
-                </button>
-              </div>
-            </section>
-
-            <section v-if="customPrompts.length > 0" class="space-y-2">
-              <h3 class="text-xs font-semibold tracking-wide text-text-secondary">
-                {{ t('article.chat.customSuggestions') }}
-              </h3>
-              <div class="chat-prompt-list">
-                <button
-                  v-for="prompt in customPrompts"
                   :key="prompt"
                   type="button"
                   class="overlay-menu-item chat-prompt"
@@ -1073,12 +1078,19 @@ const currentSessionTitle = computed(() => {
 }
 
 @media (width < 768px), (pointer: coarse) {
-  .chat-panel-history .opacity-0, .chat-panel button.opacity-0 { opacity: 1; }
-  .chat-panel-history button, .chat-panel .overlay-icon-button, .chat-panel button.opacity-0 {
+  .chat-panel-history .opacity-0,
+  .chat-panel button.opacity-0 {
+    opacity: 1;
+  }
+  .chat-panel-history button,
+  .chat-panel .overlay-icon-button,
+  .chat-panel button.opacity-0 {
     min-width: 44px;
     min-height: 44px;
   }
-  .chat-panel button { min-height: 44px; }
+  .chat-panel button {
+    min-height: 44px;
+  }
 }
 @media (width < 768px) {
   .chat-panel {
@@ -1093,9 +1105,15 @@ const currentSessionTitle = computed(() => {
     padding-top: env(safe-area-inset-top);
     --ui-control-height: 2.75rem;
   }
-  .chat-panel-composer { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
-  .chat-panel-composer input { min-width: 0; }
-  .chat-panel-header { padding: 0.25rem 0.5rem; }
+  .chat-panel-composer {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+  .chat-panel-composer input {
+    min-width: 0;
+  }
+  .chat-panel-header {
+    padding: 0.25rem 0.5rem;
+  }
 }
 @media (min-width: 768px) {
   .chat-panel {
@@ -1135,7 +1153,9 @@ const currentSessionTitle = computed(() => {
 
 .chat-panel-enter-active,
 .chat-panel-leave-active {
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
 }
 
 .chat-panel-enter-from,

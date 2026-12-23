@@ -164,14 +164,12 @@ func TestChatHTMLRemovesActiveContent(t *testing.T) {
 func TestChatSystemPromptAllowsBackgroundKnowledge(t *testing.T) {
 	got, _ := optimizeChatContext([]ChatMessage{{Role: "user", Content: "この監督は前にどこを率いていた？"}}, "Inter", "", "<p>L'Inter ha esonerato l'allenatore.</p>")
 	sys := got[0].Content
-	for _, want := range []string{"general knowledge", "outside the article", "may have changed", "never for background knowledge", "Japanese", "esonerato"} {
+	for _, want := range []string{"イタリアサッカーに詳しい解説者", "記事には書かれていませんが、一般的には", "最新の状況は分かりません", "チャットの回答設定", "[P2:", "esonerato"} {
 		if !strings.Contains(sys, want) {
 			t.Fatalf("system prompt missing %q:\n%s", want, sys)
 		}
 	}
-	for _, old := range []string{"Ground factual answers in the supplied text", "State when the text does not answer"} {
-		if strings.Contains(sys, old) {
-			t.Fatalf("old article-only rule still present: %q", old)
-		}
+	if strings.Contains(sys, "%!") || strings.Contains(sys, "Ground factual answers in the supplied text") {
+		t.Fatalf("broken or old prompt:\n%s", sys)
 	}
 }

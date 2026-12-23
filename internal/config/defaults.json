@@ -3,7 +3,7 @@
   "ai_api_key": "",
   "ai_chat_enabled": false,
   "ai_chat_profile_id": "",
-  "ai_chat_quick_prompts": "[]",
+  "ai_chat_quick_prompts": "[\"これまでの経緯は？\", \"出てくる人物について教えて\", \"ほかの媒体は何て言ってる？\", \"チームにとってどういう意味？\"]",
   "ai_chat_response_preferences": "",
   "ai_chat_save_history": true,
   "ai_custom_headers": "",

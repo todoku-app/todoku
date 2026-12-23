@@ -182,6 +182,11 @@ func HandleAIChat(h *core.Handler, w http.ResponseWriter, r *http.Request) {
 	// Optimize context to reduce token usage
 	optimizedMessages, passages := optimizeChatContext(req.Messages, req.ArticleTitle, req.ArticleURL, req.ArticleContent)
 
+	// todoku v0.3.1：todokuに届いている最近の関連記事を「最近の報道」として渡す
+	if reports := findRecentReports(ctx, h.DB, req, time.Now()); len(reports) > 0 && len(optimizedMessages) > 0 && optimizedMessages[0].Role == "system" {
+		optimizedMessages[0].Content += "\n\n" + formatRecentReports(reports, time.Now())
+	}
+
 	// Read the shared chat preference for every request, including resumed
 	// conversations and explicitly selected models. Other AI features do not use it.
 	preferences, _ := h.DB.GetSetting("ai_chat_response_preferences")
@@ -381,20 +386,12 @@ func optimizeChatContext(messages []ChatMessage, articleTitle, articleURL, artic
 	}
 	blocks := articleevidence.Extract(articleContent)
 	passages := articleevidence.Relevant(blocks, question, previous, evidenceBudget)
-	coverage := "The supplied text can be an excerpt."
+	coverage := "渡す記事の文は、一部だけのことがある。"
 	if len(passages) < len(blocks) {
-		coverage = "You are seeing selected passages, not the whole article."
+		coverage = "記事の全文ではなく、質問に関係しそうな段落だけを渡している。"
 	}
-	// todoku v0.3.1：記事を土台にしつつ、記事に書いていない背景（選手・クラブの経歴、
-	// これまでの経緯、戦術の言葉、イタリアサッカーの慣習など）は一般的な知識で補って説明する。
-	// 本家は「記事の文だけを根拠に答える」ため、背景を聞いても「記事に書いていない」で終わっていた。
-	system := fmt.Sprintf("Help the user understand the article. Use the passages as the base of your answer. "+
-		"When the user asks about something the article does not explain (a player's or club's history, earlier events, tactical terms, customs of the sport or the country), "+
-		"explain it from your general knowledge instead of only saying the article does not cover it, and make clear which parts come from outside the article (for example, 「記事には書かれていませんが、一般的には…」). "+
-		"Do not state uncertain or fast-changing facts (current transfers, injuries, contracts, recent results) as certain; say they may have changed since your knowledge. "+
-		"Never claim to have opened the URL or checked outside sources. %s "+
-		"When you rely on the article, support key points with a short exact quotation using [P2: \"verbatim excerpt\"] with the actual passage number and no brackets inside the quotation; use this only for text that is in the passages, never for background knowledge. "+
-		"Answer in the user's language (Japanese if the user writes in Japanese). If the user's response preferences say otherwise, follow them.\n\nArticle title: %s\nURL: %s\n\nArticle passages:\n%s",
+	// todoku：AIへの指示文は todoku_chat_prompt.go の1か所にまとめた
+	system := fmt.Sprintf(todokuChatInstructions+"\n\nArticle title: %s\nURL: %s\n\nArticle passages:\n%s",
 		coverage, clipChatText(articleTitle, 300), clipChatText(articleURL, 500), articleevidence.Format(passages))
 	if len(olderUserMessages) > 0 {
 		system += "\nEarlier user questions, newest first, for reference when resolving follow-ups:\n- " + strings.Join(olderUserMessages, "\n- ")
