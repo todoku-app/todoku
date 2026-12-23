@@ -93,6 +93,7 @@ export function extractTextWithPlaceholders(element: HTMLElement): {
   text: string;
   preservedElements: PreservedElement[];
   hyperlinks: HyperlinkInfo[];
+  lineBreaks?: boolean;
 } {
   const preservedElements: PreservedElement[] = [];
   const hyperlinks: HyperlinkInfo[] = [];
@@ -143,6 +144,25 @@ export function extractTextWithPlaceholders(element: HTMLElement): {
       document.createTextNode(`${startMarker}${link.textContent || ''}${endMarker}`)
     );
   });
+
+  // todoku v0.3.8：段落の中の改行（<br>。インタビューの質問と答えの間など）を、訳したあとも残す。
+  // 改行のある段落だけ、ソースの整形用の空白をまとめてから <br> を「\n」にして訳に出し、
+  // 戻すときに「\n」を <br> に戻す（改行の無い段落は、これまでと同じ文のまま＝保存した訳もそのまま使える）。
+  const breaks = Array.from(clone.querySelectorAll('br'));
+  if (breaks.length > 0) {
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      node.textContent = (node.textContent || '').replace(/\s+/g, ' ');
+    }
+    breaks.forEach((br) => br.replaceWith(document.createTextNode('\n')));
+    const text = (clone.textContent || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    return { text, preservedElements, hyperlinks, lineBreaks: text.includes('\n') };
+  }
 
   // Get the text content with placeholders and link markers
   const text = clone.textContent?.trim() || '';

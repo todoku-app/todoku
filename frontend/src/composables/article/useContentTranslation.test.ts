@@ -19,6 +19,23 @@ describe('useContentTranslation', () => {
   });
 
   describe('extractTextWithPlaceholders', () => {
+    // todoku v0.3.8：段落の中の改行（インタビューの質問と答え）を訳に渡す
+    it('keeps <br> line breaks as newlines and collapses source formatting', () => {
+      const p = document.createElement('p');
+      p.innerHTML = '<strong>Si è emozionato?</strong><br/>\n  "Mi definiscono\n Iron Man"';
+      const result = extractTextWithPlaceholders(p);
+      expect(result.text).toBe('Si è emozionato?\n"Mi definiscono Iron Man"');
+      expect(result.lineBreaks).toBe(true);
+    });
+
+    it('leaves paragraphs without <br> unchanged', () => {
+      const p = document.createElement('p');
+      p.innerHTML = 'Juve,\n  vittoria';
+      const result = extractTextWithPlaceholders(p);
+      expect(result.text).toBe('Juve,\n  vittoria');
+      expect(result.lineBreaks).toBeUndefined();
+    });
+
     it('should extract text with inline code placeholders', () => {
       container.innerHTML = '<p>Use the <code>console.log</code> function</p>';
       const p = container.querySelector('p') as HTMLElement;

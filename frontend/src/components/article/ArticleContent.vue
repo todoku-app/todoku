@@ -1067,6 +1067,7 @@ async function translateContentParagraphs(
       text: textWithPlaceholders,
       preservedElements,
       hyperlinks,
+      lineBreaks,
     } = prepared.get(htmlEl) || extractTextWithPlaceholders(htmlEl);
 
     if (!textWithPlaceholders || textWithPlaceholders.length < 2) continue;
@@ -1100,8 +1101,10 @@ async function translateContentParagraphs(
     noteTranslationCredit(articleID, translation.engines);
 
     // Restore preserved elements and hyperlinks in the translated text
+    const restoredHTML = restorePreservedElements(translatedText, preservedElements, hyperlinks);
+    // todoku v0.3.8：段落の中の改行を戻す（extractTextWithPlaceholders を参照）
     const translatedHTML = withLazyImages(
-      restorePreservedElements(translatedText, preservedElements, hyperlinks)
+      lineBreaks ? restoredHTML.replace(/\n/g, '<br>') : restoredHTML
     );
 
     // Determine how to insert translation based on element type
