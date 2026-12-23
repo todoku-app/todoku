@@ -159,3 +159,19 @@ func TestChatHTMLRemovesActiveContent(t *testing.T) {
 		}
 	}
 }
+
+// todoku v0.3.1：記事に書いていない背景も、一般的な知識で補うよう指示している
+func TestChatSystemPromptAllowsBackgroundKnowledge(t *testing.T) {
+	got, _ := optimizeChatContext([]ChatMessage{{Role: "user", Content: "この監督は前にどこを率いていた？"}}, "Inter", "", "<p>L'Inter ha esonerato l'allenatore.</p>")
+	sys := got[0].Content
+	for _, want := range []string{"general knowledge", "outside the article", "may have changed", "never for background knowledge", "Japanese", "esonerato"} {
+		if !strings.Contains(sys, want) {
+			t.Fatalf("system prompt missing %q:\n%s", want, sys)
+		}
+	}
+	for _, old := range []string{"Ground factual answers in the supplied text", "State when the text does not answer"} {
+		if strings.Contains(sys, old) {
+			t.Fatalf("old article-only rule still present: %q", old)
+		}
+	}
+}
