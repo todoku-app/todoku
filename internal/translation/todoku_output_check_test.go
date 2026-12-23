@@ -71,3 +71,20 @@ func TestChainSkipsAIThatThinksAloud(t *testing.T) {
 		t.Fatalf("single AI should report commentary, got %v", err)
 	}
 }
+
+func TestFixMojibakeMixedText(t *testing.T) {
+	cases := map[string]string{
+		"â€œEl BarÃ§aâ€\u009d y la final":                "“El Barça” y la final",
+		"Gol de Ã‘oÃ±o — 2–1 😀 sabrÃ¡":                   "Gol de Ñoño — 2–1 😀 sabrá", // 正しい文字や絵文字が混ざっていても、化けた所だけ直す
+		"Città, perché, già: São Paulo":                    "Città, perché, già: São Paulo",
+		"Â¿Bellingham o Pedri? Y si Kroos tiene razÃ³n...": "¿Bellingham o Pedri? Y si Kroos tiene razón...",
+		"soÃ±ar con la Champions, Â¡quÃ© bien!":            "soñar con la Champions, ¡qué bien!",
+		"el caso JuliÃ¡n Ã\uFFFDlvarez":                    "el caso Julián \uFFFDlvarez",
+		"la ðŸ”¥ final":                                     "la 🔥 final",
+	}
+	for in, want := range cases {
+		if got := FixMojibake(in); got != want {
+			t.Errorf("FixMojibake(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

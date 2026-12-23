@@ -38,21 +38,63 @@ func LooksLikeAICommentary(source, translated string) bool {
 	return false
 }
 
-// FixMojibake は、UTF-8 の文字を Windows-1252 として読んで化けた文字列（「BarÃ§a」）を元に戻す。
-// 明らかに化けているもの（Ã・Â などのあとに続く並び）で、戻した結果が正しい UTF-8 になるときだけ直す。
-func FixMojibake(s string) string {
-	if !strings.ContainsAny(s, "ÃÂ") {
-		return s
-	}
-	raw, err := charmap.Windows1252.NewEncoder().String(s)
-	if err != nil {
-		raw, err = charmap.ISO8859_1.NewEncoder().String(s)
-		if err != nil {
-			return s
+// cp1252Byte は、Windows-1252 として読んだときの文字 → 元のバイト（0x80〜0xFF）。
+var cp1252Byte = func() map[rune]byte {
+	m := map[rune]byte{}
+	for b := 0x80; b <= 0xFF; b++ {
+		if r := charmap.Windows1252.DecodeByte(byte(b)); r != utf8.RuneError {
+			m[r] = byte(b)
+		} else {
+			m[rune(b)] = byte(b) // 0x81・0x8D・0x8F・0x90・0x9D は、そのままの番号の文字として残ることがある
 		}
 	}
-	if !utf8.ValidString(raw) || raw == s || strings.Count(raw, "Ã") >= strings.Count(s, "Ã") && strings.Count(raw, "Â") >= strings.Count(s, "Â") {
+	return m
+}()
+
+// FixMojibake は、UTF-8 の文字を Windows-1252 として読んで化けた文字列（「BarÃ§a」「Â¿」「â€œ」）を元に戻す。
+// 化けた並び（先頭の字 + 続きの字）ごとに、戻すと正しい UTF-8 の1文字になるときだけ直す。
+// 「São」のように、もともと正しい文字は並びの形にならないので触らない。
+// 化けたときに失われた文字（「Ã�」：Á・Í などのどれか分からない）は、そこだけ「�」として残す。
+func FixMojibake(s string) string {
+	if !strings.ContainsAny(s, "ÃÂâÅÆÇÐÑÒÓð") {
 		return s
 	}
-	return raw
+	runes := []rune(s)
+	var b strings.Builder
+	for i := 0; i < len(runes); {
+		lead, ok := cp1252Byte[runes[i]]
+		need := 0
+		switch {
+		case ok && lead >= 0xC2 && lead <= 0xDF:
+			need = 1
+		case ok && lead >= 0xE0 && lead <= 0xEF:
+			need = 2
+		case ok && lead >= 0xF0 && lead <= 0xF4:
+			need = 3
+		}
+		if need > 0 && i+need < len(runes) {
+			raw := []byte{lead}
+			for k := 1; k <= need; k++ {
+				c, ok := cp1252Byte[runes[i+k]]
+				if !ok || c < 0x80 || c > 0xBF {
+					raw = nil
+					break
+				}
+				raw = append(raw, c)
+			}
+			if raw != nil && utf8.Valid(raw) {
+				b.Write(raw)
+				i += need + 1
+				continue
+			}
+			if lead == 0xC3 && runes[i+1] == utf8.RuneError {
+				b.WriteRune(utf8.RuneError)
+				i += 2
+				continue
+			}
+		}
+		b.WriteRune(runes[i])
+		i++
+	}
+	return b.String()
 }
